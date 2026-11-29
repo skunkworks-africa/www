@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 export const REPOSITORY = 'skunkworks-africa/www';
-export const REQUIRED_CHECKS = Object.freeze(['validate', 'test', 'brand-quality / brand-pilot']);
+export const REQUIRED_CHECKS = Object.freeze(['validate', 'reseller-policy', 'brand-quality / brand-pilot']);
 const RULE_TYPES = ['deletion', 'non_fast_forward', 'pull_request', 'required_status_checks'];
 const permissions = new Set(['write', 'maintain', 'admin']);
 
@@ -38,7 +38,8 @@ export function evaluateLiveRuleset(live, desired) {
   if (!live || live.enforcement !== 'active' || live.target !== desired.target) return false;
   if (JSON.stringify((live.conditions?.ref_name?.include || []).slice().sort()) !== JSON.stringify(['refs/heads/main']) ||
       (live.conditions?.ref_name?.exclude || []).length !== 0) return false;
-  if ((live.bypass_actors || []).length !== 0) return false;
+  // GitHub redacts bypass_actors without sufficient permissions. Missing does NOT mean none.
+  if (!Array.isArray(live.bypass_actors) || live.bypass_actors.length !== 0) return false;
   if ((live.rules || []).length !== desired.rules.length) return false;
   const lookup = new Map(live.rules.map(rule => [rule.type, rule.parameters || {}]));
   for (const rule of desired.rules) {
@@ -59,4 +60,31 @@ export function evaluateLiveRuleset(live, desired) {
     }
   }
   return true;
+}
+
+/**
+ * Enumerate every repository and inherited ruleset before deciding whether one
+ * is absent. Abort closed on malformed responses, repeated page IDs or page cap.
+ * The caller supplies a page fetcher to keep pagination independently testable.
+ */
+export async function listAllRulesets(fetchPage, { pageSize = 100, maxPages = 100 } = {}) {
+  assert.equal(typeof fetchPage, 'function', 'A ruleset page fetcher is required.');
+  assert.ok(Number.isInteger(pageSize) && pageSize > 0 && pageSize <= 100, 'Invalid ruleset page size.');
+  assert.ok(Number.isInteger(maxPages) && maxPages > 0, 'Invalid ruleset page limit.');
+  const results = [];
+  const seen = new Set();
+  for (let page = 1; page <= maxPages; page++) {
+    const batch = await fetchPage(page, pageSize);
+    assert.ok(Array.isArray(batch), 'GitHub ruleset list response must be an array.');
+    assert.ok(batch.length <= pageSize, 'GitHub returned more rulesets than requested.');
+    for (const rule of batch) {
+      assert.ok(Number.isInteger(rule?.id) && rule.id > 0 && typeof rule.name === 'string',
+        'Ruleset list contains an invalid entry.');
+      assert.ok(!seen.has(rule.id), 'Duplicate ruleset ID across pages; abort before changing governance.');
+      seen.add(rule.id);
+      results.push(rule);
+    }
+    if (batch.length < pageSize) return results;
+  }
+  throw new Error('Ruleset list exceeds the audited pagination limit; abort before changing governance.');
 }
