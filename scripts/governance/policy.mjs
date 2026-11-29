@@ -29,14 +29,15 @@ export function assertPolicy(policy) {
   const checks = policy.rules.find(r => r.type === 'required_status_checks').parameters;
   assert.equal(checks.strict_required_status_checks_policy, true);
   assert.deepEqual(checks.required_status_checks.map(c => c.context).sort(), REQUIRED_CHECKS.slice().sort());
-  assert.ok(checks.required_status_checks.every(c => !c.integration_id || Number.isInteger(c.integration_id)));
+  assert.ok(checks.required_status_checks.every(c => c.integration_id === 15368), 'Required checks must originate from GitHub Actions app 15368.');
   return true;
 }
 
 export function evaluateLiveRuleset(live, desired) {
   assertPolicy(desired);
   if (!live || live.enforcement !== 'active' || live.target !== desired.target) return false;
-  if (JSON.stringify(live.conditions?.ref_name) !== JSON.stringify(desired.conditions.ref_name)) return false;
+  if (JSON.stringify((live.conditions?.ref_name?.include || []).slice().sort()) !== JSON.stringify(['refs/heads/main']) ||
+      (live.conditions?.ref_name?.exclude || []).length !== 0) return false;
   if ((live.bypass_actors || []).length !== 0) return false;
   if ((live.rules || []).length !== desired.rules.length) return false;
   const lookup = new Map(live.rules.map(rule => [rule.type, rule.parameters || {}]));
@@ -52,6 +53,7 @@ export function evaluateLiveRuleset(live, desired) {
     }
     if (rule.type === 'required_status_checks') {
       if (params.strict_required_status_checks_policy !== true) return false;
+      if (!(params.required_status_checks || []).every(check => check.integration_id === 15368)) return false;
       if (JSON.stringify((params.required_status_checks || []).map(c => c.context).sort()) !==
           JSON.stringify(REQUIRED_CHECKS.slice().sort())) return false;
     }
