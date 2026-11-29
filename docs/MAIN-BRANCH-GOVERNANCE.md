@@ -16,7 +16,7 @@ Committing a ruleset JSON file **does not create or activate** a GitHub ruleset.
 1. Confirm a second human GitHub account with write, maintain, or admin permission on this repository, distinct from the actor opening the PR; confirm that person has accepted the reviewer responsibility and is available.
 2. A repository administrator must have a securely stored, short-lived GH_TOKEN with repository Administration:write. Issue writing is optional for the evidence comment. Never paste credentials in an issue, pull request, chat or log.
 3. Check existing branch rulesets and inherited organisation policy. Do not overwrite unknown or drifted rules.
-4. Confirm each mandatory GitHub Actions check runs for every PR: validate, test and brand-quality / brand-pilot. Keep the required-check list in the JSON policy consistent with CI.
+4. Confirm each mandatory GitHub Actions check runs for every PR: validate, test and brand-quality / brand-pilot, all pinned to GitHub Actions app ID 15368. Keep the required-check list in the JSON policy consistent with CI.
 5. Do not make the licensing browser job globally required while its workflow has path filters. Do not require Pages publication jobs (build, deploy or notify): those run after merging to main.
 6. Confirm two named administrators can execute the emergency recovery process.
 
