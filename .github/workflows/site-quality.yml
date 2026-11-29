@@ -48,3 +48,8 @@ jobs:
         run: node --test tools/windows-server-licensing-calculator/licensing-engine.test.mjs
       - name: Validate storefront redirects
         run: node edge/storefront-redirect/worker.test.mjs
+      - name: Validate main governance policy
+        run: |
+          node --check scripts/governance/policy.mjs
+          node --check scripts/governance/admin-ruleset.mjs
+          node --test scripts/governance/policy.test.mjs
