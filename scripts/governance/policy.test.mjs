@@ -84,8 +84,9 @@ test('ruleset pagination finds a later-page namesake and sends correct page size
 
 test('ruleset pagination refuses incomplete, duplicated or invalid listings', async () => {
   const full = Array.from({length: 100}, (_, i) => ({id: i + 1, name: 'rule-' + i}));
-  await assert.rejects(() => listAllRulesets(async () => full, {maxPages: 2}),
-    /pagination limit/);
+  await assert.rejects(() => listAllRulesets(async (page) =>
+    Array.from({length: 100}, (_, i) => ({id: (page - 1) * 100 + i + 1, name: 'rule-' + page + '-' + i})),
+    {maxPages: 2}), /pagination limit/);
   await assert.rejects(() => listAllRulesets(async (page) =>
     page === 1 ? full : [{id: 100, name: 'duplicated'}]), /Duplicate ruleset ID/);
   await assert.rejects(() => listAllRulesets(async () => ({message: 'error'})), /must be an array/);
