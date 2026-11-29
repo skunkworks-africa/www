@@ -38,13 +38,16 @@
       "parameters": {
         "required_status_checks": [
           {
-            "context": "validate"
+            "context": "validate",
+            "integration_id": 15368
           },
           {
-            "context": "test"
+            "context": "test",
+            "integration_id": 15368
           },
           {
-            "context": "brand-quality / brand-pilot"
+            "context": "brand-quality / brand-pilot",
+            "integration_id": 15368
           }
         ],
         "strict_required_status_checks_policy": true
