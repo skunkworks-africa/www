@@ -8,7 +8,7 @@
  *     --confirm-repo skunkworks-africa/www --confirm-reviewer-engaged
  */
 import { readFileSync } from 'node:fs';
-import { REPOSITORY, REQUIRED_CHECKS, assertEligibleReviewer, assertPolicy, evaluateLiveRuleset } from './policy.mjs';
+import { REPOSITORY, REQUIRED_CHECKS, assertEligibleReviewer, assertPolicy, evaluateLiveRuleset, listAllRulesets } from './policy.mjs';
 
 const policy = JSON.parse(readFileSync(new URL('../../governance/main.ruleset.json', import.meta.url), 'utf8'));
 const command = process.argv[2] || 'audit';
@@ -39,7 +39,8 @@ async function api(method, path, data) {
 async function main() {
   assertPolicy(policy);
   if (!['audit','plan','apply'].includes(command)) throw new Error('Expected audit, plan, or apply.');
-  const items = await api('GET', base + '/rulesets?includes_parents=true');
+  const items = await listAllRulesets((page, perPage) =>
+    api('GET', base + '/rulesets?includes_parents=true&per_page=' + perPage + '&page=' + page));
   const matches = items.filter(item => item.name === policy.name);
   if (matches.length > 1) throw new Error('Duplicate matching ruleset names; reconcile manually.');
   const existing = matches[0];
@@ -51,7 +52,9 @@ async function main() {
   if (command === 'audit') {
     output({ repository: REPOSITORY, enforced, ruleset_id: live?.id || null,
       ruleset_url: live?.id ? 'https://github.com/' + REPOSITORY + '/settings/rules/' + live.id : null,
-      required_checks: REQUIRED_CHECKS, evaluation: enforced ? 'verified-active' : 'NOT VERIFIED ACTIVE' });
+      required_checks: REQUIRED_CHECKS, evaluation: enforced ? 'verified-active' : 'NOT VERIFIED ACTIVE',
+      bypass_visibility: live ? (Array.isArray(live.bypass_actors) ? 'returned' : 'REDACTED_OR_MISSING') : 'no_ruleset',
+      detail: live && !Array.isArray(live.bypass_actors) ? 'GitHub omitted bypass_actors; rerun with sufficient administrator permission.' : undefined });
     if (!enforced) process.exitCode = 2;
     return;
   }

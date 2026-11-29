@@ -9,20 +9,20 @@ Admin utility: scripts/governance/admin-ruleset.mjs
 
 Accountable role: **Skunkworks Africa GitHub organisation administrator**. Issue #128 must record a named administrator and an independent human reviewer before activation. A GitHub-connected assistant can commit the desired policy to a review branch, but cannot grant its own repository Administration:write access.
 
-Committing a ruleset JSON file **does not create or activate** a GitHub ruleset. Actual enforcement must be verified against the GitHub rulesets API. CI passing by itself does not block direct pushes or merges.
+Committing a ruleset JSON file **does not create or activate** a GitHub ruleset. Actual enforcement must be verified against the GitHub rulesets API. The ruleset-list operation must paginate every page, including inherited rulesets; otherwise a matching policy can be missed. GitHub can omit `bypass_actors` for insufficiently privileged readers: an audit with a missing or redacted bypass list **must fail closed**, never claim no bypasses. CI passing by itself does not block direct pushes or merges.
 
 ## Activation preflight
 
 1. Confirm a second human GitHub account with write, maintain, or admin permission on this repository, distinct from the actor opening the PR; confirm that person has accepted the reviewer responsibility and is available.
 2. A repository administrator must have a securely stored, short-lived GH_TOKEN with repository Administration:write. Issue writing is optional for the evidence comment. Never paste credentials in an issue, pull request, chat or log.
 3. Check existing branch rulesets and inherited organisation policy. Do not overwrite unknown or drifted rules.
-4. Confirm each mandatory GitHub Actions check runs for every PR: validate, test and brand-quality / brand-pilot, all pinned to GitHub Actions app ID 15368. Keep the required-check list in the JSON policy consistent with CI.
-5. Do not make the licensing browser job globally required while its workflow has path filters. Do not require Pages publication jobs (build, deploy or notify): those run after merging to main.
+4. Confirm each mandatory GitHub Actions check runs for every PR: validate, reseller-policy and brand-quality / brand-pilot, all pinned to GitHub Actions app ID 15368. Keep the required-check list in the JSON policy consistent with CI.
+5. The required reseller job is named `reseller-policy` to avoid colliding with `Technology assessment tests / test`. Do not rename a required job context without updating the active ruleset during a controlled migration. Duplicate job names across workflows create ambiguous required-check results. Do not make the licensing browser job globally required while its workflow has path filters. Do not require Pages publication jobs (build, deploy or notify): those run after merging to main.
 6. Confirm two named administrators can execute the emergency recovery process.
 
 ## Admin workstation commands
 
-Run from repository root, with GH_TOKEN loaded using the administrator's credential manager (not placed literally in the terminal command or history):
+Run from repository root, with GH_TOKEN granting sufficient administration permission to see the full `bypass_actors` list and loaded using the administrator's credential manager (not placed literally in the terminal command or history):
 
     node --test scripts/governance/policy.test.mjs
     node scripts/governance/admin-ruleset.mjs audit
