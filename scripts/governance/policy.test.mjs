@@ -24,6 +24,7 @@ test('all mandatory status checks are produced by always-on pull-request workflo
     const block = text.split(/^  pull_request:\s*$/m)[1]?.split(/^\S|^  [A-Za-z_]+:/m)[0] || '';
     assert.doesNotMatch(block, /\b(paths|branches|paths-ignore|branches-ignore):/, path + ' cannot use filters');
   }
+  assert.ok(policy.rules.find(r => r.type === 'required_status_checks').parameters.required_status_checks.every(c => c.integration_id === 15368));
   assert.ok(!REQUIRED_CHECKS.includes('browser'), 'Path-filtered browser workflow cannot be globally required');
   assert.match(workflow('licensing-browser.yml'), /paths:/, 'Browser tests remain conditional');
 });
