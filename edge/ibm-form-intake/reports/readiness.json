@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "mode": "read-only-evidence-review",
+  "generatedAt": "2026-11-29T21:02:00.701Z",
+  "readiness": "BLOCKED",
+  "collectionMayBeEnabled": false,
+  "cloudMutationPerformed": false,
+  "checks": [
+    {
+      "id": "target.subscription",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "target.tenant",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "target.function",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "hosting.https",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "hosting.plan",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "gateway.target",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "gateway.classicTier",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "identity.gateway",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "identity.runtime",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "identity.isolation",
+      "status": "PASS"
+    },
+    {
+      "id": "snapshot.fresh",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.subscriptionConflictResolved",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.azureReadPermissions",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.dedicatedAppAndAudience",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.operatorResellerIdentityExclusion",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.gatewayPolicyAdministratorScope",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.supportedHostingAndNode22",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.hostRuntime428AndStreaming",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.identityHostStorage",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.collectionDisabled",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.requestLimit131072",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.configurationMatchesTarget",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.policyCompiledAndInherited",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.fixedBackendAndAudience",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.alternateIngressRestricted",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.clientIpAndCounterScope",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.rate429AndQuota403Observed",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.dataverseStandardTableAndCallerGuid",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.dataverseColumnTypesAndLengths",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.maximumMultibyteCanonicalPayload",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.runtimeApplicationUser",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.leastPrivilegeCreateRead",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.staffOwnershipAndAccess",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.noAnonymousTableAccess",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.onlinePrivacyNoticeVersionAndOrigins",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.retentionAndTestRecordHandling",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.noBodyOrBearerDiagnostics",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.metricsAlertsAndRollback",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.liveDisabledNoWrites",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.liveAuthenticationAndValidation",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "review.liveConcurrencyConflictAndLostResponse",
+      "status": "BLOCKED"
+    }
+  ]
+}

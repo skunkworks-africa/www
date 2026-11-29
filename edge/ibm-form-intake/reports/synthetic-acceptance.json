@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "mode": "local-synthetic-only",
+  "generatedAt": "2026-11-29T21:02:00.621Z",
+  "liveAcceptance": "NOT_RUN",
+  "collectionMayBeEnabled": false,
+  "cloudMutationPerformed": false,
+  "checks": [
+    {
+      "suite": "acceptance-integration.test.mjs",
+      "status": "PASS"
+    },
+    {
+      "suite": "config.test.mjs",
+      "status": "PASS"
+    },
+    {
+      "suite": "contract.test.mjs",
+      "status": "PASS"
+    },
+    {
+      "suite": "gateway-auth.test.mjs",
+      "status": "PASS"
+    },
+    {
+      "suite": "handler.test.mjs",
+      "status": "PASS"
+    },
+    {
+      "suite": "preflight.test.mjs",
+      "status": "PASS"
+    },
+    {
+      "suite": "store.test.mjs",
+      "status": "PASS"
+    }
+  ]
+}

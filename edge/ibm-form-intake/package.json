@@ -4,11 +4,15 @@
   "version": "0.1.0",
   "type": "module",
   "main": "src/functions/*.js",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "func start",
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check src/functions/ibm-intake.js"
+    "check": "node --check src/functions/ibm-intake.js",
+    "test:acceptance": "node preflight/acceptance.mjs",
+    "preflight:offline": "node preflight/preflight.mjs offline preflight/target.example.json preflight/evidence.example.json reports/readiness.json"
   },
   "dependencies": {
     "@azure/functions": "^4.7.0",
