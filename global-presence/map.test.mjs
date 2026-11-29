@@ -51,3 +51,10 @@ test('clusters preserve each market once',()=>{
   assert.equal(groups.length,2);
   assert.deepEqual(groups.flatMap(g=>g.members.map(p=>p.id)),[1,2,3]);
 });
+
+test('global presence has canonical sitemap discovery and matching social metadata',()=>{
+  const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
+  const sitemap=fs.readFileSync(new URL('../sitemap.xml',import.meta.url),'utf8');
+  assert.ok(sitemap.includes('<loc>https://www.skunkworks.africa/global-presence/</loc>'));
+  assert.ok(html.includes('name="twitter:title" content="Global Presence | Skunkworks Africa"'));
+});
