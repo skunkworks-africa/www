@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+const cwd=fileURLToPath(new URL('../',import.meta.url));
+const result=spawnSync(process.execPath,['preflight/preflight.mjs','offline','preflight/target.example.json','preflight/evidence.example.json','reports/readiness.json'],{cwd,encoding:'utf8',timeout:30000,shell:false});
+assert.equal(result.error,undefined,'Offline preflight must execute successfully');
+assert.equal(result.status,2,'Missing evidence must exit BLOCKED, not success or crash');
+const report=JSON.parse(readFileSync(`${cwd}/reports/readiness.json`,'utf8'));
+assert.equal(report.mode,'read-only-evidence-review');
+assert.equal(report.readiness,'BLOCKED');
+assert.equal(report.collectionMayBeEnabled,false);
+assert.ok(report.checks.length>0);
+assert.ok(report.checks.some(x=>x.status==='BLOCKED'));
+assert.ok(report.checks.filter(x=>x.id.startsWith('review.')).every(x=>x.status==='BLOCKED'));
+assert.equal(report.checks.find(x=>x.id==='snapshot.fresh').status,'BLOCKED');
+console.log('Offline evidence gate correctly remains BLOCKED.');

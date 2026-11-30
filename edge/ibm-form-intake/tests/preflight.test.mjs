@@ -14,3 +14,19 @@ test('stale, future, invalid or wrong-target evidence blocks',()=>{for(const dat
 test('collector executes only fixed reads with explicit subscription and stops on account mismatch',()=>{const {s}=fixture();const calls=[];collect(t,(cmd,args,options)=>{calls.push(args);assert.equal(cmd,'az');assert.equal(options.shell,false);return {status:0,stdout:JSON.stringify([s.account,s.app,s.plan,s.gateway][calls.length-1])};});assert.equal(calls.length,4);for(const args of calls){assert.equal(args[args.indexOf('--subscription')+1],t.subscription);assert.ok(args.includes('--query'));assert.ok(args.includes('show'));}let count=0;assert.throws(()=>collect(t,()=>{count++;return {status:0,stdout:JSON.stringify({...s.account,id:t.tenant})};}));assert.equal(count,1);assert.throws(()=>validateTarget({...t,functionApp:'$(touch bad)'}));});
 test('reports never echo raw evidence, identifiers, tokens or error text',()=>{const {s,e}=fixture();s.secret='SENTINEL-SECRET';e.reviews.collectionDisabled.evidenceReference='SENTINEL-PRIVATE';const out=JSON.stringify(evaluate(t,s,e,now));for(const x of ['SENTINEL',t.subscription,t.tenant,t.functionApp])assert.ok(!out.includes(x));});
 test('failed inspection replaces a stale success report with sanitised BLOCKED',()=>{const dir=mkdtempSync(join(tmpdir(),'ibm-preflight-'));try{const target=join(dir,'target.json'),evidence=join(dir,'evidence.json'),report=join(dir,'report.json');writeFileSync(target,'SECRET invalid json');writeFileSync(evidence,'{}');writeFileSync(report,'{"readiness":"EVIDENCE_COMPLETE_PENDING_RELEASE_REVIEW"}');assert.equal(main(['inspect',target,evidence,report]),2);const content=readFileSync(report,'utf8');assert.equal(JSON.parse(content).readiness,'BLOCKED');assert.ok(!content.includes('SECRET'));}finally{rmSync(dir,{recursive:true,force:true});}});
+
+test('report cannot overwrite selectors or evidence through path aliases',async()=>{
+  const {symlinkSync,mkdirSync}=await import('node:fs');
+  const dir=mkdtempSync(join(tmpdir(),'ibm-paths-'));
+  try{
+    const target=join(dir,'target.json'),evidence=join(dir,'evidence.json');
+    writeFileSync(target,JSON.stringify(t));writeFileSync(evidence,'{}');mkdirSync(join(dir,'sub'));
+    const before=readFileSync(target,'utf8');
+    assert.throws(()=>main(['offline',target,evidence,`${dir}/sub/../target.json`]));
+    symlinkSync(dir,join(dir,'alias'),'dir');
+    assert.throws(()=>main(['offline',target,evidence,join(dir,'alias','target.json')]));
+    symlinkSync(evidence,join(dir,'report.json'));
+    assert.throws(()=>main(['offline',target,evidence,join(dir,'report.json')]));
+    assert.equal(readFileSync(target,'utf8'),before);assert.equal(readFileSync(evidence,'utf8'),'{}');
+  }finally{rmSync(dir,{recursive:true,force:true});}
+});

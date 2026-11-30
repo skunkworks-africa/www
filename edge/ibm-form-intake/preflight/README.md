@@ -61,3 +61,9 @@ The supplied rate-limit-by-key and quota-by-key policy excludes APIM Consumption
 References: [deployment procedure](../docs/DEPLOYMENT.md), [Microsoft rate-limit-by-key](https://learn.microsoft.com/en-us/azure/api-management/rate-limit-by-key-policy), [Microsoft quota-by-key](https://learn.microsoft.com/en-us/azure/api-management/quota-by-key-policy).
 
 Live POST/load/failure-injection/enablement requires a separately authorised staging change. This harness has no such mode and no cleanup command. LinkedIn/Clay enrichment is outside deployment validation; no customer lookup or external message is needed. Dataverse access was unavailable during authoring, so schema and effective privileges remain unverified.
+
+## Continuous integration
+
+`IBM intake synthetic acceptance` runs Node 22 and 24 tests for intake/form changes on pull requests and this review branch, with read-only repository permissions and no Azure/OIDC credentials. It checks function syntax, runs the test suites, generates sanitised synthetic reports, and asserts that missing evidence exits 2 and keeps every independent review blocked. Artifacts contain only the two generated JSON reports and expire after 14 days. A passing CI run proves local synthetic behaviour, not deployment readiness. No deployment job is included.
+
+Report destinations that resolve to either input file are rejected before writing, including relative-path and symbolic-link aliases. Keep private evidence outside CI and out of artifacts.

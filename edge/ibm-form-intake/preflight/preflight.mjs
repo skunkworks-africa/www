@@ -1,6 +1,8 @@
 import {spawnSync} from 'node:child_process';
 import {readFileSync,writeFileSync,renameSync,rmSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+import {dirname,basename,resolve,join} from 'node:path';
+import {realpathSync,existsSync} from 'node:fs';
 import {UUID} from '../src/config.mjs';
 export const reviews = ['subscriptionConflictResolved','azureReadPermissions','dedicatedAppAndAudience','operatorResellerIdentityExclusion','gatewayPolicyAdministratorScope','supportedHostingAndNode22','hostRuntime428AndStreaming','identityHostStorage','collectionDisabled','requestLimit131072','configurationMatchesTarget','policyCompiledAndInherited','fixedBackendAndAudience','alternateIngressRestricted','clientIpAndCounterScope','rate429AndQuota403Observed','dataverseStandardTableAndCallerGuid','dataverseColumnTypesAndLengths','maximumMultibyteCanonicalPayload','runtimeApplicationUser','leastPrivilegeCreateRead','staffOwnershipAndAccess','noAnonymousTableAccess','onlinePrivacyNoticeVersionAndOrigins','retentionAndTestRecordHandling','noBodyOrBearerDiagnostics','metricsAlertsAndRollback','liveDisabledNoWrites','liveAuthenticationAndValidation','liveConcurrencyConflictAndLostResponse'];
 const norm = x => typeof x === 'string' ? x.toLowerCase() : '';
@@ -46,9 +48,15 @@ export function collect(t,runner=spawnSync){
   return {capturedAt:new Date().toISOString(),account,app,plan,gateway};
 }
 export function writeReport(path,report){const temp=`${path}.${process.pid}.tmp`;try{writeFileSync(temp,JSON.stringify(report,null,2)+'\n',{mode:0o600,flag:'wx'});renameSync(temp,path);}finally{rmSync(temp,{force:true});}}
+// Resolve parent-directory aliases before any report write (including failure output).
+function canonicalPath(path){
+  const absolute=resolve(path);
+  return existsSync(absolute)?realpathSync(absolute):join(realpathSync(dirname(absolute)),basename(absolute));
+}
 export function main(args){
   const [mode,targetFile,evidenceFile,output]=args;
   if(args.length!==4||!['offline','inspect'].includes(mode)||!output||output===targetFile||output===evidenceFile)throw Error('Invalid arguments');
+  if([targetFile,evidenceFile].some(path=>canonicalPath(path)===canonicalPath(output)))throw Error('Report aliases input');
   try{const t=JSON.parse(readFileSync(targetFile,'utf8')),e=JSON.parse(readFileSync(evidenceFile,'utf8'));const report=evaluate(t,mode==='inspect'?collect(t):{},e);writeReport(output,report);return report.readiness==='BLOCKED'?2:0;}
   catch{writeReport(output,{schemaVersion:1,mode:'inspection-failed',generatedAt:new Date().toISOString(),readiness:'BLOCKED',collectionMayBeEnabled:false,cloudMutationPerformed:false,checks:[{id:'inspection.failed',status:'BLOCKED'}]});return 2;}
 }
