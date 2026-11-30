@@ -2,3 +2,5 @@ node_modules/
 local.settings.json
 .env
 coverage/
+
+preflight/*.private.json

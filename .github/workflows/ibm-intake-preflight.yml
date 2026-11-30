@@ -1,0 +1,54 @@
+name: IBM intake synthetic acceptance
+on:
+  pull_request:
+    paths:
+      - 'edge/ibm-form-intake/**'
+      - 'forms/ibm/**'
+      - '.github/workflows/ibm-intake-preflight.yml'
+  push:
+    branches: [main, review/ibm-readonly-preflight]
+    paths:
+      - 'edge/ibm-form-intake/**'
+      - 'forms/ibm/**'
+      - '.github/workflows/ibm-intake-preflight.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ibm-intake-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  synthetic:
+    name: IBM intake / Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '24']
+    defaults:
+      run:
+        working-directory: edge/ibm-form-intake
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: edge/ibm-form-intake/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm test
+      - run: npm run test:acceptance
+      - name: Verify missing evidence fails closed
+        run: node preflight/check-offline.mjs
+      - name: Upload sanitised synthetic reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: ibm-intake-synthetic-node-${{ matrix.node }}
+          path: |
+            edge/ibm-form-intake/reports/synthetic-acceptance.json
+            edge/ibm-form-intake/reports/readiness.json
+          if-no-files-found: error
+          retention-days: 14

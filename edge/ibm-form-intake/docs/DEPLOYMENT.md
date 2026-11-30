@@ -72,7 +72,7 @@ Use only clearly synthetic company/contact data. Where a real backend record mus
 1. With the release flag disabled, every submission returns `503` and creates no record.
 2. With the staging configuration enabled, a direct Function POST without the specific gateway token returns `401`; wrong tenant, API audience, client ID, object ID, expired token and delegated scope fail.
 3. The approved origin succeeds through APIM; disallowed/missing origins, unsupported preflight headers, wrong methods, oversized/chunked/compressed bodies, invalid UTF-8 and malformed fields fail without persistence.
-4. Exceed configured per-IP and overall gateway limits and observe `429` before Dataverse work. Confirm no alternate route bypasses the policy.
+4. Exceed configured per-IP and overall per-minute rate limits and observe `429` before Dataverse work. Separately verify daily `quota-by-key` exhaustion returns `403` with `Retry-After`, distinguishing it from origin rejection. Confirm no alternate route bypasses the policy.
 5. A valid synthetic POST produces one private Dataverse record and a receipt. Concurrent same-key retries return the same reference; changed answers with the same key return `409`. Confirm the original record remains unchanged.
 6. Simulate storage failure or a lost response, then retry with the same key: no false receipt and no duplicate record.
 7. Verify the actual Dataverse table/column size, app-user permissions, ownership and intended staff access. Confirm customer payloads and tokens are absent from diagnostics.
@@ -91,3 +91,7 @@ Update the old local-only preview notice and acknowledgement to the reviewed onl
 ## Rollback
 
 Set `IBM_INTAKE_ENABLED=false` first; the dispatch function checks this flag on every invocation. Disable the public submit configuration while preserving local download. Retain existing assessment records according to the agreed retention/access rules. Do not delete records or rotate unrelated identities as part of routine rollback.
+
+## Read-only preflight and synthetic acceptance
+
+See [the harness guide](../preflight/README.md) for explicit target inspection, evidence gates and sanitised reports. Missing live evidence blocks readiness; the harness never enables collection.
