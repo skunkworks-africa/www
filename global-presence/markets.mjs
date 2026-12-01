@@ -259,3 +259,18 @@ export function marketEnquiryHref(code) {
   const body = 'Market: ' + market.country + ' (' + market.code + ')\r\nRegion: ' + market.region + '\r\n\r\nRequirements:\r\n';
   return 'mailto:sales@skunkworks.africa?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
 }
+
+// Comparison is a bounded, ordered shortlist of public planning-register markets.
+export const MAX_COMPARISON_MARKETS = 3;
+export function comparisonMarkets(codes) {
+  if (!Array.isArray(codes)) return [];
+  const result = [], seen = new Set();
+  for (const code of codes) {
+    const market = markets.find(m => m.code === code);
+    if (!market || seen.has(code)) continue;
+    seen.add(code);
+    result.push(market);
+    if (result.length === MAX_COMPARISON_MARKETS) break;
+  }
+  return result;
+}

@@ -66,3 +66,16 @@
 .gp-share a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.2em}
 .gp-share p{flex-basis:100%;font-size:.875rem;overflow-wrap:anywhere}
 .gp-share p:empty{margin:0;height:0;flex-basis:0}
+.gp-compare[hidden]{display:none!important}
+.gp-compare-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.gp-compare-controls label{flex-basis:100%;font-weight:600}
+.gp-compare-controls select{font:inherit;min-height:44px;flex:1 1 180px;min-width:0;max-width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:.5rem}
+.gp-selection button:disabled{opacity:.55;cursor:not-allowed}
+.gp-compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:.75rem}
+.gp-compare-card{min-width:0;border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem;background:var(--bg);overflow-wrap:anywhere}
+.gp-compare-card h4{margin:0 0 .5rem;font-size:1rem}
+.gp-compare-card dl{margin:.5rem 0}
+.gp-compare-card dt{font-weight:600}
+.gp-compare-card dd{margin:0 0 .5rem}
+.gp-compare-card .gp-share{margin:.5rem 0 0}
+.gp-compare-card button{max-width:100%}

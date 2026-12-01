@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { markets, marketEnquiryHref } from './markets.mjs';
+import { markets, marketEnquiryHref, comparisonMarkets, MAX_COMPARISON_MARKETS } from './markets.mjs';
 import { globePoint, inverseGlobe, wrapLon, flatScale, mapPoint, clusterPoints, matchesMarket, readMapLink, mapLink } from './map-math.mjs';
 
 test('all 31 registered markets match unique country geometry and directory rows',()=>{
@@ -140,4 +140,17 @@ test('market enquiries use the central sales mailbox and allowlisted market cont
   }
   assert.ok(html.includes('id="gp-market-enquiry" href="/#contact"'));
   assert.ok(html.includes('nothing is sent automatically.'));
+});
+
+test('market comparison is ordered, unique, bounded and restricted to registered codes',()=>{
+  assert.equal(MAX_COMPARISON_MARKETS,3);
+  assert.deepEqual(comparisonMarkets(null),[]);
+  assert.deepEqual(comparisonMarkets('NAM'),[]);
+  const result=comparisonMarkets(['ZZZ','NAM','NAM',null,{},'AUS','CIV','ZAF']);
+  assert.deepEqual(result.map(m=>m.code),['NAM','AUS','CIV']);
+  assert.equal(result[0].region,'Southern Africa');
+  assert.equal(result[0].status,'Development');
+  assert.equal(result[1].status,'Commercial engagement');
+  assert.equal(result[2].country,'Côte d’Ivoire');
+  assert.deepEqual(comparisonMarkets(['nam','__proto__','<script>']),[]);
 });
