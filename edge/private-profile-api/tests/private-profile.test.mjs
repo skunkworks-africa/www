@@ -16,7 +16,7 @@ const config = readConfig(env);
 const profile = {
   displayName: "Carina Coelho", title: "Sales Representative", professionalSummary: "Private test profile.",
   skills: ["Customer enquiries"],
-  workHistory: [{ role: "Sales Representative", organisation: "Skunkworks", period: "Current", summary: "Test only" }],
+  workHistory: [{ role: "Sales Representative", organisation: "Skunkworks", period: "Current", summary: "Test only", phone: "hidden" }],
   education: [], languages: [], developmentPlan: [],
   phone: "+27123456789", identityNumber: "private"
 };
@@ -37,6 +37,10 @@ test("allows only the configured tenant user, client and delegated scope", async
   const h = makeHandler(valid); const result = await h.instance(request());
   assert.equal(result.status, 200); assert.equal(result.jsonBody.displayName, "Carina Coelho");
   assert.equal(h.reads(), 1); assert.equal(result.headers["Cache-Control"], "no-store, max-age=0");
+});
+test("rejects invalid bearer tokens before storage access", async () => {
+  const h = createPrivateProfileHandler({ config, verifyToken: async () => { throw new Error("invalid"); }, getProfile: async () => profile });
+  assert.equal((await h(request())).status, 401);
 });
 test("rejects missing bearer token before storage access", async () => {
   const h = makeHandler(valid); assert.equal((await h.instance(request({ authorization: "" }))).status, 401); assert.equal(h.reads(), 0);
@@ -63,6 +67,10 @@ test("filters direct identifiers and all unapproved fields from Key Vault data",
   const result = professionalFields(profile);
   assert.equal("phone" in result, false); assert.equal("identityNumber" in result, false);
   assert.equal(result.displayName, "Carina Coelho");
+});
+test("rejects untrusted origins and Key Vault endpoints", () => {
+  assert.throws(() => readConfig({ ...env, PRIVATE_PROFILE_ALLOWED_ORIGIN: "https://skunkworks.africa.evil.example" }));
+  assert.throws(() => readConfig({ ...env, PRIVATE_PROFILE_KEY_VAULT_URL: "https://vault.example" }));
 });
 test("fails closed when required deployment configuration is missing", () => {
   assert.throws(() => readConfig({ PRIVATE_PROFILE_TENANT_ID: env.PRIVATE_PROFILE_TENANT_ID }));
