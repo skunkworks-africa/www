@@ -179,6 +179,62 @@ try{
       console.log(`Global presence WebGL ${scenario} recovery and usability checks passed.`);
     }finally{await recovery.close();}
   }
+  // Shared links restore validated state and browser history without private data.
+  const links=await browser.newPage({viewport:{width:1440,height:900}});
+  try{
+    const errors=[];links.on('pageerror',error=>errors.push(error.message));
+    await links.addInitScript(()=>{
+      Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.__copiedMarketLink=value;}}});
+    });
+    await links.goto(url+'?market=aus&view=flat&ref=qa#main',{waitUntil:'domcontentloaded'});
+    await links.locator('#gp-map-toolbar').waitFor({state:'visible'});
+    const selected=async(country,code,mode)=>{
+      assert.match(await links.locator('#gp-detail').textContent(),new RegExp('^'+country+' — '));
+      assert.equal(await links.getByRole('button',{name:'View '+country+' market details',exact:true}).getAttribute('aria-pressed'),'true');
+      assert.equal(await links.locator('#gp-'+mode+'-mode').getAttribute('aria-pressed'),'true');
+      assert.equal(await links.locator('#gp-share-link').getAttribute('href'),url+'?market='+code+'&view='+mode);
+      assert.equal(new URL(links.url()).searchParams.get('market'),code);
+      assert.equal(new URL(links.url()).searchParams.get('view'),mode);
+    };
+    await selected('Australia','AUS','flat');
+    assert.equal(new URL(links.url()).searchParams.get('ref'),'qa');
+    assert.equal(new URL(links.url()).hash,'#main');
+    assert.equal(await links.locator('link[rel="canonical"]').getAttribute('href'),'https://www.skunkworks.africa/global-presence/');
+    await links.locator('#gp-copy-link').click();
+    await links.waitForFunction(()=>document.querySelector('#gp-share-status').textContent==='Market link copied.');
+    assert.equal(await links.evaluate(()=>window.__copiedMarketLink),url+'?market=AUS&view=flat');
+    await links.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw Error('Clipboard denied');};});
+    await links.locator('#gp-copy-link').click();
+    await links.waitForFunction(()=>document.querySelector('#gp-share-status').textContent.includes('browser’s link menu'));
+    await links.locator('#gp-globe-mode').click();
+    await selected('Australia','AUS','globe');
+    await links.getByRole('button',{name:'View Namibia market details',exact:true}).click();
+    await selected('Namibia','NAM','globe');
+    await links.goBack();
+    await selected('Australia','AUS','globe');
+    await links.goBack();
+    await selected('Australia','AUS','flat');
+    await links.goForward();
+    await selected('Australia','AUS','globe');
+    await links.goForward();
+    await selected('Namibia','NAM','globe');
+    await links.reload({waitUntil:'domcontentloaded'});
+    await links.locator('#gp-map-toolbar').waitFor({state:'visible'});
+    await selected('Namibia','NAM','globe');
+    await links.locator('#gp-search').fill('no such market exists');
+    assert.equal(await links.locator('#gp-share').isHidden(),true);
+    assert.equal(new URL(links.url()).searchParams.has('market'),false);
+    await links.locator('#gp-reset').click();
+    assert.equal(await links.locator('.gp-table tbody tr:not([hidden])').count(),31);
+    await links.goto(url+'?market=AUS&market=NAM&view=%3Cscript%3E&ref=qa',{waitUntil:'domcontentloaded'});
+    await links.locator('#gp-map-toolbar').waitFor({state:'visible'});
+    assert.equal(await links.locator('#gp-share').isHidden(),true);
+    assert.equal(new URL(links.url()).searchParams.has('market'),false);
+    assert.equal(new URL(links.url()).searchParams.has('view'),false);
+    assert.equal(new URL(links.url()).searchParams.get('ref'),'qa');
+    assert.deepEqual(errors,[]);
+    console.log('Global presence market links, clipboard fallback and browser history checks passed.');
+  }finally{await links.close();}
   const touch=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await touch.goto(url,{waitUntil:'domcontentloaded'});
   await touch.locator('#gp-map-toolbar').waitFor({state:'visible'});
@@ -190,9 +246,13 @@ try{
   await touch.close();
   const failed=await browser.newPage();
   await failed.route('**/global-presence/world-geography.json',route=>route.abort());
-  await failed.goto(url,{waitUntil:'domcontentloaded'});
+  await failed.goto(url+'?market=AUS&view=flat',{waitUntil:'domcontentloaded'});
   await failed.waitForFunction(()=>document.querySelector('#gp-map-message').textContent.includes('map is unavailable'));
+  assert.match(await failed.locator('#gp-detail').textContent(),/^Australia — /);
+  assert.equal(await failed.locator('#gp-share-link').getAttribute('href'),url+'?market=AUS&view=flat');
   await failed.locator('#gp-search').fill('Namibia');
+  assert.match(await failed.locator('#gp-detail').textContent(),/^Namibia — /);
+  assert.equal(await failed.locator('#gp-share-link').getAttribute('href'),url+'?market=NAM&view=flat');
   assert.equal(await failed.locator('.gp-table tbody tr:not([hidden])').count(),1);
   await failed.close();
   const nojs=await browser.newPage({javaScriptEnabled:false});
@@ -202,12 +262,14 @@ try{
   await browser.close();browser=null;
   browser=await chromium.launch({headless:true,args:['--disable-webgl']});
   const page=await browser.newPage({viewport:{width:390,height:844}});
-  await page.goto(url,{waitUntil:'domcontentloaded'});
+  await page.goto(url+'?market=AUS&view=globe',{waitUntil:'domcontentloaded'});
   await page.locator('#gp-map-toolbar').waitFor({state:'visible'});
   assert.equal(await page.locator('#gp-globe-mode').isDisabled(),true);
   assert.equal(await page.locator('#gp-flat-mode').getAttribute('aria-pressed'),'true');
   await page.waitForFunction(()=>document.querySelectorAll('.gp-pin:not([hidden])').length>0);
   assert.equal(await page.locator('.gp-table tbody tr').count(),31);
+  assert.match(await page.locator('#gp-detail').textContent(),/^Australia — /);
+  assert.equal(await page.locator('#gp-share-link').getAttribute('href'),url+'?market=AUS&view=globe');
   await page.close();
   console.log('Global presence desktop, mobile, globe and no-WebGL fallback checks passed.');
 }finally{
