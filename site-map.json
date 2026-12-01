@@ -3,7 +3,8 @@
   "canonicalHosts": {
     "corporate": "https://www.skunkworks.africa",
     "store": "https://store.skunkworks.africa",
-    "academy": "https://www.skunkworksacademy.com"
+    "academy": "https://www.skunkworksacademy.com",
+    "brand": "https://brand.skunkworks.africa"
   },
   "rules": [
     "Corporate identity, services, solutions and company content belong on www.skunkworks.africa.",
@@ -144,5 +145,19 @@
         "builder": "https://interactive.skunkworks.africa/builder/?template=education"
       }
     ]
-  }
+  },
+  "brandResources": [
+    {
+      "label": "Brand design system",
+      "url": "https://brand.skunkworks.africa/",
+      "surface": "brand",
+      "purpose": "Brand identity, components and design guidance"
+    },
+    {
+      "label": "Brand prompt builder",
+      "url": "https://brand.skunkworks.africa/prompt-builder/",
+      "surface": "brand",
+      "purpose": "Brand-aware creative prompts for image editors"
+    }
+  ]
 }

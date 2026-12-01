@@ -111,3 +111,12 @@ if(verifiedDestination('unknown','https://customer.skunkworks.africa/')!==null)f
 if(failures.length){console.error('Site validation failed:');for(const f of failures) console.error(`- ${f}`);process.exit(1)}
 console.log('Site validation passed.');
 console.log(`Validated ${files.length} required files, canonical routing, responsive navigation, sales automation controls and monochrome design rules.`);
+
+// Brand resources must be reachable from desktop, mobile and search navigation.
+for (const selector of ['sk-top-links', 'sk-navigation', 'sk-search']) {
+  const start = selector === 'sk-top-links' ? html.indexOf('<nav class="sk-top-links"') : html.indexOf('id="' + selector + '"');
+  const end = html.indexOf(selector === 'sk-top-links' ? '</nav>' : '</dialog>', start);
+  const section = html.slice(start, end);
+  if (!section.includes('href="https://brand.skunkworks.africa/prompt-builder/"')) throw new Error('Missing brand prompt builder in ' + selector);
+  if (!section.includes('href="https://brand.skunkworks.africa/"')) throw new Error('Missing brand system in ' + selector);
+}
