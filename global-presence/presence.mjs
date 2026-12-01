@@ -1,4 +1,4 @@
-import { markets, marketEnquiryHref, comparisonMarkets, MAX_COMPARISON_MARKETS } from './markets.mjs';
+import { markets, marketEnquiryHref, comparisonMarkets, MAX_COMPARISON_MARKETS, serviceTopics, serviceEnquiryHref } from './markets.mjs';
 import { radians, clamp, wrapLon, globeRadius, flatScale, globePoint, mapPoint, clusterPoints, matchesMarket, readMapLink, mapLink } from './map-math.mjs';
 
 const $ = id => document.getElementById(id);
@@ -29,6 +29,27 @@ const globeUnavailable = '3D globe is unavailable on this device; the geographic
 const touchButton = $('gp-touch-mode'), visibleCount = $('gp-visible-count');
 const share = $('gp-share'), shareLink = $('gp-share-link'), shareStatus = $('gp-share-status');
 const enquiryLink = $('gp-market-enquiry');
+const servicePick=$('gp-service-topic'),serviceContext=$('gp-service-context'),serviceEnquiry=$('gp-service-enquiry');
+function refreshServiceEnquiry(){
+  const market=markets.find(m=>m.code===selected);
+  const topic=serviceTopics.find(t=>t.id===servicePick.value);
+  const href=serviceEnquiryHref(selected,servicePick.value);
+  const message=href?'Enquire about '+topic.label+' in '+market.country+'. Availability to be confirmed.':
+    'Select a market and service to prepare an enquiry.';
+  if(serviceContext.textContent!==message)serviceContext.textContent=message;
+  serviceEnquiry.hidden=!href;
+  if(href)serviceEnquiry.setAttribute('href',href);
+  else serviceEnquiry.removeAttribute('href');
+}
+function initServices(){
+  for(const topic of serviceTopics){
+    const option=document.createElement('option');
+    option.value=topic.id;option.textContent=topic.label;servicePick.append(option);
+  }
+  servicePick.addEventListener('change',refreshServiceEnquiry);
+  refreshServiceEnquiry();
+  $('gp-service-controls').hidden=false;
+}
 const compareSection=$('gp-compare'),comparePick=$('gp-compare-pick'),compareAdd=$('gp-compare-add');
 const compareClear=$('gp-compare-clear'),compareSelected=$('gp-compare-selected');
 const compareResults=$('gp-compare-results'),compareStatus=$('gp-compare-status');
@@ -108,6 +129,7 @@ function refreshEnquiry() {
 }
 function refreshShare() {
   refreshEnquiry();
+  refreshServiceEnquiry();
   refreshComparisonControls();
   share.hidden = !selected;
   const href = selected ? mapLink(new URL(location.pathname,location.origin).href,selected,preferredMode,marketCodes) : null;
@@ -519,6 +541,7 @@ async function init(){
   }
 }
 initComparison();
+initServices();
 applyMapLink();
 // Canonicalise invalid or repeated map parameters without adding a history entry.
 if(new URL(location.href).searchParams.has('market')||new URL(location.href).searchParams.has('view'))syncHistory('replaceState');

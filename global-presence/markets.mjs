@@ -274,3 +274,22 @@ export function comparisonMarkets(codes) {
   }
   return result;
 }
+
+// Published capability routes, not a country-level service availability register.
+export const serviceTopics = Object.freeze([
+  Object.freeze({"id":"training","label":"Training and certification","href":"https://www.skunkworksacademy.com/"}),
+  Object.freeze({"id":"licensing","label":"Software licensing","href":"/licensing/"}),
+  Object.freeze({"id":"cloud","label":"Cloud and Microsoft 365","href":"/cloud-assessment/"}),
+  Object.freeze({"id":"automation","label":"AI and automation","href":"https://store.skunkworks.africa/collections/ai-and-automation-solutions"}),
+  Object.freeze({"id":"security","label":"Cybersecurity","href":"https://store.skunkworks.africa/collections/cybersecurity-solutions"}),
+  Object.freeze({"id":"business","label":"Business solutions","href":"/business-in-a-box/"}),
+  Object.freeze({"id":"consulting","label":"Technology consulting","href":"/#services"})
+]);
+export function serviceEnquiryHref(code, topicId) {
+  const market = markets.find(m => m.code === code);
+  const topic = serviceTopics.find(t => t.id === topicId);
+  if (!market || !topic) return null;
+  const subject = 'Service enquiry — ' + topic.label + ' — ' + market.country + ' (' + market.code + ')';
+  const body = 'Market: ' + market.country + ' (' + market.code + ')\r\nRegion: ' + market.region + '\r\nService interest: ' + topic.label + '\r\n\r\nRequirements:\r\n';
+  return 'mailto:sales@skunkworks.africa?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
