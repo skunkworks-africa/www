@@ -137,7 +137,11 @@ function applyMapLink(){
   if(market)selectMarket(market,true);
   refreshShare();
 }
-window.addEventListener('popstate',applyMapLink);
+window.addEventListener('popstate',()=>{
+  const state=readMapLink(location.href,marketCodes);
+  // Unrelated hash or history changes should not reset the map's transient filters.
+  if(state.market!==selected||state.mode!==preferredMode)applyMapLink();
+});
 
 function makeTexture(features) {
   const canvas=document.createElement('canvas'); canvas.width=2048; canvas.height=1024;
