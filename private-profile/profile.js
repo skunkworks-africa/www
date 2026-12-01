@@ -73,7 +73,16 @@ async function fetchProfile() {
       await msal.loginRedirect({ scopes: [config.apiScope], prompt: "select_account" });
       return;
     }
-    let token;\n    try {\n      token = await msal.acquireTokenSilent({ scopes: [config.apiScope], account });\n    } catch (error) {\n      if (error instanceof InteractionRequiredAuthError) {\n        await msal.acquireTokenRedirect({ scopes: [config.apiScope], account });\n        return;\n      }\n      throw error;\n    }
+    let token;
+    try {
+      token = await msal.acquireTokenSilent({ scopes: [config.apiScope], account });
+    } catch (error) {
+      if (error instanceof InteractionRequiredAuthError) {
+        await msal.acquireTokenRedirect({ scopes: [config.apiScope], account });
+        return;
+      }
+      throw error;
+    }
     const response = await fetch(config.apiUrl, {
       method: "GET",
       headers: { Authorization: "Bearer " + token.accessToken },
@@ -102,7 +111,9 @@ signIn.addEventListener("click", () => fetchProfile());
 signOut.addEventListener("click", () => {
   content.replaceChildren();
   content.hidden = true;
-  msal.logoutRedirect({ account, postLogoutRedirectUri: location.origin + config.redirectPath }).catch(() => {\n    message("Sign-out could not be completed. Please close this page and sign out of your Microsoft account.", true);\n  });
+  msal.logoutRedirect({ account, postLogoutRedirectUri: location.origin + config.redirectPath }).catch(() => {
+    message("Sign-out could not be completed. Please close this page and sign out of your Microsoft account.", true);
+  });
 });
 window.addEventListener("pagehide", () => content.replaceChildren());
 
