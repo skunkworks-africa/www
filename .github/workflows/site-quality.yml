@@ -41,6 +41,7 @@ jobs:
       - name: Validate structure, design and canonical rules
         run: |
           node scripts/validate-site.mjs
+          node scripts/validate-interactive.mjs
           node scripts/validate-theme.mjs
           node scripts/validate-team.mjs
           node scripts/validate-windows-server-calculator.mjs
