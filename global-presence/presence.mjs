@@ -24,6 +24,8 @@ const marketCodes = new Set(markets.map(m=>m.code));
 let selected = null, visible = [...markets], renderer = null, texture = null, geography = [];
 let ready = false, pending = false, width = 0, height = 0;
 let touchEnabled = false, recoverGlobe = false;
+const recoveryStatus = $('gp-recovery-status');
+const globeUnavailable = '3D globe is unavailable on this device; the geographic world map still works.';
 const touchButton = $('gp-touch-mode'), visibleCount = $('gp-visible-count');
 function setTouch(enabled) {
   touchEnabled = enabled;
@@ -285,6 +287,8 @@ function switchMode(mode, reset=true){
   if(reset)resetView();else schedule();
 }
 function changeProjection(mode) {
+  // An explicit choice to keep the flat map takes precedence over automatic recovery.
+  if (mode === 'flat' && recoverGlobe) { recoverGlobe = false; return; }
   switchMode(mode, false);
   const market = visible.find(d => d.code === selected);
   if (market) selectMarket(market, true);
@@ -337,14 +341,34 @@ viewport.addEventListener('keydown',e=>{
 if('ResizeObserver' in window)new ResizeObserver(schedule).observe(viewport);
 else window.addEventListener('resize',schedule);
 globeCanvas.addEventListener('webglcontextlost',e=>{
-  e.preventDefault();recoverGlobe=view.mode==='globe';renderer=null;globeButton.disabled=true;
-  if(ready)switchMode('flat',false);
+  e.preventDefault();
+  recoverGlobe=view.mode==='globe';
+  const moveFocus=document.activeElement===globeButton;
+  renderer=null;globeButton.disabled=true;
+  globeButton.title='3D globe temporarily unavailable.';
+  if(ready){
+    switchMode('flat',false);
+    recoveryStatus.textContent='3D globe temporarily unavailable. The world map and market directory remain available.';
+    if(moveFocus)flatButton.focus({preventScroll:true});
+  }
 });
 globeCanvas.addEventListener('webglcontextrestored',()=>{
   if(!ready||!texture)return;
+  renderer=null;
   try{renderer=createGlobe(globeCanvas,texture);}catch(e){console.warn('Globe recovery failed; using world map.',e);}
   globeButton.disabled=!renderer;
-  if(renderer){globeButton.removeAttribute('title');if(recoverGlobe)switchMode('globe',false);}
+  if(renderer){
+    globeButton.removeAttribute('title');
+    if(recoverGlobe){
+      switchMode('globe',false);
+      recoveryStatus.textContent='3D globe restored.';
+    }else{
+      recoveryStatus.textContent='3D globe is available again. Continue using the world map or choose 3D globe.';
+    }
+  }else{
+    globeButton.title=globeUnavailable;
+    recoveryStatus.textContent='3D globe could not be restored. Continue using the world map and market directory.';
+  }
   recoverGlobe=false;
 });
 async function init(){
@@ -357,7 +381,7 @@ async function init(){
     texture=makeTexture(geography);
     try{renderer=createGlobe(globeCanvas,texture);}catch(e){console.warn('Globe unavailable; using world map.',e);}
     globeButton.disabled=!renderer;
-    if(!renderer)globeButton.title='3D globe is unavailable on this device; the geographic world map still works.';
+    if(!renderer){globeButton.title=globeUnavailable;recoveryStatus.textContent=globeUnavailable;}
     ready=true;toolbar.hidden=false;message.hidden=true;
     switchMode(renderer?'globe':'flat');filter();
   }catch(e){
