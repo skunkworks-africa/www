@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { markets } from './markets.mjs';
-import { globePoint, inverseGlobe, wrapLon, flatScale, mapPoint, clusterPoints, matchesMarket } from './map-math.mjs';
+import { globePoint, inverseGlobe, wrapLon, flatScale, mapPoint, clusterPoints, matchesMarket, readMapLink, mapLink } from './map-math.mjs';
 
 test('all 31 registered markets match unique country geometry and directory rows',()=>{
   const geography=JSON.parse(fs.readFileSync(new URL('./world-geography.json',import.meta.url),'utf8'));
@@ -101,4 +101,19 @@ test('global presence SEO metadata, sitemap and WebPage schema remain consistent
   assert.equal(page.description,description);
   assert.equal(page.inLanguage,'en-ZA');
   assert.equal(page.isPartOf?.url,new URL(canonical).origin+'/');
+});
+
+test('map links accept only registered singleton market codes and supported modes',()=>{
+  const codes=new Set(markets.map(m=>m.code)),base='https://www.skunkworks.africa/global-presence/';
+  assert.deepEqual(readMapLink(base+'?market=aus&view=FLAT',codes),{market:'AUS',mode:'flat'});
+  for(const query of ['market=ZZZ','market=AUS&market=NAM','market=%3Cscript%3E','market=AUS%20','market=','market=AU']){
+    assert.equal(readMapLink(base+'?'+query,codes).market,null,query);
+  }
+  for(const query of ['view=unknown','view=flat&view=globe','view=%3Cscript%3E']){
+    assert.equal(readMapLink(base+'?'+query,codes).mode,'globe',query);
+  }
+  assert.equal(mapLink(base+'?ref=qa&market=bad&view=bad#main','NAM','flat',codes),base+'?ref=qa&market=NAM&view=flat#main');
+  assert.equal(mapLink(base,'AUS','globe',codes),base+'?market=AUS&view=globe');
+  assert.equal(mapLink(base+'?market=NAM&view=flat',null,'globe',codes),base);
+  assert.equal(mapLink(base,'ZZZ','javascript:alert(1)',codes),base);
 });
