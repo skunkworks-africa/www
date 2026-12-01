@@ -10,3 +10,5 @@
 ## Tests
 
 Run `node --test global-presence/map.test.mjs` for geography, projection, filtering and clustering checks. The dedicated browser workflow installs pinned Playwright and Chromium to verify responsive rendering and the non-WebGL fallback.
+
+Touch devices can opt into map gestures and release them to resume page scrolling. The map reports visible matching markets separately from directory totals, preserves the selected country when switching projection, and attempts recovery after WebGL context restoration. The directory remains usable if the geographic file fails to load.

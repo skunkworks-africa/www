@@ -17,7 +17,7 @@
   <meta name="msapplication-TileColor" content="#000000">
   <meta name="msapplication-TileImage" content="/assets/favicon-black_350px.png">
   <meta property="og:title" content="Global Presence | Skunkworks Africa">
-  <meta property="og:description" content="Technology solutions, commerce and practical skills development across Africa.">
+  <meta property="og:description" content="Explore the Skunkworks global market footprint and regional partnership opportunities.">
   <meta property="og:url" content="https://www.skunkworks.africa/global-presence/">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://www.skunkworks.africa/assets/social-preview.png">
@@ -26,8 +26,8 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Skunkworks Africa">
-  <meta name="twitter:description" content="Technology solutions, commerce and practical skills development across Africa.">
+  <meta name="twitter:title" content="Global Presence | Skunkworks Africa">
+  <meta name="twitter:description" content="Explore the Skunkworks global market footprint and regional partnership opportunities.">
   <meta name="twitter:image" content="https://www.skunkworks.africa/assets/social-preview.png">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/adaptive-shell.css">
@@ -48,20 +48,20 @@
   <main id="main"><section class="section shell"><p class="eyebrow">Skunkworks / Global network</p><h1>Global presence. Local opportunity.</h1><p class="lead">Explore our South African base, regional commercial relationships and markets under development across the world.</p><div class="gp-stats"><article><strong>31</strong>Markets in planning register</article><article><strong>23</strong>African markets</article><article><strong>8</strong>International markets</article></div><p>Market listings are indicative, not a claim of physical offices, registered subsidiaries or authorised reseller appointments.</p><div class="actions"><a class="button button-primary" href="/resellers/">Become a reseller</a><a class="button button-secondary" href="/#contact">Contact our team</a></div></section><section class="section shell" aria-labelledby="map-title"><h2 id="map-title">Explore the global network</h2><p>Explore the interactive globe or switch to the full world map. Market markers indicate approximate geographic locations, not verified street addresses or offices.</p><div class="gp-controls" hidden><label>Search markets<input id="gp-search" type="search" placeholder="Country or status"></label><label>Region<select id="gp-region"><option value="">All regions</option><option>Southern Africa</option><option>Central and West Africa</option><option>East Africa</option><option>North Africa</option><option>Europe</option><option>Middle East</option><option>North America</option><option>Asia-Pacific</option></select></label><label>Relationship status<select id="gp-status"><option value="">All statuses</option><option>Head office</option><option>Development</option><option>Commercial engagement</option><option>Exploratory</option><option>Regional representation</option></select></label><button type="button" id="gp-reset">Reset filters</button></div><div class="gp-map" id="gp-map" aria-label="Interactive global map">
   <div class="gp-map-toolbar" id="gp-map-toolbar" hidden>
     <div class="gp-map-modes" role="group" aria-label="Map projection"><button id="gp-globe-mode" type="button" aria-pressed="true">3D globe</button><button id="gp-flat-mode" type="button" aria-pressed="false">World map</button></div>
-    <div class="gp-map-actions" role="group" aria-label="Map controls"><button id="gp-zoom-out" type="button" aria-label="Zoom out">−</button><button id="gp-zoom-in" type="button" aria-label="Zoom in">+</button><button id="gp-home-view" type="button">Reset view</button><button id="gp-fullscreen" type="button" hidden>Fullscreen</button></div>
+    <div class="gp-map-actions" role="group" aria-label="Map controls"><button id="gp-zoom-out" type="button" aria-label="Zoom out">−</button><button id="gp-zoom-in" type="button" aria-label="Zoom in">+</button><button id="gp-home-view" type="button">Reset view</button><button id="gp-touch-mode" type="button" aria-pressed="false">Enable touch map</button><button id="gp-fullscreen" type="button" hidden>Fullscreen</button></div>
   </div>
   <div class="gp-viewport" id="gp-viewport" tabindex="0" role="region" aria-label="Geographic market map" aria-describedby="gp-map-help">
     <canvas id="gp-globe-canvas" aria-hidden="true" hidden></canvas><canvas id="gp-flat-canvas" aria-hidden="true" hidden></canvas>
-    <div class="gp-map-message" id="gp-map-message" role="status">Loading geographic boundaries…</div>
+    <div class="gp-map-message" id="gp-map-message" role="status">Geographic map loading. If unavailable, use the market directory below.</div>
     <div class="gp-map-pins" id="gp-pins"></div>
     <div class="gp-map-caption" aria-hidden="true"><span>SKUNKWORKS / GLOBAL NETWORK</span><span id="gp-map-mode-label">GEOGRAPHIC GLOBE</span></div>
   </div>
-  <div class="gp-map-footer"><p id="gp-map-help">Drag to rotate or pan. Use the + and − controls, pinch to zoom, or use the arrow keys and +/− when the map is focused. Choose World map to see both hemispheres.</p><a href="https://www.naturalearthdata.com/about/terms-of-use/">Map data: Natural Earth (public domain)</a></div>
+  <div class="gp-map-footer"><p id="gp-map-help">Drag with a mouse to rotate or pan. On touchscreens, enable touch map to drag or pinch, then release to scroll the page. Use the + and − controls or arrow keys when focused. Choose World map for both hemispheres.</p><a href="https://www.naturalearthdata.com/about/terms-of-use/">Map data: Natural Earth (public domain)</a></div>
 </div>
 <noscript><p>The interactive map requires JavaScript. All markets are listed in the directory below.</p></noscript>
 <ul class="gp-legend" aria-label="Map marker legend"><li><span class="gp-legend-dot gp-hq">◆</span>Head office</li><li><span class="gp-legend-dot gp-commercial">●</span>Commercial engagement / representation</li><li><span class="gp-legend-dot gp-development">○</span>Development / exploratory</li><li><span class="gp-legend-dot gp-cluster">3</span>Nearby markets</li></ul>
 <div class="gp-selection" aria-labelledby="gp-selection-title"><h3 id="gp-selection-title">Market details</h3><p id="gp-detail" role="status">Select a country marker or a country in the directory.</p><div id="gp-market-list"></div><a href="/#contact">Enquire about local availability →</a></div>
-<p id="gp-count" aria-live="polite">31 markets</p><div class="gp-table"><table><thead><tr><th>Country</th><th>Region</th><th>Status</th><th>Contact</th></tr></thead><tbody><tr data-region="Southern Africa" data-status="Head office"><th scope="row">South Africa</th><td>Southern Africa</td><td>Head office</td><td><a href="/#contact">Enquire</a></td></tr>
+<div class="gp-counts"><p id="gp-count" aria-live="polite">31 markets</p><p id="gp-visible-count">Map view loading…</p></div><div class="gp-table"><table><thead><tr><th>Country</th><th>Region</th><th>Status</th><th>Contact</th></tr></thead><tbody><tr data-region="Southern Africa" data-status="Head office"><th scope="row">South Africa</th><td>Southern Africa</td><td>Head office</td><td><a href="/#contact">Enquire</a></td></tr>
 <tr data-region="Southern Africa" data-status="Development"><th scope="row">Namibia</th><td>Southern Africa</td><td>Development</td><td><a href="/#contact">Enquire</a></td></tr>
 <tr data-region="Southern Africa" data-status="Development"><th scope="row">Botswana</th><td>Southern Africa</td><td>Development</td><td><a href="/#contact">Enquire</a></td></tr>
 <tr data-region="Southern Africa" data-status="Commercial engagement"><th scope="row">Zimbabwe</th><td>Southern Africa</td><td>Commercial engagement</td><td><a href="/#contact">Enquire</a></td></tr>

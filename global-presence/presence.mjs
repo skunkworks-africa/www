@@ -23,6 +23,15 @@ const priority = d => d.status === 'Head office' ? 0 : ['Commercial engagement',
 const marketCodes = new Set(markets.map(m=>m.code));
 let selected = null, visible = [...markets], renderer = null, texture = null, geography = [];
 let ready = false, pending = false, width = 0, height = 0;
+let touchEnabled = false, recoverGlobe = false;
+const touchButton = $('gp-touch-mode'), visibleCount = $('gp-visible-count');
+function setTouch(enabled) {
+  touchEnabled = enabled;
+  viewport.classList.toggle('gp-touch-enabled', enabled);
+  touchButton.setAttribute('aria-pressed', String(enabled));
+  touchButton.textContent = enabled ? 'Release touch map' : 'Enable touch map';
+}
+touchButton.addEventListener('click', () => setTouch(!touchEnabled));
 
 function selectMarket(d, recenter = false) {
   selected = d.code;
@@ -30,7 +39,7 @@ function selectMarket(d, recenter = false) {
   list.replaceChildren();
   for (const [code, b] of countryButtons) b.setAttribute('aria-pressed', String(code === selected));
   if (ready && recenter) {
-    view.lon = d.lon; view.lat = d.lat; view.zoom = Math.max(view.zoom, 1.65);
+    view.lon = d.lon; view.lat = d.lat; setZoom(Math.max(view.zoom, 1.65));
   }
   if (ready) schedule();
 }
@@ -42,7 +51,7 @@ function showCluster(group) {
   for (const {market} of group) {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = market.country;
-    b.addEventListener('click', () => selectMarket(market, true));
+    b.addEventListener('click', () => { selectMarket(market, true); viewport.focus({preventScroll:true}); });
     list.append(b);
   }
   // Circular mean avoids incorrect centering near the antimeridian.
@@ -78,7 +87,7 @@ function filter(reset = false) {
   else if (visible.length===1) {
     selectMarket(visible[0],true);
   } else if (region.value && regions[region.value]) {
-    [view.lon,view.lat,view.zoom]=regions[region.value];
+    const [lon,lat,zoom]=regions[region.value]; view.lon=lon; view.lat=lat; setZoom(zoom);
   }
   schedule();
 }
@@ -212,7 +221,8 @@ function inViewport(p,w,h){return p&&p.x>=17&&p.x<=w-17&&p.y>=17&&p.y<=h-26;}
 function drawPins(w,h) {
   const sorted=[...visible].sort((a,b)=>(a.code===selected?-1:priority(a))-(b.code===selected?-1:priority(b)));
   const points=sorted.map(m=>{const p=mapPoint(m,view,w,h);return p?{...p,market:m}:null;}).filter(p=>inViewport(p,w,h));
-  const groups=clusterPoints(points,w<600?34:39);
+  const groups=clusterPoints(points,w<600?44:44);
+  visibleCount.textContent = points.length + ' of ' + visible.length + ' matching markets in view';
   const occupied=groups.map(g=>({x:g.x-19,y:g.y-19,w:38,h:38}));
   const intersects=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
   const used=new Set();
@@ -274,8 +284,16 @@ function switchMode(mode, reset=true){
   $('gp-map-mode-label').textContent=view.mode==='globe'?'GEOGRAPHIC GLOBE':'WORLD MAP';
   if(reset)resetView();else schedule();
 }
-globeButton.addEventListener('click',()=>switchMode('globe'));
-flatButton.addEventListener('click',()=>switchMode('flat'));
+function changeProjection(mode) {
+  switchMode(mode, false);
+  const market = visible.find(d => d.code === selected);
+  if (market) selectMarket(market, true);
+  else if (region.value && regions[region.value]) {
+    const [lon,lat,zoom]=regions[region.value]; view.lon=lon; view.lat=lat; setZoom(zoom);
+  } else resetView();
+}
+globeButton.addEventListener('click',()=>changeProjection('globe'));
+flatButton.addEventListener('click',()=>changeProjection('flat'));
 $('gp-zoom-in').addEventListener('click',()=>setZoom(view.zoom*1.3));
 $('gp-zoom-out').addEventListener('click',()=>setZoom(view.zoom/1.3));
 $('gp-home-view').addEventListener('click',resetView);
@@ -295,7 +313,7 @@ const pointers=new Map();
 let previousDistance=0;
 const distance=()=>{const [a,b]=[...pointers.values()];return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0;};
 viewport.addEventListener('pointerdown',e=>{
-  if(!ready||e.target.closest('button')||(e.pointerType==='mouse'&&e.button!==0))return;
+  if(!ready||e.target.closest('button')||(e.pointerType==='mouse'&&e.button!==0)||(e.pointerType==='touch'&&!touchEnabled))return;
   viewport.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   previousDistance=distance();viewport.classList.add('is-dragging');
 });
@@ -319,8 +337,15 @@ viewport.addEventListener('keydown',e=>{
 if('ResizeObserver' in window)new ResizeObserver(schedule).observe(viewport);
 else window.addEventListener('resize',schedule);
 globeCanvas.addEventListener('webglcontextlost',e=>{
-  e.preventDefault();renderer=null;globeButton.disabled=true;
-  if(ready)switchMode('flat');
+  e.preventDefault();recoverGlobe=view.mode==='globe';renderer=null;globeButton.disabled=true;
+  if(ready)switchMode('flat',false);
+});
+globeCanvas.addEventListener('webglcontextrestored',()=>{
+  if(!ready||!texture)return;
+  try{renderer=createGlobe(globeCanvas,texture);}catch(e){console.warn('Globe recovery failed; using world map.',e);}
+  globeButton.disabled=!renderer;
+  if(renderer){globeButton.removeAttribute('title');if(recoverGlobe)switchMode('globe',false);}
+  recoverGlobe=false;
 });
 async function init(){
   try{
@@ -338,6 +363,7 @@ async function init(){
   }catch(e){
     console.warn('Global presence map unavailable.',e);
     message.textContent='The geographic map is unavailable. The complete searchable country directory remains available below.';
+    visibleCount.textContent='Map unavailable — use the directory.';
     viewport.style.touchAction='auto';
   }
 }
