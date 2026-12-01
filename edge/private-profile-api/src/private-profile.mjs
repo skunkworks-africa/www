@@ -16,6 +16,7 @@ export function readConfig(env) {
   if (/\s/.test(scope)) throw new Error("Invalid delegated scope");
   const origin = new URL(env.PRIVATE_PROFILE_ALLOWED_ORIGIN);
   if (origin.protocol !== "https:" || origin.origin !== env.PRIVATE_PROFILE_ALLOWED_ORIGIN ||
+      !["https://skunkworks.africa", "https://www.skunkworks.africa"].includes(origin.origin) ||
       origin.username || origin.password || origin.search || origin.hash) throw new Error("Invalid allowed origin");
   const vault = new URL(env.PRIVATE_PROFILE_KEY_VAULT_URL);
   if (vault.protocol !== "https:" || !/^[a-z0-9-]+\.vault\.azure\.net$/i.test(vault.hostname) ||
