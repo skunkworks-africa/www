@@ -12,3 +12,5 @@
 Run `node --test global-presence/map.test.mjs` for geography, projection, filtering and clustering checks. The dedicated browser workflow installs pinned Playwright and Chromium to verify responsive rendering and the non-WebGL fallback.
 
 Touch devices can opt into map gestures and release them to resume page scrolling. The map reports visible matching markets separately from directory totals, preserves the selected country when switching projection, and attempts recovery after WebGL context restoration. The directory remains usable if the geographic file fails to load.
+
+The map announces WebGL loss, restoration and permanent fallback through a persistent status region. Keyboard focus moves to the world-map button if the focused globe button becomes disabled. Recovery respects a user's explicit choice of the world map. Browser tests cover successful and failed reconstruction, selected-market preservation, keyboard zoom, loss in flat mode and a deliberate flat-mode choice during recovery.
