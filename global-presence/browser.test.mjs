@@ -197,6 +197,7 @@ try{
       assert.equal(new URL(links.url()).searchParams.get('view'),mode);
     };
     await selected('Australia','AUS','flat');
+    await links.waitForFunction(()=>[...document.querySelectorAll('.gp-pin:not([hidden])')].some(b=>b.getAttribute('aria-label').includes('Australia')));
     assert.equal(new URL(links.url()).searchParams.get('ref'),'qa');
     assert.equal(new URL(links.url()).hash,'#main');
     assert.equal(await links.locator('link[rel="canonical"]').getAttribute('href'),'https://www.skunkworks.africa/global-presence/');
