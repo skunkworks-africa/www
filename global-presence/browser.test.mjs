@@ -52,7 +52,9 @@ try{
     await page.close();
   }
   // Exercise the live WebGL context, not synthetic DOM events or startup fallback.
-  for(const failRecovery of [false,true]){
+  for(const scenario of ['successful','failed','flat-before-loss','flat-during-loss']){
+    const failRecovery=scenario==='failed';
+    const keepFlat=scenario.startsWith('flat-');
     const recovery=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
     try{
       const errors=[],warnings=[];
@@ -71,6 +73,15 @@ try{
         assert.equal(await recovery.locator('#gp-visible-count').textContent(),'1 of 1 matching markets in view');
       };
       await selectedMarket('Australia');
+      const notice=recovery.locator('#gp-recovery-status');
+      assert.equal(await notice.getAttribute('role'),'status');
+      assert.equal(await notice.getAttribute('aria-atomic'),'true');
+      if(scenario==='flat-before-loss'){
+        await recovery.locator('#gp-flat-mode').click();
+        await selectedMarket('Australia');
+      }else{
+        await recovery.locator('#gp-globe-mode').focus();
+      }
       assert.equal(await recovery.evaluate(fail=>{
         const canvas=document.querySelector('#gp-globe-canvas');
         const gl=canvas.getContext('webgl');
@@ -117,7 +128,14 @@ try{
       assert.equal(await recovery.evaluate(()=>window.__gpRecoveryTest.gl.isContextLost()),true);
       assert.equal(await recovery.locator('#gp-globe-mode').isDisabled(),true);
       await assertMode('flat');
+      assert.match(await notice.textContent(),/temporarily unavailable/);
+      assert.equal(await recovery.locator('#gp-globe-mode').getAttribute('title'),'3D globe temporarily unavailable.');
+      assert.equal(await recovery.evaluate(()=>document.activeElement.id),'gp-flat-mode');
       await selectedMarket('Australia');
+      if(scenario==='flat-during-loss'){
+        await recovery.keyboard.press('Enter');
+        await selectedMarket('Australia');
+      }
       await recovery.evaluate(()=>window.__gpRecoveryTest.extension.restoreContext());
       await recovery.waitForFunction(()=>window.__gpRecoveryTest.restored===1);
       assert.equal(await recovery.evaluate(()=>window.__gpRecoveryTest.gl.isContextLost()),false);
@@ -127,23 +145,38 @@ try{
         await assertMode('flat');
         await selectedMarket('Australia');
         assert.ok(warnings.some(w=>w.includes('Globe recovery failed; using world map.')));
+        assert.match(await notice.textContent(),/could not be restored/);
+        assert.match(await recovery.locator('#gp-globe-mode').getAttribute('title'),/world map still works/);
         const before=await recovery.evaluate(()=>window.__gpRecoveryTest.flatDraws);
         await recovery.locator('#gp-search').fill('Namibia');
         await selectedMarket('Namibia');
         await recovery.waitForFunction(n=>window.__gpRecoveryTest.flatDraws>n,before);
         await assertMode('flat');
       }else{
+        if(keepFlat){
+          await assertMode('flat');
+          assert.equal(await recovery.locator('#gp-globe-mode').isDisabled(),false);
+          assert.match(await notice.textContent(),/available again/);
+          await selectedMarket('Australia');
+          assert.equal(await recovery.evaluate(()=>window.__gpRecoveryTest.globeDraws),0);
+          await recovery.locator('#gp-globe-mode').focus();
+          await recovery.keyboard.press('Enter');
+        }else{
+          assert.match(await notice.textContent(),/3D globe restored/);
+        }
         await recovery.waitForFunction(()=>window.__gpRecoveryTest.globeDraws>0);
         assert.equal(await recovery.locator('#gp-globe-mode').isDisabled(),false);
+        assert.equal(await recovery.locator('#gp-globe-mode').getAttribute('title'),null);
         await assertMode('globe');
         await selectedMarket('Australia');
         const before=await recovery.evaluate(()=>window.__gpRecoveryTest.globeDraws);
-        await recovery.locator('#gp-zoom-in').click();
+        await recovery.locator('#gp-viewport').focus();
+        await recovery.keyboard.press('Equal');
         await recovery.waitForFunction(n=>window.__gpRecoveryTest.globeDraws>n,before);
         await selectedMarket('Australia');
       }
       assert.deepEqual(errors,[]);
-      console.log(`Global presence active WebGL ${failRecovery?'failed':'successful'} recovery checks passed.`);
+      console.log(`Global presence WebGL ${scenario} recovery and usability checks passed.`);
     }finally{await recovery.close();}
   }
   const touch=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
