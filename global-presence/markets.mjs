@@ -260,6 +260,12 @@ export function marketEnquiryHref(code) {
   return 'mailto:sales@skunkworks.africa?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
 }
 
+// Handoff to the existing preview; a market is context, not programme eligibility.
+export function resellerPreviewHref(code) {
+  const market = markets.find(m => m.code === code);
+  return market ? '/resellers/?market=' + market.code : null;
+}
+
 // Comparison is a bounded, ordered shortlist of public planning-register markets.
 export const MAX_COMPARISON_MARKETS = 3;
 export function comparisonMarkets(codes) {
