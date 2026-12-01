@@ -61,3 +61,8 @@
 .gp-counts p{margin:.4rem 0}
 .gp-recovery-status{margin:0;color:var(--fg);font-size:.875rem;font-weight:600;overflow-wrap:anywhere}
 .gp-recovery-status:not(:empty){padding:.65rem 1rem;border-bottom:1px solid var(--line)}
+.gp-share{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:.6rem 0}
+.gp-share[hidden]{display:none!important}
+.gp-share a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.2em}
+.gp-share p{flex-basis:100%;font-size:.875rem;overflow-wrap:anywhere}
+.gp-share p:empty{margin:0;height:0;flex-basis:0}
