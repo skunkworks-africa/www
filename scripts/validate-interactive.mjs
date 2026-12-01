@@ -15,3 +15,10 @@ assert.ok(JSON.parse(read('site-map.json')).assistedSalesRoutes.some(r=>r.url===
 assert.match(css,/prefers-reduced-motion:reduce/);assert.match(css,/:focus-visible/);
 assert.doesNotMatch(html,/<form\b/);assert.match(html,/mailto:sales@skunkworks\.africa/);
 console.log('Interactive static checks passed: page, illustrations, navigation, SEO, contact and accessibility hooks.');
+
+const previews=[...html.matchAll(/data-ix-preview data-preview-result=/g)];assert.equal(previews.length,8);
+for(const name of ['estate','commerce','showroom','logistics','health','training','network','marketing']){const svg=read('interactive/images/'+name+'.svg');assert.match(svg,/@keyframes/);assert.match(svg,/prefers-reduced-motion/);}
+assert.equal([...html.matchAll(/class="ix-link ix-demo-link" href="https:\/\/interactive\.skunkworks\.africa\//g)].length,8);
+assert.equal([...html.matchAll(/class="ix-link ix-personalise" href="https:\/\/interactive\.skunkworks\.africa\/builder\/\?template=/g)].length,8);
+for(const marker of ['rel="apple-touch-icon"','rel="manifest"','og:image','twitter:image','application/ld+json'])assert.ok(html.includes(marker));
+assert.ok(html.includes('/interactive/previews.js'));console.log('Release 2 gateway: eight animated assets, preview controls and canonical cross-domain links.');

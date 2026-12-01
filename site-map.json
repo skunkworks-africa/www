@@ -94,5 +94,55 @@
       "surface": "corporate",
       "purpose": "Interactive web experiences and scoped service enquiries"
     }
-  ]
+  ],
+  "interactiveDiscovery": {
+    "origin": "https://interactive.skunkworks.africa",
+    "corporateGateway": "/interactive/",
+    "manifest": "https://interactive.skunkworks.africa/ecosystem-manifest.json",
+    "search": "https://interactive.skunkworks.africa/search-index.json",
+    "sitemap": "https://interactive.skunkworks.africa/sitemap.xml",
+    "releaseGate": "Verify dedicated platform production URLs before merging gateway links",
+    "destinations": [
+      {
+        "card": "showrooms",
+        "url": "https://interactive.skunkworks.africa/solutions/virtual-showrooms/",
+        "builder": "https://interactive.skunkworks.africa/builder/?template=automotive"
+      },
+      {
+        "card": "local-commerce",
+        "url": "https://interactive.skunkworks.africa/solutions/interactive-catalogues/",
+        "builder": "https://interactive.skunkworks.africa/builder/?template=local-retail"
+      },
+      {
+        "card": "property",
+        "url": "https://interactive.skunkworks.africa/solutions/business-visualisation/",
+        "builder": "https://interactive.skunkworks.africa/builder/?template=estate-management"
+      },
+      {
+        "card": "operations",
+        "url": "https://interactive.skunkworks.africa/solutions/operational-dashboards/",
+        "builder": "https://interactive.skunkworks.africa/builder/?template=logistics"
+      },
+      {
+        "card": "infrastructure",
+        "url": "https://interactive.skunkworks.africa/solutions/digital-twins/",
+        "builder": "https://interactive.skunkworks.africa/builder/?template=telecommunications"
+      },
+      {
+        "card": "health",
+        "url": "https://interactive.skunkworks.africa/industries/healthcare/",
+        "builder": "https://interactive.skunkworks.africa/builder/?template=healthcare"
+      },
+      {
+        "card": "marketing",
+        "url": "https://interactive.skunkworks.africa/industries/events-and-hospitality/",
+        "builder": "https://interactive.skunkworks.africa/builder/?template=events-and-hospitality"
+      },
+      {
+        "card": "training",
+        "url": "https://interactive.skunkworks.africa/solutions/training-simulations/",
+        "builder": "https://interactive.skunkworks.africa/builder/?template=education"
+      }
+    ]
+  }
 }
