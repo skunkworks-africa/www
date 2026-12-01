@@ -46,5 +46,19 @@ export const members = [
       { heading: "Digital-skills awareness", detail: "Contributes learning-focused communications on AI and emerging technology." },
       { heading: "Responsible AI", detail: "Explores practical safeguards, human judgement and oversight in AI-enabled workflows." }
     ]
+  },
+  {
+    slug: "carina-coelho",
+    name: "Carina Coelho",
+    initials: "CC",
+    title: "Sales Representative",
+    group: "Sales",
+    summary: "Connects customer sales enquiries with the appropriate Skunkworks team.",
+    biography: "Carina supports customer enquiries as a Sales Representative, helping people connect with the appropriate Skunkworks team for product, licensing and training information.",
+    skills: ["Customer enquiries", "Sales coordination", "Product and training enquiries"],
+    responsibilities: [
+      { heading: "Customer enquiries", detail: "Helps route sales enquiries to the appropriate Skunkworks team." },
+      { heading: "Sales coordination", detail: "Supports follow-up on product, licensing and training enquiries." }
+    ]
   }
 ];
