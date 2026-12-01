@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { markets, marketEnquiryHref, comparisonMarkets, MAX_COMPARISON_MARKETS } from './markets.mjs';
+import { markets, marketEnquiryHref, comparisonMarkets, MAX_COMPARISON_MARKETS, serviceTopics, serviceEnquiryHref } from './markets.mjs';
 import { globePoint, inverseGlobe, wrapLon, flatScale, mapPoint, clusterPoints, matchesMarket, readMapLink, mapLink } from './map-math.mjs';
 
 test('all 31 registered markets match unique country geometry and directory rows',()=>{
@@ -153,4 +153,29 @@ test('market comparison is ordered, unique, bounded and restricted to registered
   assert.equal(result[1].status,'Commercial engagement');
   assert.equal(result[2].country,'Côte d’Ivoire');
   assert.deepEqual(comparisonMarkets(['nam','__proto__','<script>']),[]);
+});
+
+test('service discovery reflects published capability routes and uses only allowlisted enquiry context',()=>{
+  const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
+  const home=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  const links=[...html.matchAll(/<a data-service="([^"]+)" href="([^"]+)">([^<]+)<\/a>/g)];
+  assert.equal(serviceTopics.length,7);
+  assert.equal(links.length,serviceTopics.length);
+  assert.equal(new Set(serviceTopics.map(t=>t.id)).size,serviceTopics.length);
+  for(const [i,topic] of serviceTopics.entries()){
+    assert.deepEqual(links[i].slice(1),[topic.id,topic.href,topic.label]);
+    assert.ok(home.includes('href="'+topic.href+'"')||(topic.href==='/#services'&&home.includes('id="services"')),topic.id+' must match the published homepage');
+    for(const market of markets){
+      const url=new URL(serviceEnquiryHref(market.code,topic.id));
+      assert.equal(url.protocol,'mailto:');
+      assert.equal(url.pathname,'sales@skunkworks.africa');
+      assert.equal(url.hash,'');
+      assert.deepEqual([...url.searchParams.keys()],['subject','body']);
+      assert.equal(url.searchParams.get('subject'),'Service enquiry — '+topic.label+' — '+market.country+' ('+market.code+')');
+      assert.equal(url.searchParams.get('body'),'Market: '+market.country+' ('+market.code+')\r\nRegion: '+market.region+'\r\nService interest: '+topic.label+'\r\n\r\nRequirements:\r\n');
+    }
+  }
+  for(const code of ['ZZZ','nam','NAM\r\nBcc:bad@example.org',null,{},'__proto__'])assert.equal(serviceEnquiryHref(code,'cloud'),null);
+  for(const topic of ['unknown','cloud\r\nBcc:bad@example.org','__proto__',null,{}])assert.equal(serviceEnquiryHref('NAM',topic),null);
+  assert.ok(html.includes('Country-specific availability, licensing and delivery are subject to confirmation.'));
 });
