@@ -4,6 +4,7 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { verifyResellerPreview } from '../resellers/browser-checks.mjs';
 
 const root=process.cwd();
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'};
@@ -201,6 +202,7 @@ try{
       assert.equal(destination.searchParams.get('subject'),'Market enquiry — '+country+' ('+code+')');
       assert.ok(destination.searchParams.get('body').startsWith('Market: '+country+' ('+code+')'));
       assert.ok((await enquiry.textContent()).includes('Email sales about '+country));
+      assert.deepEqual(await links.locator('[data-gp-reseller]').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href'))),Array(2).fill('/resellers/?market='+code));
     };
     await selected('Australia','AUS','flat');
     await links.waitForFunction(()=>[...document.querySelectorAll('.gp-pin:not([hidden])')].some(b=>b.getAttribute('aria-label').includes('Australia')));
@@ -231,9 +233,11 @@ try{
     await links.locator('#gp-search').fill('no such market exists');
     assert.equal(await links.locator('#gp-share').isHidden(),true);
     assert.equal(await links.locator('#gp-market-enquiry').getAttribute('href'),'/#contact');
+    assert.deepEqual(await links.locator('[data-gp-reseller]').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href'))),Array(2).fill('/resellers/'));
     assert.equal(new URL(links.url()).searchParams.has('market'),false);
     await links.locator('#gp-reset').click();
     assert.equal(await links.locator('.gp-table tbody tr:not([hidden])').count(),31);
+    assert.deepEqual(await links.locator('[data-gp-reseller]').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href'))),Array(2).fill('/resellers/'));
     await links.goto(url+'?market=AUS&market=NAM&view=%3Cscript%3E&ref=qa',{waitUntil:'domcontentloaded'});
     await links.locator('#gp-map-toolbar').waitFor({state:'visible'});
     assert.equal(await links.locator('#gp-share').isHidden(),true);
@@ -243,6 +247,7 @@ try{
     assert.deepEqual(errors,[]);
     console.log('Global presence market links, clipboard fallback and browser history checks passed.');
   }finally{await links.close();}
+  await verifyResellerPreview(browser,url);
   const languages=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try{
     const errors=[];languages.on('pageerror',error=>errors.push(error.message));
@@ -386,6 +391,7 @@ try{
   assert.match(await failed.locator('#gp-detail').textContent(),/^Namibia — /);
   assert.equal(new URL(await failed.locator('#gp-market-enquiry').getAttribute('href')).searchParams.get('subject'),'Market enquiry — Namibia (NAM)');
   assert.equal(await failed.locator('#gp-share-link').getAttribute('href'),url+'?market=NAM&view=flat');
+  assert.deepEqual(await failed.locator('[data-gp-reseller]').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href'))),Array(2).fill('/resellers/?market=NAM'));
   assert.equal(await failed.locator('.gp-table tbody tr:not([hidden])').count(),1);
   await failed.locator('#gp-compare-selected').click();
   await failed.locator('#gp-compare-pick').selectOption('AUS');
@@ -409,6 +415,7 @@ try{
   assert.equal(await nojs.locator('#gp-service-controls').isHidden(),true);
   assert.equal(await nojs.locator('#gp-panel-language').count(),0);
   assert.equal(await nojs.locator('#gp-services a[data-service]').count(),7);
+  assert.deepEqual(await nojs.locator('[data-gp-reseller]').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href'))),Array(2).fill('/resellers/'));
   const staticLinks=await nojs.locator('.gp-table tbody a[href^="mailto:"]').evaluateAll(links=>links.map(a=>({href:a.getAttribute('href'),label:a.getAttribute('aria-label')})));
   assert.equal(staticLinks.length,31);
   assert.equal(new Set(staticLinks.map(a=>a.href)).size,31);

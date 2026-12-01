@@ -2,7 +2,7 @@ import {panelLocales,panelLocale,panelText,panelMessageKeys} from './panel-i18n.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { markets, marketEnquiryHref, comparisonMarkets, MAX_COMPARISON_MARKETS, serviceTopics, serviceEnquiryHref } from './markets.mjs';
+import { markets, marketEnquiryHref, resellerPreviewHref, comparisonMarkets, MAX_COMPARISON_MARKETS, serviceTopics, serviceEnquiryHref } from './markets.mjs';
 import { globePoint, inverseGlobe, wrapLon, flatScale, mapPoint, clusterPoints, matchesMarket, readMapLink, mapLink } from './map-math.mjs';
 
 test('all 31 registered markets match unique country geometry and directory rows',()=>{
@@ -18,6 +18,22 @@ test('all 31 registered markets match unique country geometry and directory rows
   }
   assert.deepEqual([...html.matchAll(/<tr data-region="[^"]+" data-status="[^"]+"><th scope="row">([^<]+)<\/th>/g)].map(m=>m[1]),markets.map(m=>m.country));
   assert.equal(markets.filter(m=>m.status==='Head office').length,1);
+});
+test('reseller handoffs use only registered markets and static preview routes',()=>{
+  for (const market of markets) {
+    const url=new URL(resellerPreviewHref(market.code),'https://www.skunkworks.africa');
+    assert.equal(url.origin,'https://www.skunkworks.africa');
+    assert.equal(url.pathname,'/resellers/');
+    assert.deepEqual([...url.searchParams],[['market',market.code]]);
+    assert.equal(url.hash,'');
+  }
+  for(const code of ['nam','unknown','__proto__','NAM&email=bad@example.org','NAM\r\nBcc:bad@example.org',null,{}]) {
+    assert.equal(resellerPreviewHref(code),null);
+  }
+  const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
+  const links=[...html.matchAll(/<a\b[^>]*data-gp-reseller[^>]*>[^<]+<\/a>/g)].map(match=>match[0]);
+  assert.equal(links.length,2);
+  for(const link of links){assert.match(link,/href="\/resellers\/"/);assert.match(link,/preview/);}
 });
 test('orthographic projection round-trips across hemispheres',()=>{
   for(const center of [[18,1],[-100,39],[134,-25],[179,0]]){

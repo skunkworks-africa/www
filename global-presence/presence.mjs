@@ -1,4 +1,4 @@
-import { markets, marketEnquiryHref } from './markets.mjs';
+import { markets, marketEnquiryHref, resellerPreviewHref } from './markets.mjs';
 import { createPanels } from './panels.mjs';
 import { radians, clamp, wrapLon, globeRadius, flatScale, globePoint, mapPoint, clusterPoints, matchesMarket, readMapLink, mapLink } from './map-math.mjs';
 
@@ -30,6 +30,7 @@ const globeUnavailable = '3D globe is unavailable on this device; the geographic
 const touchButton = $('gp-touch-mode'), visibleCount = $('gp-visible-count');
 const share = $('gp-share'), shareLink = $('gp-share-link'), shareStatus = $('gp-share-status');
 const enquiryLink = $('gp-market-enquiry');
+const resellerLinks = [...document.querySelectorAll('[data-gp-reseller]')];
 function showComparedMarket(market){
   // A comparison stays independent of the current directory filters.
   if(!visible.some(m=>m.code===market.code)){
@@ -44,6 +45,10 @@ function refreshEnquiry() {
   const market=markets.find(m=>m.code===selected);
   enquiryLink.setAttribute('href',marketEnquiryHref(market?.code)||'/#contact');
   enquiryLink.textContent=market?'Email sales about '+market.country+' →':'Enquire about local availability →';
+  for (const link of resellerLinks) {
+    link.setAttribute('href',resellerPreviewHref(market?.code)||'/resellers/');
+    link.textContent=market?'Reseller preview for '+market.country:'Explore reseller programme preview';
+  }
 }
 function refreshShare() {
   refreshEnquiry();
