@@ -79,3 +79,8 @@
 .gp-compare-card dd{margin:0 0 .5rem}
 .gp-compare-card .gp-share{margin:.5rem 0 0}
 .gp-compare-card button{max-width:100%}
+.gp-service [hidden]{display:none!important}
+.gp-service-links{display:flex;flex-wrap:wrap;gap:.2rem 1rem;padding:0;margin:.5rem 0;list-style:none}
+.gp-service-links li{min-width:0}
+.gp-service-links a,#gp-service-enquiry{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.2em}
+#gp-service-context{flex-basis:100%;margin:.25rem 0;overflow-wrap:anywhere}
