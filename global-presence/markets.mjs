@@ -249,3 +249,13 @@ export const markets = [
     "code": "AUS"
   }
 ];
+
+// The published central sales mailbox is the only supported destination.
+// Never accept a recipient, subject or body from URL parameters or user input.
+export function marketEnquiryHref(code) {
+  const market = markets.find(m => m.code === code);
+  if (!market) return null;
+  const subject = 'Market enquiry — ' + market.country + ' (' + market.code + ')';
+  const body = 'Market: ' + market.country + ' (' + market.code + ')\r\nRegion: ' + market.region + '\r\n\r\nRequirements:\r\n';
+  return 'mailto:sales@skunkworks.africa?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
