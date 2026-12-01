@@ -51,6 +51,101 @@ try{
     assert.deepEqual(errors,[]);
     await page.close();
   }
+  // Exercise the live WebGL context, not synthetic DOM events or startup fallback.
+  for(const failRecovery of [false,true]){
+    const recovery=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
+    try{
+      const errors=[],warnings=[];
+      recovery.on('pageerror',error=>errors.push(error.message));
+      recovery.on('console',msg=>{if(msg.type()==='warning')warnings.push(msg.text());});
+      await recovery.goto(url,{waitUntil:'domcontentloaded'});
+      await recovery.locator('#gp-map-toolbar').waitFor({state:'visible'});
+      assert.equal(await recovery.locator('#gp-globe-mode').getAttribute('aria-pressed'),'true');
+      await recovery.locator('#gp-search').fill('Australia');
+      const selectedMarket=async country=>{
+        const button=recovery.getByRole('button',{name:`View ${country} market details`,exact:true});
+        await recovery.waitForFunction(name=>[...document.querySelectorAll('.gp-pin:not([hidden])[aria-pressed="true"]')].some(b=>b.getAttribute('aria-label').startsWith(name+' — ')),country);
+        assert.equal(await button.getAttribute('aria-pressed'),'true');
+        assert.ok((await recovery.locator('#gp-detail').textContent()).startsWith(country+' — '));
+        assert.equal(await recovery.locator('.gp-table tbody tr:not([hidden])').count(),1);
+        assert.equal(await recovery.locator('#gp-visible-count').textContent(),'1 of 1 matching markets in view');
+      };
+      await selectedMarket('Australia');
+      assert.equal(await recovery.evaluate(fail=>{
+        const canvas=document.querySelector('#gp-globe-canvas');
+        const gl=canvas.getContext('webgl');
+        const extension=gl?.getExtension('WEBGL_lose_context');
+        if(!extension||gl.isContextLost())return false;
+        const state=window.__gpRecoveryTest={extension,gl,lost:0,restored:0,prevented:false,flatDraws:0,globeDraws:0,failedAttempts:0};
+        const draw=gl.drawArrays.bind(gl);
+        gl.drawArrays=(...args)=>{
+          draw(...args);
+          if(state.restored&&!gl.isContextLost()){
+            const pixel=new Uint8Array(4);
+            gl.readPixels(Math.floor(gl.drawingBufferWidth/2),Math.floor(gl.drawingBufferHeight/2),1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+            if(pixel[3]>0)state.globeDraws++;
+          }
+        };
+        const flat=document.querySelector('#gp-flat-canvas').getContext('2d');
+        const drawImage=flat.drawImage.bind(flat);
+        flat.drawImage=(...args)=>{drawImage(...args);if(state.lost)state.flatDraws++;};
+        canvas.addEventListener('webglcontextlost',event=>{
+          if(event.isTrusted)state.lost++;
+          state.prevented=event.defaultPrevented;
+          if(fail){
+            const getContext=canvas.getContext.bind(canvas);
+            canvas.getContext=(type,...args)=>{
+              if(type==='webgl'){state.failedAttempts++;throw new Error('Injected WebGL recovery failure');}
+              return getContext(type,...args);
+            };
+          }
+        },{once:true});
+        canvas.addEventListener('webglcontextrestored',event=>{if(event.isTrusted)state.restored++;},{once:true});
+        extension.loseContext();
+        return true;
+      },failRecovery),true,'Software WebGL must support WEBGL_lose_context');
+      const assertMode=async mode=>{
+        const globe=mode==='globe';
+        assert.equal(await recovery.locator('#gp-globe-mode').getAttribute('aria-pressed'),String(globe));
+        assert.equal(await recovery.locator('#gp-flat-mode').getAttribute('aria-pressed'),String(!globe));
+        assert.equal(await recovery.locator('#gp-globe-canvas').evaluate(c=>c.hidden),!globe);
+        assert.equal(await recovery.locator('#gp-flat-canvas').evaluate(c=>c.hidden),globe);
+        assert.equal(await recovery.locator('#gp-map-mode-label').textContent(),globe?'GEOGRAPHIC GLOBE':'WORLD MAP');
+      };
+      await recovery.waitForFunction(()=>{const s=window.__gpRecoveryTest;return s.lost===1&&s.flatDraws>0;});
+      assert.equal(await recovery.evaluate(()=>window.__gpRecoveryTest.prevented),true);
+      assert.equal(await recovery.evaluate(()=>window.__gpRecoveryTest.gl.isContextLost()),true);
+      assert.equal(await recovery.locator('#gp-globe-mode').isDisabled(),true);
+      await assertMode('flat');
+      await selectedMarket('Australia');
+      await recovery.evaluate(()=>window.__gpRecoveryTest.extension.restoreContext());
+      await recovery.waitForFunction(()=>window.__gpRecoveryTest.restored===1);
+      assert.equal(await recovery.evaluate(()=>window.__gpRecoveryTest.gl.isContextLost()),false);
+      if(failRecovery){
+        assert.equal(await recovery.evaluate(()=>window.__gpRecoveryTest.failedAttempts),1);
+        assert.equal(await recovery.locator('#gp-globe-mode').isDisabled(),true);
+        await assertMode('flat');
+        await selectedMarket('Australia');
+        assert.ok(warnings.some(w=>w.includes('Globe recovery failed; using world map.')));
+        const before=await recovery.evaluate(()=>window.__gpRecoveryTest.flatDraws);
+        await recovery.locator('#gp-search').fill('Namibia');
+        await selectedMarket('Namibia');
+        await recovery.waitForFunction(n=>window.__gpRecoveryTest.flatDraws>n,before);
+        await assertMode('flat');
+      }else{
+        await recovery.waitForFunction(()=>window.__gpRecoveryTest.globeDraws>0);
+        assert.equal(await recovery.locator('#gp-globe-mode').isDisabled(),false);
+        await assertMode('globe');
+        await selectedMarket('Australia');
+        const before=await recovery.evaluate(()=>window.__gpRecoveryTest.globeDraws);
+        await recovery.locator('#gp-zoom-in').click();
+        await recovery.waitForFunction(n=>window.__gpRecoveryTest.globeDraws>n,before);
+        await selectedMarket('Australia');
+      }
+      assert.deepEqual(errors,[]);
+      console.log(`Global presence active WebGL ${failRecovery?'failed':'successful'} recovery checks passed.`);
+    }finally{await recovery.close();}
+  }
   const touch=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await touch.goto(url,{waitUntil:'domcontentloaded'});
   await touch.locator('#gp-map-toolbar').waitFor({state:'visible'});
