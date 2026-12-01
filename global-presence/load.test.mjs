@@ -10,6 +10,8 @@ const assets = [
   ['/global-presence/', 'index.html', 'text/html; charset=utf-8', 32],
   ['/global-presence/presence.css', 'presence.css', 'text/css', 12],
   ['/global-presence/presence.mjs', 'presence.mjs', 'text/javascript', 32],
+  ['/global-presence/panels.mjs', 'panels.mjs', 'text/javascript', 16],
+  ['/global-presence/panel-i18n.mjs', 'panel-i18n.mjs', 'text/javascript', 12],
   ['/global-presence/map-math.mjs', 'map-math.mjs', 'text/javascript', 8],
   ['/global-presence/markets.mjs', 'markets.mjs', 'text/javascript', 12],
   ['/global-presence/world-geography.json', 'world-geography.json', 'application/json', 256],
@@ -20,13 +22,17 @@ const percentile = (sorted, fraction) => sorted[Math.ceil(sorted.length * fracti
 
 test('global presence assets meet size budgets and survive bounded concurrent delivery', { timeout: 30000 }, async t => {
   const routes = new Map();
+  let scriptBytes=0;
   for (const [route, filename, type, budgetKiB] of assets) {
     const file = new URL(filename, import.meta.url);
     const body = await readFile(file);
     assert.ok(body.length > 0 && body.length <= budgetKiB * 1024, `${filename}: ${body.length} bytes exceeds budget or is empty`);
     routes.set(route, { file, body, type });
+    if(filename.endsWith('.mjs'))scriptBytes+=body.length;
     t.diagnostic(`${filename}: ${body.length} raw bytes; ${gzipSync(body).length} gzip estimate; ${budgetKiB} KiB raw budget`);
   }
+  assert.ok(scriptBytes<=56*1024,'Combined map modules exceed 56 KiB');
+  t.diagnostic('Combined map modules: '+scriptBytes+' raw bytes; 56 KiB aggregate budget');
   const server = createServer(async (req, res) => {
     const asset = routes.get(req.url);
     if (req.method !== 'GET' || !asset) { res.writeHead(404).end(); return; }
