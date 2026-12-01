@@ -40,3 +40,16 @@
 @media(max-width:900px){.interactive-page .ix-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.interactive-page .ix-hero-grid,.interactive-page .ix-grid,.interactive-page .ix-three{grid-template-columns:minmax(0,1fr)}.interactive-page .ix-cta{flex-direction:column;align-items:flex-start}.interactive-page .ix-actions .ix-button{flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){.interactive-page main *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Release 2: navigable product previews and platform directory. */
+.interactive-page .ix-directory{padding-block:1.75rem;border-bottom:1px solid var(--sk-border)}
+.interactive-page .ix-directory h2{font-size:clamp(1.25rem,2.5vw,1.75rem)}
+.interactive-page .ix-directory nav{display:flex;flex-wrap:wrap;gap:.5rem 1rem}
+.interactive-page .ix-directory a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.2em;color:var(--sk-text)}
+.interactive-page .ix-preview{margin-top:1rem;padding-top:.75rem;border-top:1px solid var(--sk-border)}
+.interactive-page .ix-preview button{min-height:44px;width:100%;padding:.6rem .7rem;background:var(--sk-bg);color:var(--sk-text);border:1px solid var(--sk-control-border);border-radius:var(--sk-radius);font:inherit;font-weight:650;text-align:left;cursor:pointer}
+.interactive-page .ix-preview button[aria-pressed=true]{background:var(--sk-action);color:var(--sk-on-action);border-color:var(--sk-action)}
+.interactive-page .ix-preview button:focus-visible,.interactive-page .ix-directory a:focus-visible{outline:3px solid var(--sk-focus);outline-offset:3px}
+.interactive-page .ix-preview-status{font-size:.85rem;min-height:2.8em}
+.interactive-page .ix-card .ix-demo-link{margin-top:.25rem}
+.interactive-page .ix-card .ix-personalise,.interactive-page .ix-card .ix-demo-link~.ix-link{margin-top:0;padding-top:.5rem}
