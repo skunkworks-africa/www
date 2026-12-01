@@ -1,4 +1,4 @@
-import { markets } from './markets.mjs';
+import { markets, marketEnquiryHref } from './markets.mjs';
 import { radians, clamp, wrapLon, globeRadius, flatScale, globePoint, mapPoint, clusterPoints, matchesMarket, readMapLink, mapLink } from './map-math.mjs';
 
 const $ = id => document.getElementById(id);
@@ -28,7 +28,14 @@ const recoveryStatus = $('gp-recovery-status');
 const globeUnavailable = '3D globe is unavailable on this device; the geographic world map still works.';
 const touchButton = $('gp-touch-mode'), visibleCount = $('gp-visible-count');
 const share = $('gp-share'), shareLink = $('gp-share-link'), shareStatus = $('gp-share-status');
+const enquiryLink = $('gp-market-enquiry');
+function refreshEnquiry() {
+  const market=markets.find(m=>m.code===selected);
+  enquiryLink.setAttribute('href',marketEnquiryHref(market?.code)||'/#contact');
+  enquiryLink.textContent=market?'Email sales about '+market.country+' →':'Enquire about local availability →';
+}
 function refreshShare() {
+  refreshEnquiry();
   share.hidden = !selected;
   const href = selected ? mapLink(new URL(location.pathname,location.origin).href,selected,preferredMode,marketCodes) : null;
   if (shareLink.getAttribute('href') === href) return;

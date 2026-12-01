@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { markets } from './markets.mjs';
+import { markets, marketEnquiryHref } from './markets.mjs';
 import { globePoint, inverseGlobe, wrapLon, flatScale, mapPoint, clusterPoints, matchesMarket, readMapLink, mapLink } from './map-math.mjs';
 
 test('all 31 registered markets match unique country geometry and directory rows',()=>{
@@ -116,4 +116,28 @@ test('map links accept only registered singleton market codes and supported mode
   assert.equal(mapLink(base,'AUS','globe',codes),base+'?market=AUS&view=globe');
   assert.equal(mapLink(base+'?market=NAM&view=flat',null,'globe',codes),base);
   assert.equal(mapLink(base,'ZZZ','javascript:alert(1)',codes),base);
+});
+
+test('market enquiries use the central sales mailbox and allowlisted market context, including without JavaScript',()=>{
+  const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
+  const rows=[...html.matchAll(/<tr data-region="[^"]+" data-status="[^"]+"><th scope="row">([^<]+)<\/th><td>[^<]+<\/td><td>[^<]+<\/td><td><a href="([^"]+)" aria-label="([^"]+)">Email sales<\/a><\/td><\/tr>/g)];
+  assert.equal(rows.length,markets.length);
+  for(const [i,market] of markets.entries()){
+    const href=marketEnquiryHref(market.code);
+    const parsed=new URL(href);
+    assert.equal(parsed.protocol,'mailto:');
+    assert.equal(parsed.pathname,'sales@skunkworks.africa');
+    assert.equal(parsed.hash,'');
+    assert.deepEqual([...parsed.searchParams.keys()],['subject','body']);
+    assert.equal(parsed.searchParams.get('subject'),'Market enquiry — '+market.country+' ('+market.code+')');
+    assert.equal(parsed.searchParams.get('body'),'Market: '+market.country+' ('+market.code+')\r\nRegion: '+market.region+'\r\n\r\nRequirements:\r\n');
+    assert.equal(rows[i][1],market.country);
+    assert.equal(rows[i][2].replaceAll('&amp;','&'),href);
+    assert.equal(rows[i][3],'Email sales about '+market.country);
+  }
+  for(const input of [null,undefined,'ZZZ','nam','NAM\r\nBcc:bad@example.org','NAM&to=bad@example.org',{},'__proto__']){
+    assert.equal(marketEnquiryHref(input),null);
+  }
+  assert.ok(html.includes('id="gp-market-enquiry" href="/#contact"'));
+  assert.ok(html.includes('nothing is sent automatically.'));
 });
