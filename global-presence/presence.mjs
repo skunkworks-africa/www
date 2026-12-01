@@ -1,4 +1,5 @@
-import { markets, marketEnquiryHref, comparisonMarkets, MAX_COMPARISON_MARKETS, serviceTopics, serviceEnquiryHref } from './markets.mjs';
+import { markets, marketEnquiryHref } from './markets.mjs';
+import { createPanels } from './panels.mjs';
 import { radians, clamp, wrapLon, globeRadius, flatScale, globePoint, mapPoint, clusterPoints, matchesMarket, readMapLink, mapLink } from './map-math.mjs';
 
 const $ = id => document.getElementById(id);
@@ -29,47 +30,6 @@ const globeUnavailable = '3D globe is unavailable on this device; the geographic
 const touchButton = $('gp-touch-mode'), visibleCount = $('gp-visible-count');
 const share = $('gp-share'), shareLink = $('gp-share-link'), shareStatus = $('gp-share-status');
 const enquiryLink = $('gp-market-enquiry');
-const servicePick=$('gp-service-topic'),serviceContext=$('gp-service-context'),serviceEnquiry=$('gp-service-enquiry');
-function refreshServiceEnquiry(){
-  const market=markets.find(m=>m.code===selected);
-  const topic=serviceTopics.find(t=>t.id===servicePick.value);
-  const href=serviceEnquiryHref(selected,servicePick.value);
-  const message=href?'Enquire about '+topic.label+' in '+market.country+'. Availability to be confirmed.':
-    'Select a market and service to prepare an enquiry.';
-  if(serviceContext.textContent!==message)serviceContext.textContent=message;
-  serviceEnquiry.hidden=!href;
-  if(href)serviceEnquiry.setAttribute('href',href);
-  else serviceEnquiry.removeAttribute('href');
-}
-function initServices(){
-  for(const topic of serviceTopics){
-    const option=document.createElement('option');
-    option.value=topic.id;option.textContent=topic.label;servicePick.append(option);
-  }
-  servicePick.addEventListener('change',refreshServiceEnquiry);
-  refreshServiceEnquiry();
-  $('gp-service-controls').hidden=false;
-}
-const compareSection=$('gp-compare'),comparePick=$('gp-compare-pick'),compareAdd=$('gp-compare-add');
-const compareClear=$('gp-compare-clear'),compareSelected=$('gp-compare-selected');
-const compareResults=$('gp-compare-results'),compareStatus=$('gp-compare-status');
-let comparedCodes=[];
-function refreshComparisonControls(){
-  const full=comparedCodes.length>=MAX_COMPARISON_MARKETS;
-  for(const option of comparePick.options)option.disabled=comparedCodes.includes(option.value);
-  if(comparedCodes.includes(comparePick.value))comparePick.value='';
-  compareAdd.disabled=full||!marketCodes.has(comparePick.value);
-  compareSelected.disabled=full||!selected||comparedCodes.includes(selected);
-  compareClear.disabled=comparedCodes.length===0;
-}
-function addComparison(code){
-  const next=comparisonMarkets([...comparedCodes,code]).map(m=>m.code);
-  if(next.length===comparedCodes.length)return;
-  comparedCodes=next;
-  comparePick.value='';
-  renderComparison();
-  comparePick.focus();
-}
 function showComparedMarket(market){
   // A comparison stays independent of the current directory filters.
   if(!visible.some(m=>m.code===market.code)){
@@ -80,48 +40,6 @@ function showComparedMarket(market){
   if(ready)viewport.focus();
   else countryButtons.get(market.code)?.focus();
 }
-function renderComparison(){
-  const compared=comparisonMarkets(comparedCodes);
-  compareResults.replaceChildren();
-  for(const market of compared){
-    const card=document.createElement('article');card.className='gp-compare-card';
-    card.dataset.market=market.code;
-    const heading=document.createElement('h4');heading.textContent=market.country;
-    const fields=document.createElement('dl');
-    for(const [label,value] of [['Region',market.region],['Relationship status',market.status],['Market code',market.code]]){
-      const dt=document.createElement('dt'),dd=document.createElement('dd');
-      dt.textContent=label;dd.textContent=value;fields.append(dt,dd);
-    }
-    const actions=document.createElement('div');actions.className='gp-share';
-    const show=document.createElement('button');show.type='button';show.textContent='Show market';
-    show.setAttribute('aria-label','Show '+market.country+' on the map or directory');
-    show.addEventListener('click',()=>showComparedMarket(market));
-    const enquiry=document.createElement('a');enquiry.href=marketEnquiryHref(market.code);enquiry.textContent='Email sales';
-    enquiry.setAttribute('aria-label','Email sales about '+market.country+' from comparison');
-    const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';
-    remove.setAttribute('aria-label','Remove '+market.country+' from comparison');
-    remove.addEventListener('click',()=>{
-      comparedCodes=comparedCodes.filter(code=>code!==market.code);
-      renderComparison();
-      comparePick.focus();
-    });
-    actions.append(show,enquiry,remove);card.append(heading,fields,actions);compareResults.append(card);
-  }
-  const message=compared.length+' of '+MAX_COMPARISON_MARKETS+' markets selected.'+
-    (compared.length===MAX_COMPARISON_MARKETS?' Remove a market to add another.':'');
-  if(compareStatus.textContent!==message)compareStatus.textContent=message;
-  refreshComparisonControls();
-}
-function initComparison(){
-  for(const market of [...markets].sort((a,b)=>a.country.localeCompare(b.country,'en'))){
-    const option=document.createElement('option');option.value=market.code;option.textContent=market.country;comparePick.append(option);
-  }
-  comparePick.addEventListener('change',refreshComparisonControls);
-  compareAdd.addEventListener('click',()=>addComparison(comparePick.value));
-  compareSelected.addEventListener('click',()=>addComparison(selected));
-  compareClear.addEventListener('click',()=>{comparedCodes=[];comparePick.value='';renderComparison();comparePick.focus();});
-  renderComparison();compareSection.hidden=false;
-}
 function refreshEnquiry() {
   const market=markets.find(m=>m.code===selected);
   enquiryLink.setAttribute('href',marketEnquiryHref(market?.code)||'/#contact');
@@ -129,8 +47,7 @@ function refreshEnquiry() {
 }
 function refreshShare() {
   refreshEnquiry();
-  refreshServiceEnquiry();
-  refreshComparisonControls();
+  panels.refresh();
   share.hidden = !selected;
   const href = selected ? mapLink(new URL(location.pathname,location.origin).href,selected,preferredMode,marketCodes) : null;
   if (shareLink.getAttribute('href') === href) return;
@@ -540,8 +457,7 @@ async function init(){
     viewport.style.touchAction='auto';
   }
 }
-initComparison();
-initServices();
+const panels=createPanels({getSelected:()=>selected,onShowMarket:showComparedMarket});
 applyMapLink();
 // Canonicalise invalid or repeated map parameters without adding a history entry.
 if(new URL(location.href).searchParams.has('market')||new URL(location.href).searchParams.has('view'))syncHistory('replaceState');

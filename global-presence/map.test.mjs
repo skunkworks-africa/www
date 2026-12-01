@@ -1,3 +1,4 @@
+import {panelLocales,panelLocale,panelText,panelMessageKeys} from './panel-i18n.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -178,4 +179,24 @@ test('service discovery reflects published capability routes and uses only allow
   for(const code of ['ZZZ','nam','NAM\r\nBcc:bad@example.org',null,{},'__proto__'])assert.equal(serviceEnquiryHref(code,'cloud'),null);
   for(const topic of ['unknown','cloud\r\nBcc:bad@example.org','__proto__',null,{}])assert.equal(serviceEnquiryHref('NAM',topic),null);
   assert.ok(html.includes('Country-specific availability, licensing and delivery are subject to confirmation.'));
+});
+
+test('panel translations are complete, safe and retain English fallback',()=>{
+  assert.deepEqual(panelLocales,['en-ZA','fr','pt-PT']);
+  for(const locale of panelLocales){
+    for(const key of panelMessageKeys)assert.ok(panelText(locale,key).trim(),locale+': '+key);
+    for(const topic of serviceTopics)assert.notEqual(panelText(locale,'topic.'+topic.id),'topic.'+topic.id);
+    for(const market of markets){
+      assert.notEqual(panelText(locale,'region.'+market.region),'region.'+market.region);
+      assert.notEqual(panelText(locale,'status.'+market.status),'status.'+market.status);
+    }
+    const message=panelText(locale,'serviceContext',{topic:'Microsoft 365',country:'Namibia'});
+    assert.ok(message.includes('Microsoft 365')&&message.includes('Namibia'));
+    assert.ok(!message.includes('{topic}')&&!message.includes('{country}'));
+  }
+  for(const value of ['pt-BR','unknown','__proto__',null,{}])assert.equal(panelLocale(value),'en-ZA');
+  assert.equal(panelText('invalid','serviceTitle'),'Explore Skunkworks services');
+  assert.equal(panelText('fr','__proto__'),'__proto__');
+  assert.equal(panelText('fr','topic.security'),'Cybersécurité');
+  assert.equal(panelText('pt-PT','topic.security'),'Cibersegurança');
 });
