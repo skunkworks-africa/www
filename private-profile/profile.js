@@ -14,10 +14,12 @@ function message(value, error = false) {
 }
 function readyConfig() {
   if (!config.clientId || !config.tenantId || !config.apiScope || !config.apiUrl) return false;
+  if (!/^api:\/\/[0-9a-f-]{36}\/Profile\.Read$/i.test(config.apiScope)) return false;
   try {
     const endpoint = new URL(config.apiUrl);
-    return endpoint.protocol === "https:" && endpoint.pathname.endsWith("/api/private-profile") &&
-      endpoint.search === "" && endpoint.hash === "";
+    const trustedHost = endpoint.hostname === "api.skunkworks.africa" || endpoint.hostname.endsWith(".azurewebsites.net");
+    return endpoint.protocol === "https:" && trustedHost && endpoint.pathname === "/api/private-profile" &&
+      !endpoint.username && !endpoint.password && !endpoint.port && endpoint.search === "" && endpoint.hash === "";
   } catch { return false; }
 }
 function addText(parent, tag, value, className = "") {
@@ -66,11 +68,11 @@ function renderProfile(profile) {
   content.hidden = false;
 }
 async function fetchProfile() {
-  if (!account) {
-    await msal.loginRedirect({ scopes: [config.apiScope], prompt: "select_account" });
-    return;
-  }
   try {
+    if (!account) {
+      await msal.loginRedirect({ scopes: [config.apiScope], prompt: "select_account" });
+      return;
+    }
     const token = await msal.acquireTokenSilent({ scopes: [config.apiScope], account });
     const response = await fetch(config.apiUrl, {
       method: "GET",
