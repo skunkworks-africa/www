@@ -195,6 +195,12 @@ try{
       assert.equal(await links.locator('#gp-share-link').getAttribute('href'),url+'?market='+code+'&view='+mode);
       assert.equal(new URL(links.url()).searchParams.get('market'),code);
       assert.equal(new URL(links.url()).searchParams.get('view'),mode);
+      const enquiry=links.locator('#gp-market-enquiry');
+      const destination=new URL(await enquiry.getAttribute('href'));
+      assert.equal(destination.pathname,'sales@skunkworks.africa');
+      assert.equal(destination.searchParams.get('subject'),'Market enquiry — '+country+' ('+code+')');
+      assert.ok(destination.searchParams.get('body').startsWith('Market: '+country+' ('+code+')'));
+      assert.ok((await enquiry.textContent()).includes('Email sales about '+country));
     };
     await selected('Australia','AUS','flat');
     await links.waitForFunction(()=>[...document.querySelectorAll('.gp-pin:not([hidden])')].some(b=>b.getAttribute('aria-label').includes('Australia')));
@@ -224,6 +230,7 @@ try{
     await selected('Namibia','NAM','globe');
     await links.locator('#gp-search').fill('no such market exists');
     assert.equal(await links.locator('#gp-share').isHidden(),true);
+    assert.equal(await links.locator('#gp-market-enquiry').getAttribute('href'),'/#contact');
     assert.equal(new URL(links.url()).searchParams.has('market'),false);
     await links.locator('#gp-reset').click();
     assert.equal(await links.locator('.gp-table tbody tr:not([hidden])').count(),31);
@@ -253,12 +260,19 @@ try{
   assert.equal(await failed.locator('#gp-share-link').getAttribute('href'),url+'?market=AUS&view=flat');
   await failed.locator('#gp-search').fill('Namibia');
   assert.match(await failed.locator('#gp-detail').textContent(),/^Namibia — /);
+  assert.equal(new URL(await failed.locator('#gp-market-enquiry').getAttribute('href')).searchParams.get('subject'),'Market enquiry — Namibia (NAM)');
   assert.equal(await failed.locator('#gp-share-link').getAttribute('href'),url+'?market=NAM&view=flat');
   assert.equal(await failed.locator('.gp-table tbody tr:not([hidden])').count(),1);
   await failed.close();
   const nojs=await browser.newPage({javaScriptEnabled:false});
   await nojs.goto(url);
   assert.equal(await nojs.locator('.gp-table tbody tr').count(),31);
+  const staticLinks=await nojs.locator('.gp-table tbody a[href^="mailto:"]').evaluateAll(links=>links.map(a=>({href:a.getAttribute('href'),label:a.getAttribute('aria-label')})));
+  assert.equal(staticLinks.length,31);
+  assert.equal(new Set(staticLinks.map(a=>a.href)).size,31);
+  for(const {href,label} of staticLinks){const u=new URL(href);assert.equal(u.pathname,'sales@skunkworks.africa');assert.ok(label.startsWith('Email sales about '));}
+  assert.equal(new URL(await nojs.getByRole('link',{name:'Email sales about Côte d’Ivoire',exact:true}).getAttribute('href')).searchParams.get('subject'),'Market enquiry — Côte d’Ivoire (CIV)');
+  console.log('Global presence central sales enquiry routing and static directory links passed.');
   await nojs.close();
   await browser.close();browser=null;
   browser=await chromium.launch({headless:true,args:['--disable-webgl']});
