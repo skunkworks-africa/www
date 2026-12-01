@@ -1,4 +1,4 @@
-import { PublicClientApplication, BrowserCacheLocation } from "https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.28.1/+esm";
+import { PublicClientApplication, BrowserCacheLocation, InteractionRequiredAuthError } from "https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.28.1/+esm";
 import { privateProfileConfig as config } from "./config.js";
 
 const status = document.getElementById("profile-status");
@@ -73,7 +73,7 @@ async function fetchProfile() {
       await msal.loginRedirect({ scopes: [config.apiScope], prompt: "select_account" });
       return;
     }
-    const token = await msal.acquireTokenSilent({ scopes: [config.apiScope], account });
+    let token;\n    try {\n      token = await msal.acquireTokenSilent({ scopes: [config.apiScope], account });\n    } catch (error) {\n      if (error instanceof InteractionRequiredAuthError) {\n        await msal.acquireTokenRedirect({ scopes: [config.apiScope], account });\n        return;\n      }\n      throw error;\n    }
     const response = await fetch(config.apiUrl, {
       method: "GET",
       headers: { Authorization: "Bearer " + token.accessToken },
@@ -102,7 +102,7 @@ signIn.addEventListener("click", () => fetchProfile());
 signOut.addEventListener("click", () => {
   content.replaceChildren();
   content.hidden = true;
-  msal.logoutRedirect({ account, postLogoutRedirectUri: location.origin + config.redirectPath });
+  msal.logoutRedirect({ account, postLogoutRedirectUri: location.origin + config.redirectPath }).catch(() => {\n    message("Sign-out could not be completed. Please close this page and sign out of your Microsoft account.", true);\n  });
 });
 window.addEventListener("pagehide", () => content.replaceChildren());
 
