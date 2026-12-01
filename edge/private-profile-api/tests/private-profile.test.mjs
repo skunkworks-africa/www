@@ -51,6 +51,11 @@ test("rejects a different user, tenant, client or scope before storage access", 
     const h = makeHandler(claims); assert.equal((await h.instance(request())).status, 403); assert.equal(h.reads(), 0);
   }
 });
+test("rejects malformed identity claim types", async () => {
+  const h = makeHandler({ ...valid, tid: { invalid: true }, oid: 9, azp: null });
+  assert.equal((await h.instance(request())).status, 403);
+  assert.equal(h.reads(), 0);
+});
 test("rejects an unapproved origin", async () => {
   const h = makeHandler(valid); assert.equal((await h.instance(request({ origin: "https://attacker.example" }))).status, 403); assert.equal(h.reads(), 0);
 });
