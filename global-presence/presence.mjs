@@ -289,6 +289,7 @@ function switchMode(mode, reset=true){
 function changeProjection(mode) {
   // An explicit choice to keep the flat map takes precedence over automatic recovery.
   if (mode === 'flat' && recoverGlobe) { recoverGlobe = false; return; }
+  if (renderer) recoveryStatus.textContent='';
   switchMode(mode, false);
   const market = visible.find(d => d.code === selected);
   if (market) selectMarket(market, true);
