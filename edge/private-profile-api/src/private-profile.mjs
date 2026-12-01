@@ -77,9 +77,9 @@ export function createPrivateProfileHandler({ config, verifyToken, getProfile })
     try { claims = await verifyToken(match[1], config); }
     catch { return { status: 401, jsonBody: { error: "Unauthorised" }, headers: noStore }; }
     const scopes = typeof claims.scp === "string" ? claims.scp.split(/\s+/) : [];
-    if (claims.tid?.toLowerCase() !== config.tenant ||
-        claims.oid?.toLowerCase() !== config.allowedObjectId ||
-        claims.azp?.toLowerCase() !== config.spaClientId ||
+    if (typeof claims.tid !== "string" || claims.tid.toLowerCase() !== config.tenant ||
+        typeof claims.oid !== "string" || claims.oid.toLowerCase() !== config.allowedObjectId ||
+        typeof claims.azp !== "string" || claims.azp.toLowerCase() !== config.spaClientId ||
         !scopes.includes(config.scope))
       return { status: 403, jsonBody: { error: "Forbidden" }, headers: noStore };
     try {
