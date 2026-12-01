@@ -243,6 +243,49 @@ try{
     assert.deepEqual(errors,[]);
     console.log('Global presence market links, clipboard fallback and browser history checks passed.');
   }finally{await links.close();}
+  const services=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  try{
+    const errors=[];services.on('pageerror',error=>errors.push(error.message));
+    await services.goto(url+'?market=NAM&view=flat',{waitUntil:'domcontentloaded'});
+    await services.locator('#gp-map-toolbar').waitFor({state:'visible'});
+    const pick=services.getByLabel('Service interest',{exact:true});
+    const email=services.locator('#gp-service-enquiry');
+    const context=services.locator('#gp-service-context');
+    assert.equal(await pick.locator('option').count(),8);
+    assert.equal(await email.isHidden(),true);
+    await pick.selectOption('cloud');
+    const check=async(country,code,topic)=>{
+      assert.equal(await email.isVisible(),true);
+      const u=new URL(await email.getAttribute('href'));
+      assert.equal(u.pathname,'sales@skunkworks.africa');
+      assert.equal(u.searchParams.get('subject'),'Service enquiry — '+topic+' — '+country+' ('+code+')');
+      assert.ok(u.searchParams.get('body').includes('Service interest: '+topic));
+      assert.ok((await context.textContent()).includes(country));
+      assert.ok((await context.textContent()).includes('Availability to be confirmed.'));
+      assert.equal(new URL(services.url()).searchParams.has('service'),false);
+    };
+    await check('Namibia','NAM','Cloud and Microsoft 365');
+    await services.getByRole('button',{name:'View Australia market details',exact:true}).click();
+    await check('Australia','AUS','Cloud and Microsoft 365');
+    await pick.selectOption('security');
+    await check('Australia','AUS','Cybersecurity');
+    await services.locator('#gp-flat-mode').click();
+    await check('Australia','AUS','Cybersecurity');
+    await services.locator('#gp-search').fill('no such market exists');
+    assert.equal(await email.isHidden(),true);
+    assert.equal(await email.getAttribute('href'),null);
+    await services.locator('#gp-reset').click();
+    assert.equal(await email.isHidden(),true);
+    await services.getByRole('button',{name:'View Côte d’Ivoire market details',exact:true}).click();
+    await check('Côte d’Ivoire','CIV','Cybersecurity');
+    await pick.selectOption('');
+    assert.equal(await email.isHidden(),true);
+    assert.equal(await email.getAttribute('href'),null);
+    assert.equal(await services.locator('#gp-services a[data-service]').count(),7);
+    assert.equal(await services.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    assert.deepEqual(errors,[]);
+    console.log('Global presence service discovery, enquiry context, selection and mobile checks passed.');
+  }finally{await services.close();}
   const compare=await browser.newPage({viewport:{width:320,height:700},isMobile:true,hasTouch:true});
   try{
     const errors=[];compare.on('pageerror',error=>errors.push(error.message));
@@ -317,11 +360,17 @@ try{
   await failed.getByRole('button',{name:'Show Australia on the map or directory',exact:true}).click();
   assert.match(await failed.locator('#gp-detail').textContent(),/^Australia — /);
   assert.equal(await failed.locator('#gp-compare-results .gp-compare-card').count(),2);
+  await failed.locator('#gp-service-topic').selectOption('training');
+  const fallbackService=new URL(await failed.locator('#gp-service-enquiry').getAttribute('href'));
+  assert.equal(fallbackService.searchParams.get('subject'),'Service enquiry — Training and certification — Australia (AUS)');
   await failed.close();
   const nojs=await browser.newPage({javaScriptEnabled:false});
   await nojs.goto(url);
   assert.equal(await nojs.locator('.gp-table tbody tr').count(),31);
   assert.equal(await nojs.locator('#gp-compare').isHidden(),true);
+  assert.equal(await nojs.locator('#gp-services').isVisible(),true);
+  assert.equal(await nojs.locator('#gp-service-controls').isHidden(),true);
+  assert.equal(await nojs.locator('#gp-services a[data-service]').count(),7);
   const staticLinks=await nojs.locator('.gp-table tbody a[href^="mailto:"]').evaluateAll(links=>links.map(a=>({href:a.getAttribute('href'),label:a.getAttribute('aria-label')})));
   assert.equal(staticLinks.length,31);
   assert.equal(new Set(staticLinks.map(a=>a.href)).size,31);
