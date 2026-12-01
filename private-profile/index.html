@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><meta name="robots" content="noindex,nofollow">
+<title>Private Professional Profile | Skunkworks Africa</title>
+<link rel="canonical" href="https://skunkworks.africa/private-profile/">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/adaptive-shell.css">
+<link rel="stylesheet" href="/assets/skunkworks-global-footer.css">
+<style>
+.profile-shell{max-width:860px;padding-block:clamp(2rem,7vw,5rem)}
+.profile-card{border:1px solid var(--line);border-radius:20px;padding:clamp(1.25rem,4vw,2.5rem)}
+.profile-status{color:var(--muted)}.profile-status.error{color:#bf4040}
+.profile-actions{display:flex;gap:12px;flex-wrap:wrap;margin-block:20px}
+.profile-content{margin-top:28px}.profile-content h2{margin-top:28px}
+.profile-item{border:1px solid var(--line);border-radius:12px;padding:16px;margin-block:12px}
+.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.profile-empty{color:var(--muted)}button:disabled{opacity:.55;cursor:not-allowed}
+</style>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header"><div class="shell header-inner">
+<a class="brand" href="/"><img class="brand-mark" src="/assets/logo-white-header.png" width="34" height="34" alt="" aria-hidden="true"><span><strong>Skunkworks</strong><small>Africa</small></span></a>
+<nav class="desktop-nav" aria-label="Primary navigation"><a href="/">Home</a><a href="/#team">Our people</a></nav>
+<div class="header-actions"><a class="button button-secondary button-small" href="/">Back to website</a></div>
+</div></header>
+<main id="main" class="shell profile-shell">
+<section class="profile-card" aria-labelledby="page-title">
+<p class="eyebrow">Private profile</p><h1 id="page-title">Your professional profile</h1>
+<p class="lead">Sign in with your Skunkworks Microsoft account to view your private professional profile.</p>
+<p id="profile-status" class="profile-status" role="status" aria-live="polite">Checking profile access configuration…</p>
+<div class="profile-actions">
+<button class="button button-primary" id="profile-sign-in" type="button" disabled>Sign in to view profile</button>
+<button class="button button-secondary" id="profile-sign-out" type="button" hidden>Sign out</button>
+</div>
+<div id="profile-content" class="profile-content" hidden aria-live="polite"></div>
+<p class="profile-empty">Only the authorised profile owner can retrieve the profile. Sign-in alone does not grant access.</p>
+</section>
+</main>
+<div data-skunkworks-footer-mount></div>
+<script type="module" src="/private-profile/profile.js"></script>
+<script src="/assets/skunkworks-global-footer.js" defer></script>
+</body></html>
