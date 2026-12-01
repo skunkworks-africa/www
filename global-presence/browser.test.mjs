@@ -243,6 +243,40 @@ try{
     assert.deepEqual(errors,[]);
     console.log('Global presence market links, clipboard fallback and browser history checks passed.');
   }finally{await links.close();}
+  const languages=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  try{
+    const errors=[];languages.on('pageerror',error=>errors.push(error.message));
+    await languages.goto(url+'?market=NAM&view=flat',{waitUntil:'domcontentloaded'});
+    await languages.locator('#gp-map-toolbar').waitFor({state:'visible'});
+    const picker=languages.locator('#gp-panel-language'),topic=languages.locator('#gp-service-topic');
+    const email=languages.locator('#gp-service-enquiry'),cards=languages.locator('#gp-compare-results .gp-compare-card');
+    await topic.selectOption('security');
+    await languages.locator('#gp-compare-selected').click();
+    await picker.selectOption('fr');
+    assert.equal(await languages.locator('#gp-services').getAttribute('lang'),'fr');
+    assert.equal(await languages.locator('#gp-compare').getAttribute('lang'),'fr');
+    assert.equal(await languages.locator('#gp-services-title').textContent(),'Découvrir les services de Skunkworks');
+    assert.equal(await topic.locator('option[value="security"]').textContent(),'Cybersécurité');
+    assert.equal(await topic.inputValue(),'security');
+    assert.match(await languages.locator('#gp-service-context').textContent(),/Cybersécurité.*Namibia/);
+    assert.match(await cards.first().textContent(),/Afrique australe.*Développement/);
+    assert.equal(new URL(await email.getAttribute('href')).searchParams.get('subject'),'Service enquiry — Cybersecurity — Namibia (NAM)');
+    await picker.selectOption('pt-PT');
+    assert.equal(await languages.locator('#gp-compare-title').textContent(),'Comparar mercados');
+    assert.equal(await topic.locator('option[value="security"]').textContent(),'Cibersegurança');
+    assert.equal(await cards.count(),1);
+    assert.equal(await languages.locator('html').getAttribute('lang'),'en-ZA');
+    assert.equal(new URL(languages.url()).searchParams.has('lang'),false);
+    assert.equal(await languages.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    await languages.reload({waitUntil:'domcontentloaded'});
+    await languages.locator('#gp-map-toolbar').waitFor({state:'visible'});
+    assert.equal(await picker.inputValue(),'pt-PT');
+    assert.equal(await cards.count(),0);
+    await picker.selectOption('en-ZA');
+    assert.equal(await languages.locator('#gp-services-title').textContent(),'Explore Skunkworks services');
+    assert.deepEqual(errors,[]);
+    console.log('Global presence panel language selection, state, English email and mobile checks passed.');
+  }finally{await languages.close();}
   const services=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try{
     const errors=[];services.on('pageerror',error=>errors.push(error.message));
@@ -363,6 +397,9 @@ try{
   await failed.locator('#gp-service-topic').selectOption('training');
   const fallbackService=new URL(await failed.locator('#gp-service-enquiry').getAttribute('href'));
   assert.equal(fallbackService.searchParams.get('subject'),'Service enquiry — Training and certification — Australia (AUS)');
+  await failed.locator('#gp-panel-language').selectOption('fr');
+  assert.equal(await failed.locator('#gp-compare-title').textContent(),'Comparer les marchés');
+  assert.match(await failed.locator('#gp-service-context').textContent(),/Australia/);
   await failed.close();
   const nojs=await browser.newPage({javaScriptEnabled:false});
   await nojs.goto(url);
@@ -370,6 +407,7 @@ try{
   assert.equal(await nojs.locator('#gp-compare').isHidden(),true);
   assert.equal(await nojs.locator('#gp-services').isVisible(),true);
   assert.equal(await nojs.locator('#gp-service-controls').isHidden(),true);
+  assert.equal(await nojs.locator('#gp-panel-language').count(),0);
   assert.equal(await nojs.locator('#gp-services a[data-service]').count(),7);
   const staticLinks=await nojs.locator('.gp-table tbody a[href^="mailto:"]').evaluateAll(links=>links.map(a=>({href:a.getAttribute('href'),label:a.getAttribute('aria-label')})));
   assert.equal(staticLinks.length,31);
