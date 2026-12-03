@@ -99,6 +99,38 @@ try {
     }
     await context.close();console.log(`PASS mocked email endpoint ${scenario.status} ${scenario.name}`);
   }
+  {
+    const context=await browser.newContext();const page=await context.newPage();const requests=[];
+    await page.route('**/business-in-a-box/config.js',r=>r.fulfill({contentType:'application/javascript',body:'window.BUSINESS_BOX_CONFIG={enabled:true,apiUrl:"https://business-box-test.invalid/api/enquiry",turnstileSiteKey:"test"};'}));
+    await page.route('https://challenges.cloudflare.com/turnstile/**',r=>r.fulfill({contentType:'application/javascript',body:'let callback;window.turnstile={render:(id,o)=>{callback=o.callback;callback("synthetic-token");return 1},reset:()=>callback("synthetic-token")};window.businessBoxTurnstileReady();'}));
+    await page.route('https://business-box-test.invalid/**',async r=>{
+      const headers={'access-control-allow-origin':'*','access-control-allow-headers':'content-type,idempotency-key','access-control-allow-methods':'POST, OPTIONS'};
+      if(r.request().method()==='OPTIONS') return r.fulfill({status:204,headers});
+      requests.push(r.request().headers()['idempotency-key']);
+      const replies=[{status:500,reply:{ok:false}},{status:403,reply:{ok:false,error:'Please complete verification again'}},{status:202,reply:{ok:true,reference:'BIB-TEST'}}];
+      const next=replies[requests.length-1];
+      return r.fulfill({status:next.status,headers,contentType:'application/json',body:JSON.stringify(next.reply)});
+    });
+    await page.goto(`${base}/business-in-a-box/`,{waitUntil:'load'});
+    await page.locator('[name="package"]').selectOption('launch');await fillContact(page);
+    await page.locator('#submit-enquiry').click();
+    await page.getByText(/could not confirm your enquiry/i).waitFor();
+    await page.locator('[name="notes"]').fill('Changed details');
+    await page.locator('#submit-enquiry').click();
+    assert.match(await page.locator('#form-status').textContent(),/cannot confirm your previous enquiry/i,'changed details retain uncertainty');
+    assert.equal(requests.length,1,'changed details must not create a second enquiry while delivery is uncertain');
+    assert.equal(await page.locator('#review').isVisible(),true,'original contact-sales guidance remains visible');
+    await page.locator('[name="notes"]').fill('');
+    await page.locator('#submit-enquiry').click();
+    await page.getByText(/still cannot confirm your previous enquiry/i).waitFor();
+    assert.equal(await page.locator('#review').isVisible(),true,'verification rejection must preserve uncertainty');
+    assert.equal(requests[0],requests[1],'unchanged retry retains its idempotency key');
+    await page.locator('#submit-enquiry').click();
+    await page.getByText(/Reference: BIB-TEST/).waitFor();
+    assert.equal(requests[1],requests[2],'accepted retry retains its idempotency key');
+    assert.equal(await page.locator('#review').isVisible(),false,'confirmed acceptance clears uncertainty');
+    await context.close();console.log('PASS uncertain enquiry retries preserve delivery status');
+  }
   assert.deepEqual(errors,[],'browser runtime errors');
 } finally {await browser.close();}
 
