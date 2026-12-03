@@ -18,6 +18,18 @@ async function fillContact(page) {
   await page.locator('[name="privacyConsent"]').check();
 }
 try {
+  const publicContext = await browser.newContext({viewport:{width:320,height:900},javaScriptEnabled:false});
+  const publicPage = await publicContext.newPage();
+  await publicPage.goto(`${base}/business-in-a-box/`);
+  assert.equal(await publicPage.locator('#submit-enquiry').isEnabled(),false,'enquiry stays disabled without its script');
+  assert.equal(await publicPage.locator('#enquiry-form').getAttribute('method'),'post','form cannot fall back to a query string');
+  const privacyLink = publicPage.getByRole('link',{name:'Privacy notice',exact:true});
+  await privacyLink.click();
+  assert.equal(await publicPage.locator('h1').textContent(),'Privacy notice');
+  const cookieResponse = await publicPage.goto(`${base}/cookie-policy.html`);
+  assert.equal(cookieResponse.status(),200);
+  assert.equal(await publicPage.locator('h1').textContent(),'Cookie Policy');
+  await publicContext.close();
   for (const scheme of ['light','dark']) {
     for (const width of [320,390,768,1440]) {
       const context=await browser.newContext({viewport:{width,height:900},colorScheme:scheme,reducedMotion:'reduce'});
