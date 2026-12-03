@@ -136,4 +136,19 @@ export const members = [
       { heading: "Market coordination", detail: "Supports the translation of regional requirements into clear actions for Skunkworks teams." }
     ]
   },
-];
+  {
+    slug: "noel-bezuidenhout",
+    name: "Noel Bezuidenhout",
+    initials: "NB",
+    title: "Senior Presales Solutions Engineer — Makwalt",
+    group: "Enterprise solutions engineering",
+    summary: "Helps organisations evaluate secure, resilient infrastructure, data protection and observability solutions.",
+    biography: "Noel Bezuidenhout is a Senior Presales Solutions Engineer at Makwalt. His professional focus spans enterprise solution design and customer enablement across Cisco, Hitachi Vantara, Splunk, Veeam, Rubrik, Cohesity, Aviatrix and Netscout ecosystems.",
+    skills: ["Presales solution engineering", "Enterprise infrastructure", "Data protection", "Cybersecurity and observability", "Customer solution design"],
+    responsibilities: [
+      { heading: "Solution discovery", detail: "Works with customers and stakeholders to understand technical requirements and shape fit-for-purpose solutions." },
+      { heading: "Enterprise architecture", detail: "Supports infrastructure, data protection, networking, security and observability solution design." },
+      { heading: "Technical enablement", detail: "Helps translate complex technology capabilities into practical business and operational outcomes." }
+    ]
+  },
+];\n
