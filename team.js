@@ -1,4 +1,4 @@
-import { members } from './team-members.mjs';
+import { members } from './team-members.mjs?v=20261203-noel';
 
 (() => {
   const directory = document.querySelector('[data-team-grid]');
