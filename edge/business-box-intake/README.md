@@ -1,19 +1,38 @@
-# Business in a Box enquiries — release checklist
+# Business in a Box enquiries — Exchange Online
 
-Status: source only, disabled. No mail service, spam protection, Azure host or route is assumed to exist. GitHub Pages is static and cannot send mail. In the default browser configuration the customer reviews an enquiry and can open their own email app; that is manual and does not send an email automatically. The public form must not be represented as automated until end-to-end delivery is verified.
+Status: source and synthetic tests only; **disabled and not deployed**. `sales@skunkworks.africa` was observed as an existing shared mailbox in the Skunkworks Africa Exchange Admin Centre. No managed identity, scoped Exchange role, Azure host, table, Turnstile site or working delivery has been verified for this service.
 
-The page route is `https://www.skunkworks.africa/business-in-a-box/`. It is already present in `sitemap.xml` and site navigation. This change adds it to the forms directory and the machine-readable route contract. Keep `noindex,nofollow` until the package scope, pricing, privacy text and the live journey are verified; on release remove that meta tag and validate the sitemap and navigation.
+The page route is `https://www.skunkworks.africa/business-in-a-box/`. It is already present in `sitemap.xml` and site navigation. The form currently opens the visitor's email application for a **manual** send when online intake is disabled. It does not transmit an enquiry automatically. Keep the page `noindex,nofollow` until commercial terms, privacy, hosting and live acceptance are complete.
 
-## Production activation
+## Intended flow
 
-1. Confirm the three Launch/Grow/Professional inclusions, commercial rates, taxes, the monthly fee, licence and platform charges and any promotion. The newer graphics say licences are extra and monthly care starts at launch; the older Black Friday flyer describes a different introductory licence offer. Do not combine them into one promise.
-2. Approve the customer-facing privacy notice covering purpose, responsible party, retention, access/deletion requests and recipients. The preview consent copy is not a complete privacy notice.
-3. Select an authorised Azure subscription, resource group, region, billing plan and destination. Deploy this as a **separate** Azure Functions Node app; do not replace the existing operator gateway or another production app. Review costs and enable HTTPS. Set `FUNCTIONS_REQUEST_BODY_SIZE_LIMIT` to `16384` on the host and ensure the gateway also enforces a body limit.
-4. Configure a verified sending domain/account with Resend, and set secret `RESEND_API_KEY`, `BIB_MAIL_FROM` and `TURNSTILE_SECRET_KEY` using app settings or Key Vault references. Configure a Turnstile site key for the exact website hostname. Do not commit credentials.
-5. Configure exact-origin CORS for `https://www.skunkworks.africa` (and the apex only if necessary), anti-abuse/rate limiting at the gateway, safe logging with no personal data or tokens, alerting and retention controls. Origin is not authentication. Verify server-side Turnstile challenge and hostname checks.
-6. Test the disabled service, invalid/oversized data, challenge rejection, retries, mail rejection and successful submission in an authorised staging environment with synthetic data. Confirm actual arrival at `sales@skunkworks.africa`, check the reply-to, monitoring and failure recovery. A provider acceptance response is not proof of inbox delivery. Resend's idempotency-key protection lasts 24 hours and does not replace a durable queue.
-7. Only after those checks, set `BIB_INTAKE_ENABLED=true` on the host and update `business-in-a-box/config.js` with the verified HTTPS endpoint and real Turnstile site key. Validate the deployed page, both themes, desktop/mobile, keyboard, screen reader, loading failures and a final authorised test. Remove the noindex directive and verify sitemap and navigation.
+1. The browser collects the requested contact details and choices, then sends a request to a separately hosted API. GitHub Pages cannot run the API.
+2. The API checks the request, exact website origin, required consent and a server-verified Turnstile token. An origin check is not authentication. A gateway must also impose rate and request-size limits.
+3. A managed identity writes a minimal claim to an Azure Storage Table and calls Microsoft Graph `users/sales@skunkworks.africa/sendMail`. The fixed recipient is the same sales mailbox and the supplied visitor address becomes Reply-To. The identity must have narrowly scoped Exchange Online Application RBAC for that mailbox, with no conflicting organisation-wide Entra mail grants.
+4. A Graph `202 Accepted` means acceptance by Exchange, not confirmed inbox delivery. A separate authorised test and monitoring are required. Never log tokens or request bodies.
+
+## Duplicate and failure behaviour
+
+Graph `sendMail` does not provide the Resend idempotency feature previously used in this draft. The Table journal uses an atomic create keyed by the client request ID. It stores a digest of the input, state and reference, not the message. An already accepted identical request returns the existing reference; a changed payload conflicts; an in-flight or uncertain request is **not sent again** automatically. If Graph or the journal returns an ambiguous result, operators must investigate the reference before resubmission. This prevents routine duplicate dispatch; it is not an exactly-once delivery guarantee, a durable message queue, automatic retry, or inbox delivery proof. A digest can still be personal data: apply access, retention and deletion rules to the journal and mailbox.
+
+## Production activation — not completed
+
+1. Confirm the three Launch/Grow/Professional inclusions, prices, taxes, monthly fee, licensing and platform charges. The newer graphics say licences are extra and monthly care starts at launch; the older flyer describes a different introductory licence offer. Do not combine them without approval.
+2. Publish an approved privacy notice describing collection and email, responsible party, retention, access and deletion request handling, any service providers and data location. The preview consent wording is not a complete privacy notice. Agree an owner, a journal retention/deletion schedule, and a procedure for ambiguous Graph outcomes.
+3. Select and verify an authorised **Skunkworks Africa** hosting environment, subscription, resource group, region and billing plan. Deploy this as a separate Node Azure Functions app. Do not replace another production function or use a different tenant without approval. Configure HTTPS, safe logs and `FUNCTIONS_REQUEST_BODY_SIZE_LIMIT=16384`.
+4. Provision a private Azure Storage Table and a dedicated managed identity in the same approved environment. Grant the identity only the necessary table data role on the required storage scope. Configure `BIB_TABLE_URL` (an exact Azure public-cloud Table endpoint without a path), `BIB_TABLE_NAME`, optionally `BIB_MANAGED_IDENTITY_CLIENT_ID`, and `TURNSTILE_SECRET_KEY` using secure settings or Key Vault. Set `BIB_INTAKE_ENABLED=false` until all checks pass.
+5. Register that existing Entra service principal with Exchange Online Application RBAC and grant `Application Mail.Send` using a verified resource scope that includes **only** the sales mailbox. Verify the scope with `Get-Recipient`/Exchange authorization tests for the sales mailbox and a different mailbox. Do not add an unscoped Entra `Mail.Send` grant: Entra and Exchange permissions are additive and an unscoped grant defeats the intended boundary. This is a security-sensitive permission change; review the exact identity and scope before applying it. Exchange configuration cannot create the Entra service principal itself.
+6. Configure the public Turnstile site key, a matching backend secret, exact-origin CORS, gateway rate limits, request-size limits, monitoring and restricted logs. Check the third-party processing and retention implications.
+7. Test disabled state, validation, challenge rejection, duplicate, ambiguity, Graph denial, correct sender and Reply-To using synthetic data in an authorised staging environment. Then confirm actual delivery to `sales@skunkworks.africa`, test the out-of-scope mailbox denial, check monitoring and follow the failure procedure. Do not claim email is working based on the Graph response alone.
+8. After the checks pass, set `BIB_INTAKE_ENABLED=true` and update `business-in-a-box/config.js` with the verified HTTPS endpoint and site key. Retest the deployed page and mailbox, remove the noindex directive, and verify sitemap and navigation.
 
 ## Local tests
 
-`node --test edge/business-box-intake/test/intake.test.mjs` uses synthetic input and a stub mail provider. It does not validate live email delivery, production hosting, security controls or mailbox permissions.
+`node --test edge/business-box-intake/test/*.test.mjs` uses synthetic data and mocked Graph, Turnstile, identity and storage calls. Passing tests do **not** verify a deployed Azure function, live Azure Table permissions, a real Exchange RBAC boundary, actual email delivery or a legally approved privacy notice.
+
+## References
+
+- https://learn.microsoft.com/en-us/graph/api/user-sendmail?view=graph-rest-1.0
+- https://learn.microsoft.com/en-us/exchange/permissions-exo/application-rbac
+- https://learn.microsoft.com/en-us/javascript/api/overview/azure/data-tables-readme?view=azure-node-latest
+- https://developers.cloudflare.com/turnstile/get-started/server-side-validation/

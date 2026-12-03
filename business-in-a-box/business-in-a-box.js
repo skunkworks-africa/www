@@ -10,6 +10,13 @@
   const review=document.querySelector('#review');
   const details=document.querySelector('#review-details');
   let captchaToken='', widget, priorPayload='', key='';
+  function prepareReview(rows, message) {
+    details.replaceChildren();
+    for(const [label,value] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;details.append(dt,dd)}
+    const body=rows.map(row=>row.join(': ')).join('\n');
+    document.querySelector('#prepare-email').href='mailto:sales@skunkworks.africa?subject='+encodeURIComponent('Business in a Box enquiry')+'&body='+encodeURIComponent(body);
+    document.querySelector('#review-note').textContent=message;review.hidden=false;
+  }
   const enabled=config.enabled===true && typeof config.apiUrl==='string' && /^https:\/\//.test(config.apiUrl) && !!config.turnstileSiteKey;
   for(const button of document.querySelectorAll('[data-package]')) button.addEventListener('click',()=>{packageSelect.value=button.dataset.package;document.querySelector('#enquiry').scrollIntoView({behavior:'auto'});packageSelect.focus({preventScroll:true});});
   if(enabled){
@@ -27,15 +34,14 @@
     const fields={firstName:data.get('firstName').trim(),surname:data.get('surname').trim(),phone:data.get('phone').trim(),email:data.get('email').trim(),businessName:data.get('businessName').trim(),package:data.get('package'),stage:data.get('stage'),users:data.get('users'),contactMethod:data.get('contactMethod'),services,notes:data.get('notes').trim(),privacyConsent:true};
     const rows=[['First name',fields.firstName],['Surname',fields.surname],['Mobile',fields.phone],['Email',fields.email],['Business',fields.businessName||'Not provided'],['Package',fields.package],['Business stage',fields.stage],['People requiring access',fields.users],['Preferred contact',fields.contactMethod],['Services',services.join(', ')||'None selected'],['Notes',fields.notes||'None']];
     if(!enabled){
-      details.replaceChildren();for(const [label,value] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;details.append(dt,dd)}
-      const body=rows.map(row=>row.join(': ')).join('\n');document.querySelector('#prepare-email').href='mailto:sales@skunkworks.africa?subject='+encodeURIComponent('Business in a Box enquiry')+'&body='+encodeURIComponent(body);
-      review.hidden=false;review.focus();return;
+      prepareReview(rows,'Nothing has been sent. The button below opens your email app with your details; you must send the email yourself.');
+      review.focus();return;
     }
     if(!captchaToken){status.className='bib-note bib-error';status.textContent='Please complete the verification first.';return;}
     const stable=JSON.stringify(fields);if(stable!==priorPayload){key=crypto.randomUUID();priorPayload=stable;}
     submit.disabled=true;status.textContent='Sending your enquiry…';
-    try{const result=await fetch(config.apiUrl,{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':key},body:JSON.stringify({...fields,turnstileToken:captchaToken}),credentials:'omit',cache:'no-store'});let reply={};try{reply=await result.json()}catch{}if(!result.ok||reply.ok!==true)throw new Error('Not accepted');status.textContent='Your enquiry was received by our email service. Reference: '+reply.reference+'. Our sales team will follow up.';form.reset();key='';priorPayload='';review.hidden=true;}
-    catch{status.className='bib-note bib-error';status.textContent='We could not confirm your enquiry. Your details are still here. Please retry or email sales@skunkworks.africa.';}
+    try{const result=await fetch(config.apiUrl,{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':key},body:JSON.stringify({...fields,turnstileToken:captchaToken}),credentials:'omit',cache:'no-store'});let reply={};try{reply=await result.json()}catch{}if(!result.ok||reply.ok!==true)throw new Error('Not accepted');status.textContent='Your enquiry was accepted by our email service. Reference: '+reply.reference+'. Our sales team will follow up.';form.reset();key='';priorPayload='';review.hidden=true;}
+    catch{status.className='bib-note bib-error';status.textContent='We could not confirm your enquiry. Your details are still here. Please contact sales before submitting again to avoid a duplicate.';prepareReview(rows,'We cannot confirm whether your request was sent. Contact sales before sending another copy. The button below opens your email app and requires you to send it yourself.');}
     finally{submit.disabled=false;captchaToken='';if(window.turnstile && widget!==undefined)window.turnstile.reset(widget)}
   });
 })();
