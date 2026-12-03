@@ -55,6 +55,7 @@ jobs:
       - name: Validate Business in a Box enquiry service
         run: |
           node --check business-in-a-box/business-in-a-box.js
+          node --check business-in-a-box/visual-experience.js
           node --check edge/business-box-intake/src/functions/business-box.js
           node --check edge/business-box-intake/src/azure-runtime.mjs
           node --check edge/business-box-intake/src/exchange-transport.mjs

@@ -7,6 +7,97 @@ const screenshotDir = process.env.BUSINESS_BOX_SCREENSHOT_DIR;
 if (screenshotDir) await mkdir(screenshotDir, {recursive:true});
 const browser = await chromium.launch({headless:true, ...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {})});
 const errors=[];
+async function checkImages(page, label) {
+  const images=page.locator('main img');
+  for(const image of await images.all()) {
+    if(!await image.isVisible()) continue;
+    await image.scrollIntoViewIfNeeded();
+    const handle=await image.elementHandle();
+    await page.waitForFunction(element=>element.complete,handle,{timeout:10000});
+    await image.evaluate(element=>element.decode());
+    const state=await image.evaluate(element=>({
+      src:element.getAttribute('src'),
+      loaded:element.complete && element.naturalWidth>0 && element.naturalHeight>0,
+      alt:element.getAttribute('alt'),
+      width:Number(element.getAttribute('width')),
+      height:Number(element.getAttribute('height'))
+    }));
+    assert.ok(state.loaded,label+' image loads: '+state.src);
+    assert.notEqual(state.alt,null,label+' image has alt text or an explicit decorative alt: '+state.src);
+    assert.ok(state.alt.length<100,label+' concise image alternative: '+state.src);
+    assert.ok(state.width>0 && state.height>0,label+' image reserves its dimensions: '+state.src);
+  }
+  await page.evaluate(()=>window.scrollTo(0,0));
+}
+async function checkPlatformChoices(page,label) {
+  const cards=page.locator('.bib-platform-card');
+  const total=await cards.count();
+  assert.ok(total>0,label+' platform gallery has choices');
+  for(const button of await page.locator('[data-platform-filter]').all()) {
+    const filter=await button.getAttribute('data-platform-filter');
+    await button.click();
+    assert.equal(await button.getAttribute('aria-pressed'),'true',label+' active category '+filter);
+    assert.equal(await page.locator('[data-platform-filter][aria-pressed="true"]').count(),1,label+' one active filter');
+    const state=await cards.evaluateAll(elements=>elements.map(element=>({
+      categories:element.dataset.platformCategories.split(/\s+/),
+      hidden:element.hidden,
+      visible:element.getClientRects().length>0
+    })));
+    assert.ok(state.some(card=>card.visible),label+' category has visible products: '+filter);
+    for(const card of state) {
+      const expected=filter==='all'||card.categories.includes(filter);
+      assert.equal(card.visible,expected,label+' visible category membership: '+filter);
+      assert.equal(card.hidden,!expected,label+' hidden products removed from layout: '+filter);
+    }
+    assert.ok((await page.locator('#platform-status').textContent()).trim(),label+' category change announces status');
+  }
+  await page.locator('[data-platform-filter="all"]').click();
+  assert.equal(await page.locator('.bib-platform-card:visible').count(),total,label+' all restores full gallery');
+
+  const service='Microsoft 365';
+  const choices=page.locator(`[data-service-choice="${service}"]`);
+  assert.ok(await choices.count()>0,label+' Microsoft 365 can be selected from its visual card');
+  const checkbox=page.locator(`[name="services"][value="${service}"]`);
+  await choices.first().scrollIntoViewIfNeeded();
+  await choices.first().focus();
+  const beforeSelection=await page.evaluate(()=>window.scrollY);
+  const beforeButton=await choices.first().boundingBox();
+  await page.keyboard.press('Space');
+  assert.equal(await checkbox.isChecked(),true,label+' visual card selects matching service');
+  const afterSelection=await page.evaluate(()=>window.scrollY);
+  const afterButton=await choices.first().boundingBox();
+  assert.ok(Math.abs(afterButton.y-beforeButton.y)<=1,label+` choosing a product keeps it in view (button ${beforeButton.y} → ${afterButton.y}; scroll ${beforeSelection} → ${afterSelection})`);
+  assert.equal(await page.locator('[name="package"]').inputValue(),'custom',label+' first service selects a custom box');
+  for(const choice of await choices.all()) assert.equal(await choice.getAttribute('aria-pressed'),'true',label+' selected card state');
+  await checkbox.uncheck();
+  for(const choice of await choices.all()) assert.equal(await choice.getAttribute('aria-pressed'),'false',label+' form changes update visual card');
+  await page.locator('[name="package"]').selectOption('grow');
+  await choices.first().click();
+  assert.equal(await checkbox.isChecked(),true,label+' service added to chosen package');
+  assert.equal(await page.locator('[name="package"]').inputValue(),'grow',label+' chosen package is preserved');
+  await page.locator('[data-platform-filter="sell"]').click();
+  assert.equal(await checkbox.isChecked(),true,label+' filtering preserves service selection');
+  await page.locator('[data-platform-filter="all"]').click();
+  await page.locator('#enquiry-form').evaluate(form=>form.reset());
+  assert.equal(await checkbox.isChecked(),false,label+' native reset clears form selection');
+  for(const choice of await choices.all()) assert.equal(await choice.getAttribute('aria-pressed'),'false',label+' native reset clears visual selection');
+  assert.equal(await page.locator('[name="package"]').inputValue(),'',label+' reset restores package placeholder');
+  const expected=[];
+  for(const service of ['Cybersecurity','Backup and recovery','Internet connectivity','Business phone and voice','Start-up training','Ongoing support']) {
+    const button=page.locator(`[data-service-choice="${service}"]`).first();
+    await button.click();
+    expected.push(service);
+    assert.equal(await button.getAttribute('aria-pressed'),'true',label+' selected essential service: '+service);
+    assert.deepEqual(await page.locator('[name="services"]:checked').evaluateAll(inputs=>inputs.map(input=>input.value).sort()),[...expected].sort(),label+' essential services are independently mapped');
+  }
+  await page.locator('#enquiry-form').evaluate(form=>form.reset());
+  assert.equal(await page.locator('[name="services"]:checked').count(),0,label+' reset clears all essential services');
+  assert.equal(await page.locator('[data-service-choice][aria-pressed="true"]').count(),0,label+' reset clears all visual service states');
+  await page.evaluate(()=>{
+    window.scrollTo(0,0);
+    return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  });
+}
 async function fillContact(page) {
   await page.locator('[name="stage"]').selectOption({label:'Starting'});
   await page.locator('[name="users"]').selectOption({label:'2–5'});
@@ -23,6 +114,10 @@ try {
   await publicPage.goto(`${base}/business-in-a-box/`);
   assert.equal(await publicPage.locator('#submit-enquiry').isEnabled(),false,'enquiry stays disabled without its script');
   assert.equal(await publicPage.locator('#enquiry-form').getAttribute('method'),'post','form cannot fall back to a query string');
+  const publicCards=publicPage.locator('.bib-platform-card');
+  assert.ok(await publicCards.count()>0,'product gallery is available without JavaScript');
+  assert.equal(await publicPage.locator('.bib-platform-card:visible').count(),await publicCards.count(),'all products remain visible without JavaScript');
+  assert.equal(await publicPage.locator('[data-platform-filter]:visible').count(),0,'inactive filters are not exposed without JavaScript');
   const privacyLink = publicPage.getByRole('link',{name:'Privacy notice',exact:true});
   await privacyLink.click();
   assert.equal(await publicPage.locator('h1').textContent(),'Privacy notice');
@@ -48,6 +143,20 @@ try {
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),label+' horizontal overflow');
       const logos=await page.locator('.sk-global-brand img').evaluateAll(els=>els.filter(el=>el.getClientRects().length).map(el=>el.getAttribute('src')));
       assert.deepEqual(logos,[`/assets/logo-${scheme==='light'?'black':'white'}-header.png`],label+' theme-specific brand logo');
+      await checkImages(page,label);
+      const vendorMarks=await page.locator('.bib-vendor-logo,.bib-app-icon').evaluateAll(elements=>elements
+        .filter(element=>element.getClientRects().length)
+        .map(element=>({src:element.getAttribute('src'),filter:getComputedStyle(element).filter,fit:getComputedStyle(element).objectFit})));
+      assert.ok(vendorMarks.length>0,label+' actual vendor artwork is displayed');
+      for(const mark of vendorMarks) {
+        assert.equal(mark.filter,'none',label+' original vendor colours: '+mark.src);
+        assert.equal(mark.fit,'contain',label+' vendor mark is not cropped: '+mark.src);
+      }
+      const links=await page.locator('.bib-platform-actions>a,.bib-person a,.bib-text-link').evaluateAll(elements=>elements
+        .filter(element=>element.getClientRects().length)
+        .map(element=>({name:element.textContent.trim(),height:element.getBoundingClientRect().height})));
+      for(const link of links) assert.ok(link.height>=44,label+' 44px product/profile touch target: '+link.name);
+      await checkPlatformChoices(page,label);
       if(screenshotDir && (width===320||width===1440)) await page.screenshot({path:`${screenshotDir}/${scheme}-${width}.png`,fullPage:true});
       if(width<=768){
         await page.getByRole('button',{name:'Open navigation',exact:true}).click();
