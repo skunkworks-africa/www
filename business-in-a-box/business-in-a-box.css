@@ -1,11 +1,307 @@
+/* Business in a Box uses the shared Skunkworks semantic and group tokens. */
 .bib-page{background:var(--sk-bg);color:var(--sk-text);font-family:var(--sk-font)}
+.bib-page main{overflow:clip}
+.bib-page figure{margin:0}
+.bib-page img{max-width:100%;height:auto}
+.bib-page :is(section,fieldset)[id]{scroll-margin-top:100px}
+.bib-page button,.bib-page a{touch-action:manipulation}
 .bib-hero{background:var(--sk-group-ink-navy);color:var(--sk-group-white)}
-.bib-hero-inner{display:grid;grid-template-columns:1.3fr .7fr;gap:48px;align-items:center;padding-block:clamp(54px,8vw,110px)}
-.bib-hero h1{color:var(--sk-group-white);font-size:clamp(3.1rem,7vw,6.2rem);line-height:1;letter-spacing:-.055em;max-width:12ch;margin:12px 0 22px}.bib-hero p{max-width:55ch;line-height:1.6}.bib-kicker{font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.76rem}.bib-hero .bib-kicker{color:var(--sk-group-white)}
-.bib-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:28px}.bib-primary{display:inline-flex;min-height:48px;align-items:center;padding:12px 20px;background:var(--sk-group-white);color:var(--sk-group-ink-navy);border-radius:var(--sk-radius);font-weight:750;text-decoration:none}.bib-hero-link{color:var(--sk-group-white);font-weight:700}.bib-hero-card{border:1px solid var(--sk-group-steel-gray);padding:32px;border-radius:var(--sk-radius)}.bib-hero-card span{font-size:.75rem;letter-spacing:.12em}.bib-hero-card strong{display:block;font-size:clamp(1.7rem,3vw,2.5rem);line-height:1.15;margin:22px 0}
-.bib-section{padding-block:clamp(56px,7vw,96px)}.bib-heading h2{font-size:clamp(2rem,4vw,3.4rem);line-height:1.1;letter-spacing:-.04em;margin:10px 0 18px}.bib-heading>p{max-width:65ch;line-height:1.6}.bib-surface{background:var(--sk-surface)}.bib-packages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:34px}.bib-card{display:flex;flex-direction:column;gap:12px;padding:24px;border:1px solid var(--sk-border);border-radius:var(--sk-radius);background:var(--sk-bg)}.bib-card h3{font-size:1.45rem;margin:0}.bib-card p{line-height:1.5;margin:0}.bib-card .sk-button{margin-top:auto}.bib-custom{border-top:4px solid var(--sk-group-signal-orange)}
-.bib-layout{display:grid;grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);gap:clamp(30px,5vw,80px)}.bib-form{min-width:0}.bib-form fieldset{border:1px solid var(--sk-border);border-radius:var(--sk-radius);padding:24px;margin:24px 0;background:var(--sk-bg)}.bib-form legend{font-weight:800;padding:0 8px}.bib-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.bib-fields label{display:grid;gap:8px;font-size:.93rem;font-weight:700}.bib-fields .bib-wide{grid-column:1/-1}.bib-fields textarea{resize:vertical}.bib-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}.bib-option{display:flex;align-items:center;gap:12px;min-height:52px;padding:12px;border:1px solid var(--sk-control-border);border-radius:var(--sk-radius);cursor:pointer}.bib-option:has(input:checked){outline:2px solid var(--sk-focus);outline-offset:-2px;background:var(--sk-surface)}.bib-option input,.bib-consent input{width:20px;height:20px;flex:none;accent-color:var(--sk-action)}.bib-consent{display:flex;gap:12px;align-items:flex-start;line-height:1.5}.bib-notice,.bib-review{padding:20px;border:1px solid var(--sk-border);background:var(--sk-bg);border-radius:var(--sk-radius)}.bib-note{font-size:.9rem;color:var(--sk-muted);line-height:1.5}.bib-review{margin-top:24px}.bib-review dl{display:grid;grid-template-columns:minmax(130px,.45fr) 1fr;gap:8px 16px;overflow-wrap:anywhere}.bib-review dt{font-weight:700}.bib-review dd{margin:0}.bib-review[hidden],[hidden]{display:none!important}.bib-form button:disabled{opacity:.55;cursor:not-allowed}.bib-error{color:var(--sk-danger);font-weight:700}
-@media(max-width:1000px){.bib-packages{grid-template-columns:repeat(2,minmax(0,1fr))}.bib-layout{grid-template-columns:1fr}}
-@media(max-width:620px){.bib-hero-inner,.bib-packages,.bib-fields,.bib-options{grid-template-columns:1fr}.bib-fields .bib-wide{grid-column:auto}.bib-hero-card{padding:24px}.bib-form fieldset{padding:18px}.bib-review dl{grid-template-columns:1fr}.bib-review dd{margin-bottom:8px}}
-.bib-price{font-size:.95rem}.bib-price strong{font-size:1.1rem;color:var(--sk-text)}
-.bib-capabilities{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:32px}.bib-capabilities article{padding:20px;border-left:3px solid var(--sk-group-signal-orange);background:var(--sk-surface);border-radius:var(--sk-radius)}.bib-capabilities h3{margin:0 0 10px}.bib-capabilities p{margin:0;line-height:1.5}@media(max-width:900px){.bib-capabilities{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.bib-capabilities{grid-template-columns:1fr}}
+.bib-hero-inner{display:grid;grid-template-columns:1fr 1.08fr;gap:clamp(32px,5vw,72px);align-items:center;padding-block:64px 60px}
+.bib-kicker{font-size:.72rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.bib-hero .bib-kicker{display:flex;align-items:center;gap:12px;margin:0 0 26px;color:var(--sk-group-white)}
+.bib-accent-line{width:28px;height:3px;background:var(--sk-group-signal-orange);flex:none}
+.bib-hero h1{color:var(--sk-group-white);font-size:clamp(4rem,7.2vw,6.4rem);line-height:.92;letter-spacing:-.06em;margin:0 0 28px}
+.bib-hero h1 span{color:var(--sk-group-white);text-decoration:underline;text-decoration-color:var(--sk-group-signal-orange);text-decoration-thickness:5px;text-underline-offset:12px}
+.bib-hero p{max-width:46ch;line-height:1.65}
+.bib-hero .bib-hero-lead{font-size:clamp(1.15rem,1.7vw,1.4rem);font-weight:650;line-height:1.45;margin:0 0 12px}
+.bib-hero-copy>p:not(.bib-kicker):not(.bib-hero-lead){color:var(--sk-group-steel-gray);font-size:.98rem}
+.bib-actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:28px}
+.bib-primary{display:inline-flex;align-items:center;justify-content:space-between;gap:32px;min-height:50px;padding:14px 21px;background:var(--sk-group-white);color:var(--sk-group-ink-navy);border:1px solid var(--sk-group-white);border-radius:var(--sk-radius);font-weight:750;text-decoration:none}
+.bib-primary:hover{background:var(--sk-group-off-white)}
+.bib-hero-link{color:var(--sk-group-white);font-weight:700;text-underline-offset:5px;font-size:.94rem}
+.bib-hero :focus-visible{outline-color:var(--sk-group-white)}
+.bib-hero-visual{min-width:0;position:relative;padding-top:18px}
+.bib-hero-photo{overflow:hidden;border-radius:var(--sk-radius);background:var(--sk-group-graphite);border:1px solid color-mix(in srgb,var(--sk-group-white) 24%,transparent)}
+.bib-hero-photo>img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.bib-hero-photo figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 18px;font-size:.76rem;font-weight:750}
+.bib-hero-photo figcaption span{color:var(--sk-group-steel-gray);font-size:.65rem;font-weight:450}
+.bib-tool-dock{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;margin: -1px 20px 0;padding:20px 22px;background:var(--sk-group-white);color:var(--sk-group-ink-navy);border-radius:0 0 var(--sk-radius) var(--sk-radius);box-shadow:0 12px 30px rgb(0 0 0/.12)}
+.bib-dock-label{display:block;font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--sk-group-slate-text);margin-bottom:3px}
+.bib-tool-dock strong{font-size:1rem;letter-spacing:-.02em}
+.bib-app-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bib-app-icon{display:block;width:36px;height:36px!important;object-fit:contain;filter:none}
+.bib-tool-dock .bib-app-row{gap:8px;flex-wrap:nowrap}
+.bib-tool-dock .bib-app-icon{width:32px;height:32px!important}
+.bib-human-note{display:flex;align-items:center;gap:16px;width:max-content;max-width:100%;margin-top:27px;text-decoration:none;color:var(--sk-group-white)}
+.bib-mini-people{display:flex;padding-left:0;flex:none}
+.bib-mini-people>img,.bib-mini-people>span{display:block;width:42px;height:42px;border-radius:50%;border:3px solid var(--sk-group-ink-navy);object-fit:cover;background:var(--sk-group-skunk-blue);margin-left:-10px}
+.bib-mini-people>:first-child{margin-left:0}
+.bib-mini-people>span{display:grid;place-items:center;font-size:.65rem;font-weight:750}
+.bib-human-note strong{display:block;font-size:.87rem}
+.bib-human-note small{display:block;font-size:.74rem;color:var(--sk-group-steel-gray)}
+.bib-human-note:hover strong{text-decoration:underline;text-underline-offset:4px}
+.bib-section-nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid color-mix(in srgb,var(--sk-group-white) 25%,transparent)}
+.bib-section-nav a{display:flex;align-items:center;gap:12px;padding:22px 12px;text-decoration:none;color:var(--sk-group-white);font-size:.84rem;font-weight:600}
+.bib-section-nav a:first-child{padding-left:0}
+.bib-section-nav a span{color:var(--sk-group-steel-gray);font-size:.7rem;font-variant-numeric:tabular-nums}
+.bib-section-nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.bib-brand-band{padding:32px 0;background:var(--sk-group-white);color:var(--sk-group-graphite);border-bottom:1px solid var(--sk-group-steel-gray)}
+.bib-brand-band p{margin:0;font-size:.79rem;color:var(--sk-group-slate-text);text-align:center}
+.bib-logo-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;justify-items:center;gap:28px;margin:18px 0 8px;min-height:52px}
+.bib-vendor-logo{display:block;object-fit:contain;filter:none;max-width:100%;height:auto}
+.bib-logo-strip .bib-vendor-logo{max-width:160px;width:100%;height:38px;object-fit:contain}
+.bib-logo-strip .bib-vendor-logo[alt='Sage']{max-width:110px;height:60px}
+.bib-logo-strip .bib-vendor-logo[alt='Adobe']{max-width:75px;height:45px}
+.bib-brand-band .bib-brand-caption{font-size:.68rem;margin-top:8px}
+.bib-section{padding-block:clamp(56px,6.5vw,88px)}
+.bib-heading h2{font-size:clamp(2.1rem,4.4vw,3.7rem);line-height:1.04;letter-spacing:-.05em;margin:10px 0 18px}
+.bib-heading p{line-height:1.7;max-width:62ch}
+.bib-heading-row{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:end;margin-bottom:36px}
+.bib-heading-row>p{max-width:48ch;color:var(--sk-muted);margin-bottom:22px}
+.bib-heading-row>.bib-heading p{margin:0}
+.bib-heading .eyebrow{color:var(--sk-muted)}
+.bib-surface{background:var(--sk-surface)}
+.bib-packages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.bib-card{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--sk-border);border-radius:var(--sk-radius);background:var(--sk-bg)}
+.bib-card-copy{display:flex;flex:1;flex-direction:column;gap:14px;padding:24px}
+.bib-card h3{font-size:1.45rem;margin:0;letter-spacing:-.035em}
+.bib-card p{line-height:1.55;margin:0;font-size:.92rem}
+.bib-card .bib-kicker{font-size:.68rem;color:var(--sk-muted)}
+.bib-card .sk-button{margin-top:auto;width:100%;justify-content:space-between;gap:8px;font-size:.86rem;min-height:48px;padding-inline:14px}
+.bib-package-art{height:142px;background:var(--sk-group-off-white);color:var(--sk-group-ink-navy);display:flex;align-items:center;justify-content:center;position:relative;isolation:isolate;border-bottom:1px solid var(--sk-border)}
+.bib-package-art--grow{background:var(--sk-group-ink-navy);color:var(--sk-group-white)}
+.bib-package-art--professional{background:var(--sk-group-skunk-blue);color:var(--sk-group-white)}
+.bib-package-art--custom{background:var(--sk-group-graphite);color:var(--sk-group-white)}
+.bib-package-number{position:absolute;left:18px;top:10px;font-size:.72rem;font-weight:750;opacity:.8;letter-spacing:.08em}
+.bib-package-symbol{display:grid;place-items:center;width:66px;height:66px;border:1px solid currentColor;border-radius:var(--sk-radius);background:inherit;transform:rotate(-7deg);z-index:1}
+.bib-package-symbol svg{width:32px;height:32px;transform:rotate(7deg)}
+.bib-package-line{position:absolute;width:90px;height:90px;border:1px solid currentColor;opacity:.25;transform:rotate(12deg);border-radius:var(--sk-radius)}
+.bib-package-art--custom .bib-package-symbol{border-color:var(--sk-group-signal-orange);color:var(--sk-group-white)}
+.bib-package-tags,.bib-feature-tags{display:flex;gap:6px;flex-wrap:wrap;padding:0;margin:0;list-style:none}
+.bib-package-tags span{font-size:.65rem;font-weight:650;padding:3px 7px;border:1px solid var(--sk-border);border-radius:4px;color:var(--sk-muted)}
+.bib-card p.bib-price{margin-block:6px 10px;line-height:1.5}
+.bib-price strong{font-size:1.55rem;letter-spacing:-.04em;font-weight:800;color:var(--sk-text)}
+.bib-price>span{font-size:.86rem;color:var(--sk-muted)}
+.bib-price-note{max-width:107ch;margin:22px 0 0}
+.bib-gallery-toolbar{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.bib-filters{display:flex;gap:8px;flex-wrap:wrap}
+.bib-filters button{border:1px solid var(--sk-control-border);border-radius:var(--sk-radius);padding:10px 13px;min-height:44px;cursor:pointer;background:var(--sk-bg);color:var(--sk-text);font:650 .78rem var(--sk-font)}
+.bib-filters button:hover{background:var(--sk-hover)}
+.bib-filters button[aria-pressed='true']{background:var(--sk-action);color:var(--sk-on-action);border-color:var(--sk-action)}
+.bib-selection-link{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-size:.8rem;font-weight:750;text-underline-offset:4px}
+.bib-gallery-status{margin:12px 0 24px;min-height:3.3em;color:var(--sk-muted);font-size:.79rem}
+.bib-platform-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.bib-platform-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--sk-border);border-radius:var(--sk-radius);background:var(--sk-bg)}
+.bib-platform-media{position:relative;background:var(--sk-group-white);padding:0;overflow:hidden;isolation:isolate}
+.bib-platform-media>img{display:block;width:100%;height:218px;object-fit:cover;object-position:center}
+.bib-platform-media figcaption{position:absolute;bottom:8px;left:10px;background:var(--sk-group-white);border:1px solid var(--sk-group-steel-gray);border-radius:4px;padding:3px 7px;color:var(--sk-group-graphite);font-size:.58rem;letter-spacing:.025em}
+.bib-platform-art{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;min-height:218px;max-height:218px;background:var(--sk-group-off-white);color:var(--sk-group-ink-navy);border-bottom:1px solid var(--sk-group-steel-gray)}
+.bib-logo-stage{display:flex;align-items:center;justify-content:center;min-width:200px;max-width:100%;padding:10px 24px;background:var(--sk-group-white);border:1px solid var(--sk-group-steel-gray);border-radius:var(--sk-radius)}
+.bib-logo-stage .bib-vendor-logo{max-height:66px;width:auto}
+.bib-workflow{display:flex;align-items:center;gap:14px;font-size:.7rem;font-weight:650}
+.bib-workflow>span:not([aria-hidden]){display:flex;align-items:center;gap:5px}
+.bib-workflow svg{width:19px;height:19px}
+.bib-creative-art{background:var(--sk-group-white)}
+.bib-creative-mark{display:flex;align-items:center;justify-content:center;height:120px;width:200px;max-width:100%}
+.bib-creative-mark .bib-vendor-logo{height:120px;width:160px}
+.bib-creative-labels{display:flex;gap:12px;color:var(--sk-group-slate-text);font-size:.7rem}
+.bib-creative-labels>span+span{border-left:1px solid var(--sk-group-steel-gray);padding-left:12px}
+.bib-systems-art{background:var(--sk-group-ink-navy);color:var(--sk-group-white)}
+.bib-systems-art .bib-logo-stage{padding:16px 22px}
+.bib-system-map{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:0 18px}
+.bib-system-map>span{display:grid;justify-items:center;gap:6px;min-width:0;flex:1;font-size:.67rem}
+.bib-system-map svg{width:25px;height:25px}
+.bib-platform-copy{display:flex;flex-direction:column;flex:1;padding:24px;gap:14px}
+.bib-platform-brand{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bib-platform-brand>.bib-vendor-logo{background:var(--sk-group-white);border-radius:4px;padding:8px;max-width:146px;max-height:42px;width:auto;min-height:30px}
+.bib-platform-brand>.bib-vendor-logo[alt='Shopify']{max-width:120px;min-width:96px}
+.bib-platform-brand>.bib-vendor-logo[alt='Adobe']{max-width:82px;min-height:44px}
+.bib-platform-brand>span:not(.bib-overline){font-size:.6rem;color:var(--sk-muted);max-width:15ch;line-height:1.5}
+.bib-overline{font-size:.67rem;text-transform:uppercase;letter-spacing:.08em;font-weight:800;max-width:25ch}
+.bib-platform-copy h3{font-size:1.38rem;letter-spacing:-.035em;line-height:1.15;margin:0}
+.bib-platform-copy>p{font-size:.9rem;color:var(--sk-muted);line-height:1.65;margin:0}
+.bib-platform-copy .bib-app-row{padding:10px 12px;background:var(--sk-group-white);border:1px solid var(--sk-group-steel-gray);border-radius:var(--sk-radius);width:max-content;max-width:100%}
+.bib-feature-tags{padding-block:3px 5px;gap:6px}
+.bib-feature-tags li{font-size:.67rem;font-weight:650;padding:5px 8px;background:var(--sk-surface);border-radius:4px;color:var(--sk-muted)}
+.bib-platform-copy p.bib-product-note{font-size:.72rem;line-height:1.55;margin-top:auto}
+.bib-platform-actions{display:flex;align-items:flex-start;flex-direction:column;gap:14px;margin-top:3px}
+.bib-platform-actions>a{display:inline-flex;align-items:center;min-height:44px;font-size:.78rem;font-weight:750;text-underline-offset:4px}
+.bib-add{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;min-height:44px;padding:10px 13px;max-width:100%;border:1px solid var(--sk-control-border);border-radius:var(--sk-radius);font:700 .78rem var(--sk-font);background:var(--sk-bg);color:var(--sk-text);cursor:pointer;transition:background var(--sk-duration) var(--sk-ease)}
+.bib-choice-mark{flex:none;font-size:1rem}
+.bib-extra-choices{display:grid;gap:8px;margin-top:auto}
+.bib-add:hover{background:var(--sk-hover)}
+.bib-add[aria-pressed='true']{color:var(--sk-on-action);background:var(--sk-action);border-color:var(--sk-action)}
+.bib-add:disabled{opacity:.6;cursor:not-allowed}
+.bib-gallery-note{margin:22px 0 0;max-width:110ch}
+.bib-more-heading{margin:42px 0 20px}
+.bib-more-heading h3{font-size:1.5rem;letter-spacing:-.035em;line-height:1.15;margin:0}
+.bib-more-heading .eyebrow{margin-bottom:9px}
+.bib-essentials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.bib-essential{padding:22px}
+.bib-essential-icon{display:grid;place-items:center;width:46px;height:46px;color:var(--sk-text);background:var(--sk-surface);border-radius:var(--sk-radius);margin-bottom:20px;flex:none}
+.bib-essential h4{font-size:1rem;letter-spacing:-.02em;margin:0 0 8px;line-height:1.3}
+.bib-essential p{font-size:.83rem;line-height:1.6;color:var(--sk-muted);margin:0 0 20px}
+.bib-essential .bib-add{margin-top:auto;font-size:.72rem}
+.bib-people-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.bib-person{border:1px solid var(--sk-border);border-radius:var(--sk-radius);overflow:hidden;background:var(--sk-bg)}
+.bib-person-top{display:flex;align-items:center;gap:24px;padding:24px;background:var(--sk-surface);min-height:154px;border-bottom:1px solid var(--sk-border)}
+.bib-portrait-frame{height:96px;width:96px;flex:none;border-radius:50%;overflow:hidden;border:3px solid var(--sk-bg)}
+.bib-portrait-frame .bib-portrait{display:block;height:100%;width:100%;object-fit:cover;object-position:top center}
+.bib-portrait-frame--compact{width:86px;height:86px}
+.bib-person-speciality{font-size:.73rem;line-height:1.6;letter-spacing:.01em;color:var(--sk-muted)}
+.bib-person-monogram{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--sk-group-ink-navy);color:var(--sk-group-white);font-size:1.6rem;font-weight:650;letter-spacing:-.04em}
+.bib-person-copy{padding:24px}
+.bib-person h3{font-size:1.28rem;letter-spacing:-.03em;margin:0 0 5px;line-height:1.2}
+.bib-person .bib-person-role{font-size:.72rem;font-weight:750;color:var(--sk-text);margin:0 0 18px}
+.bib-person p:not(.bib-person-role){font-size:.86rem;color:var(--sk-muted);line-height:1.65;min-height:3.3em;margin:0 0 18px}
+.bib-person a,.bib-text-link{display:inline-flex;align-items:center;min-height:44px;font-size:.8rem;font-weight:750;text-underline-offset:4px}
+.bib-layout{display:grid;grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);gap:clamp(30px,5vw,80px)}
+.bib-enquiry-aside{border-top:1px solid var(--sk-border);padding-top:28px;margin-top:36px}
+.bib-enquiry-aside .bib-essential-icon{background:var(--sk-bg)}
+.bib-enquiry-aside h3{font-size:1.3rem;line-height:1.2;letter-spacing:-.03em;margin-bottom:10px}
+.bib-enquiry-aside p{font-size:.9rem;color:var(--sk-muted)}
+.bib-form{min-width:0}
+.bib-form fieldset{border:1px solid var(--sk-border);border-radius:var(--sk-radius);padding:24px;margin:24px 0;background:var(--sk-bg)}
+.bib-form legend{font-weight:800;padding:0 8px;font-size:.94rem}
+.bib-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.bib-fields label{display:grid;gap:8px;font-size:.89rem;font-weight:700}
+.bib-fields .bib-wide{grid-column:1/-1}
+.bib-fields textarea{resize:vertical}
+.bib-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.bib-option{display:flex;align-items:center;gap:10px;min-height:62px;padding:12px;border:1px solid var(--sk-control-border);border-radius:var(--sk-radius);cursor:pointer;font-size:.82rem;line-height:1.45}
+.bib-option:hover{background:var(--sk-layer)}
+.bib-option:has(input:checked){outline:2px solid var(--sk-focus);outline-offset:-2px;background:var(--sk-surface)}
+.bib-option input,.bib-consent input{width:20px;height:20px;flex:none;accent-color:var(--sk-action)}
+.bib-option-icon{display:flex;color:var(--sk-muted);flex:none}
+.bib-option-icon svg{height:21px;width:21px}
+.bib-consent{display:flex;gap:12px;align-items:flex-start;line-height:1.5}
+.bib-notice,.bib-review{padding:20px;border:1px solid var(--sk-border);background:var(--sk-bg);border-radius:var(--sk-radius)}
+.bib-notice{font-size:.88rem}
+.bib-note{font-size:.8rem;color:var(--sk-muted);line-height:1.65}
+.bib-review{margin-top:24px}
+.bib-review dl{display:grid;grid-template-columns:minmax(130px,.45fr) 1fr;gap:8px 16px;overflow-wrap:anywhere}
+.bib-review dt{font-weight:700}
+.bib-review dd{margin:0}
+.bib-page [hidden]{display:none!important}
+.bib-form button:disabled{opacity:.55;cursor:not-allowed}
+.bib-error{color:var(--sk-danger);font-weight:700}
+@media(max-width:1120px){
+ .bib-tool-dock{flex-direction:column;align-items:flex-start;gap:12px;margin-inline:14px}
+ .bib-hero-inner{grid-template-columns:1fr 1fr;gap:32px}
+ .bib-card-copy{padding:20px}
+ .bib-platform-brand{align-content:flex-start;min-height:62px}
+ .bib-platform-copy{padding:20px}
+ .bib-workflow{gap:8px;font-size:.64rem}
+ .bib-people-grid{gap:16px}
+ .bib-person-top{padding:20px;gap:16px}
+}
+@media(max-width:1000px){
+ .bib-packages{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bib-package-art{height:130px}
+ .bib-platform-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bib-platform-brand{min-height:48px}
+ .bib-essentials{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bib-layout{grid-template-columns:1fr}
+ .bib-layout>.bib-heading{max-width:720px}
+ .bib-enquiry-aside{display:none}
+ .bib-person-top{flex-direction:column;align-items:flex-start;gap:14px}
+ .bib-person-speciality br{display:none}
+ .bib-hero h1{font-size:clamp(3.5rem,8vw,5.7rem)}
+}
+@media(max-width:760px){
+ .bib-hero-inner{grid-template-columns:1fr;padding-block:46px;gap:30px}
+ .bib-hero-copy{max-width:610px}
+ .bib-hero h1{font-size:clamp(3.8rem,12vw,5.8rem)}
+ .bib-hero h1 br{display:none}
+ .bib-hero h1{line-height:1.05}
+ .bib-hero h1 span{display:block;text-underline-offset:8px;text-decoration-thickness:4px}
+ .bib-hero .bib-kicker{font-size:.62rem;gap:9px;margin-bottom:24px}
+ .bib-hero-visual{padding-top:0}
+ .bib-hero-photo>img{aspect-ratio:16/9}
+ .bib-tool-dock{flex-direction:row;align-items:center}
+ .bib-human-note{margin-top:22px}
+ .bib-section-nav{grid-template-columns:repeat(2,1fr);padding-block:6px}
+ .bib-section-nav a{padding:14px 0;font-size:.78rem;gap:8px}
+ .bib-logo-strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 26px;margin-block:20px}
+ .bib-logo-strip .bib-vendor-logo{max-width:130px;height:30px}
+ .bib-logo-strip .bib-vendor-logo[alt='Sage']{height:48px;max-width:85px}
+ .bib-logo-strip .bib-vendor-logo[alt='Adobe']{height:35px;max-width:65px}
+ .bib-heading-row{grid-template-columns:1fr;gap:8px;margin-bottom:28px}
+ .bib-heading-row>p{margin:0;max-width:60ch}
+ .bib-heading h2{font-size:clamp(2.25rem,7vw,3.1rem);line-height:1.06}
+ .bib-heading-row p{font-size:.94rem}
+ .bib-people-grid{grid-template-columns:1fr}
+ .bib-person{display:grid;grid-template-columns:170px 1fr}
+ .bib-person-top{border-bottom:0;border-right:1px solid var(--sk-border);justify-content:center;padding:22px}
+ .bib-person-copy{padding:22px}
+ .bib-person p:not(.bib-person-role){min-height:0}
+}
+@media(max-width:620px){
+ .bib-page .shell{width:calc(100% - 36px)}
+ .bib-hero-inner{padding-top:38px}
+ .bib-hero h1{font-size:clamp(3.6rem,16vw,5.2rem);letter-spacing:-.06em}
+ .bib-hero .bib-hero-lead{font-size:1.14rem}
+ .bib-hero-copy>p:not(.bib-kicker):not(.bib-hero-lead){font-size:.91rem}
+ .bib-actions{gap:20px}
+ .bib-primary{padding:13px 16px;gap:24px;font-size:.88rem}
+ .bib-hero-link{font-size:.82rem}
+ .bib-hero-photo figcaption{padding:10px 12px;font-size:.67rem}
+ .bib-hero-photo figcaption span{font-size:.55rem}
+ .bib-tool-dock{margin-inline:10px;padding:15px;gap:12px;flex-wrap:wrap}
+ .bib-dock-label{font-size:.58rem}
+ .bib-tool-dock strong{font-size:.9rem}
+ .bib-tool-dock .bib-app-icon{width:29px;height:29px!important}
+ .bib-tool-dock .bib-app-row{gap:7px}
+ .bib-brand-band p{font-size:.72rem}
+ .bib-brand-band .bib-brand-caption{font-size:.63rem}
+ .bib-logo-strip{gap:12px 18px}
+ .bib-section{padding-block:52px}
+ .bib-packages,.bib-platform-grid,.bib-fields,.bib-options{grid-template-columns:1fr}
+ .bib-fields .bib-wide{grid-column:auto}
+ .bib-package-art{height:110px}
+ .bib-card-copy{padding:22px;gap:12px}
+ .bib-card h3{font-size:1.5rem}
+ .bib-price strong{font-size:1.55rem}
+ .bib-card .sk-button{max-width:100%;font-size:.86rem}
+ .bib-card .bib-price br{display:none}
+ .bib-card .bib-price>span{margin-left:5px}
+ .bib-gallery-toolbar{gap:10px}
+ .bib-filters{gap:7px}
+ .bib-filters button{font-size:.7rem;padding:9px 10px}
+ .bib-gallery-status{font-size:.74rem}
+ .bib-platform-copy{padding:23px}
+ .bib-platform-brand{min-height:44px}
+ .bib-platform-media>img{height:225px}
+ .bib-platform-art{min-height:210px;max-height:210px}
+ .bib-platform-actions{flex-direction:row;justify-content:space-between;align-items:center;gap:10px}
+ .bib-platform-actions>a{font-size:.72rem}
+ .bib-platform-actions .bib-add{font-size:.72rem}
+ .bib-essentials{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .bib-essential{padding:16px}
+ .bib-essential h4{font-size:.91rem}
+ .bib-essential p{font-size:.76rem}
+ .bib-essential .bib-add{font-size:.65rem;padding:9px 8px;width:100%}
+ .bib-person{grid-template-columns:1fr}
+ .bib-person-top{flex-direction:row;align-items:center;justify-content:flex-start;border-right:0;border-bottom:1px solid var(--sk-border);min-height:125px;padding:20px;gap:24px}
+ .bib-person-speciality br{display:block}
+ .bib-person-copy{padding:22px}
+ .bib-form fieldset{padding:18px}
+ .bib-form legend{font-size:.83rem}
+ .bib-fields label{font-size:.86rem}
+ .bib-review dl{grid-template-columns:1fr}
+ .bib-review dd{margin-bottom:8px}
+ .bib-option{font-size:.86rem}
+ .bib-option-icon{margin-inline:3px}
+}
+@media(max-width:360px){
+ .bib-hero .bib-kicker{font-size:.56rem}
+ .bib-hero .bib-actions{align-items:flex-start;flex-direction:column;gap:17px}
+ .bib-hero-photo figcaption{align-items:flex-start;flex-direction:column;gap:1px}
+ .bib-logo-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bib-logo-strip .bib-vendor-logo:last-child{grid-column:1/-1}
+ .bib-platform-actions{align-items:flex-start;flex-direction:column;gap:14px}
+ .bib-essentials{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ .bib-page *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
