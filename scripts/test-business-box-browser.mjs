@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 const base = process.env.BUSINESS_BOX_TEST_URL || 'http://127.0.0.1:4173';
 const screenshotDir = process.env.BUSINESS_BOX_SCREENSHOT_DIR;
 if (screenshotDir) await mkdir(screenshotDir, {recursive:true});
-const browser = await chromium.launch({headless:true});
+const browser = await chromium.launch({headless:true, ...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {})});
 const errors=[];
 async function fillContact(page) {
   await page.locator('[name="stage"]').selectOption({label:'Starting'});
@@ -63,25 +63,42 @@ try {
     }
   }
   // This checks the browser wiring with synthetic data and mocked dependencies, not production delivery.
-  for(const resultStatus of [202,500]){
-    const context=await browser.newContext();const page=await context.newPage();let seen;
+  for(const scenario of [
+    {status:202,reply:{ok:true,reference:'BIB-TEST'},name:'accepted'},
+    {status:400,reply:{ok:false,error:'Please check the required fields'},name:'invalid fields'},
+    {status:403,reply:{ok:false,error:'Please complete verification again'},name:'verification'},
+    {status:500,reply:{ok:false},name:'uncertain'}
+  ]){
+    const context=await browser.newContext();const page=await context.newPage();let seen,postCount=0;
     await page.route('**/business-in-a-box/config.js',r=>r.fulfill({contentType:'application/javascript',body:'window.BUSINESS_BOX_CONFIG={enabled:true,apiUrl:"https://business-box-test.invalid/api/enquiry",turnstileSiteKey:"test"};'}));
     await page.route('https://challenges.cloudflare.com/turnstile/**',r=>r.fulfill({contentType:'application/javascript',body:'window.turnstile={render:(id,o)=>{o.callback("synthetic-token");return 1},reset:()=>{}};window.businessBoxTurnstileReady();'}));
     await page.route('https://business-box-test.invalid/**',async r=>{
       const headers={'access-control-allow-origin':'*','access-control-allow-headers':'content-type,idempotency-key','access-control-allow-methods':'POST, OPTIONS'};
       if(r.request().method()==='OPTIONS') return r.fulfill({status:204,headers});
-      seen=r.request().postDataJSON();
-      return r.fulfill({status:resultStatus,headers,contentType:'application/json',body:JSON.stringify(resultStatus===202?{ok:true,reference:'BIB-TEST'}:{ok:false})});
+      seen=r.request().postDataJSON();postCount++;
+      return r.fulfill({status:scenario.status,headers,contentType:'application/json',body:JSON.stringify(scenario.reply)});
     });
     await page.goto(`${base}/business-in-a-box/`,{waitUntil:'load'});
     await page.locator('[name="package"]').selectOption('launch');await fillContact(page);
+    if(scenario.name==='accepted'){
+      await page.locator('[name="phone"]').fill('0821234567 ext 12');
+      await page.locator('#submit-enquiry').click();
+      assert.match(await page.locator('[name="phone"]').evaluate(el=>el.validationMessage),/without an extension/i,'invalid phone explained');
+      assert.equal(postCount,0,'invalid phone must not dispatch');
+      await page.locator('[name="phone"]').fill('+27 82 123 4567');
+    }
     await page.locator('#submit-enquiry').click();
-    if(resultStatus===202){
+    if(scenario.status===202){
       await page.getByText(/Reference: BIB-TEST/).waitFor();assert.equal(seen.package,'launch');assert.equal(seen.privacyConsent,true);
+    } else if(scenario.name==='invalid fields'||scenario.name==='verification') {
+      await page.getByText(/your enquiry was not sent/i).waitFor();
+      assert.equal(await page.locator('#review').isVisible(),false,'definite rejection must not claim uncertainty');
+      assert.equal(await page.locator('[name="firstName"]').inputValue(),'Test');
     } else {
       await page.getByText(/could not confirm your enquiry/i).waitFor();assert.equal(await page.locator('[name="firstName"]').inputValue(),'Test');
     }
-    await context.close();console.log(`PASS mocked email endpoint ${resultStatus}`);
+    await context.close();console.log(`PASS mocked email endpoint ${scenario.status} ${scenario.name}`);
   }
   assert.deepEqual(errors,[],'browser runtime errors');
 } finally {await browser.close();}
+
