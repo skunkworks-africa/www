@@ -59,5 +59,6 @@
     catch{uncertainPayload=stable;status.className='bib-note bib-error';status.textContent='We could not confirm your enquiry. Your details are still here. Please contact sales before submitting again to avoid a duplicate.';prepareReview(rows,'We cannot confirm whether your request was sent. Contact sales before sending another copy. The button below opens your email app and requires you to send it yourself.');}
     finally{submit.disabled=false;captchaToken='';if(window.turnstile && widget!==undefined)window.turnstile.reset(widget)}
   });
+  submit.disabled=false;
 })();
 
