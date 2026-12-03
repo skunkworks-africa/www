@@ -73,3 +73,12 @@ test('missing assertion or Graph token fails closed',async()=>{
     await assert.rejects(r.tokenProvider(),/token unavailable|assertion unavailable/i);
   }
 });
+
+test('installed Azure SDK accepts the federated configuration without authenticating',async t=>{
+  let identity,tables;
+  try{[identity,tables]=await Promise.all([import('@azure/identity'),import('@azure/data-tables')]);}
+  catch(error){if(error.code==='ERR_MODULE_NOT_FOUND'){t.skip('Azure SDK dependencies not installed locally');return;}throw error;}
+  const runtime=await createRuntime(env,{loadModules:async()=>[identity,tables]});
+  assert.equal(typeof runtime.tokenProvider,'function');
+  assert.equal(typeof runtime.journal.claim,'function');
+});
