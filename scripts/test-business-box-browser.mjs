@@ -32,6 +32,7 @@ try {
       assert.equal(await page.locator('[name="services"]').count(),17,label+' service choices');
       assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),scheme==='light'?'rgb(255, 255, 255)':'rgb(17, 17, 17)',label+' theme');
       assert.equal(await page.locator('.bib-hero').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(3, 3, 58)',label+' branded hero');
+      assert.equal(await page.locator('.bib-hero h1').evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)',label+' hero heading contrast');
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),label+' horizontal overflow');
       const logos=await page.locator('.sk-global-brand img').evaluateAll(els=>els.filter(el=>el.getClientRects().length).map(el=>el.getAttribute('src')));
       assert.deepEqual(logos,[`/assets/logo-${scheme==='light'?'black':'white'}-header.png`],label+' theme-specific brand logo');
