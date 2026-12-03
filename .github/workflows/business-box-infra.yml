@@ -1,0 +1,24 @@
+name: Business in a Box infrastructure checks
+
+on:
+  pull_request:
+    paths:
+      - 'edge/business-box-intake/infra/**'
+      - '.github/workflows/business-box-infra.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'edge/business-box-intake/infra/**'
+      - '.github/workflows/business-box-infra.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile the Azure resource template
+        run: az bicep build --file edge/business-box-intake/infra/main.bicep --outfile "$RUNNER_TEMP/business-box.json"
