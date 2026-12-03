@@ -111,6 +111,8 @@ resource app 'Microsoft.Web/sites@2024-04-01' = {
         { name: 'AzureWebJobsStorage__clientId', value: runtimeIdentity.properties.clientId }
         { name: 'FUNCTIONS_REQUEST_BODY_SIZE_LIMIT', value: '16384' }
         { name: 'BIB_INTAKE_ENABLED', value: 'false' }
+        { name: 'BIB_JOURNAL_RETENTION_ENABLED', value: 'false' }
+        { name: 'BIB_JOURNAL_RETENTION_DAYS', value: '30' }
         { name: 'BIB_TABLE_URL', value: 'https://${storage.name}.table.${environment().suffixes.storage}' }
         { name: 'BIB_TABLE_NAME', value: journalName }
         { name: 'BIB_MANAGED_IDENTITY_CLIENT_ID', value: runtimeIdentity.properties.clientId }

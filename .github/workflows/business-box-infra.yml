@@ -3,12 +3,12 @@ name: Business in a Box infrastructure checks
 on:
   pull_request:
     paths:
-      - 'edge/business-box-intake/infra/**'
+      - 'edge/business-box-intake/**'
       - '.github/workflows/business-box-infra.yml'
   push:
     branches: [main]
     paths:
-      - 'edge/business-box-intake/infra/**'
+      - 'edge/business-box-intake/**'
       - '.github/workflows/business-box-infra.yml'
 
 permissions:
@@ -20,5 +20,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test the enquiry service and journal expiry
+        working-directory: edge/business-box-intake
+        run: npm test
       - name: Compile the Azure resource template
         run: az bicep build --file edge/business-box-intake/infra/main.bicep --outfile "$RUNNER_TEMP/business-box.json"
