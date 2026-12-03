@@ -151,4 +151,4 @@ export const members = [
       { heading: "Technical enablement", detail: "Helps translate complex technology capabilities into practical business and operational outcomes." }
     ]
   },
-];\n
+];
