@@ -6,6 +6,9 @@ param mailAppClientId string
 @description('Tenant ID of the Skunkworks Africa directory that owns the sales mailbox.')
 param mailTenantId string
 
+@description('Private URL for the released-package.zip deployment package. Leave empty when only provisioning infrastructure.')
+param packageUri string = ''
+
 var location = 'southafricanorth'
 var suffix = uniqueString(resourceGroup().id)
 var deploymentContainerName = 'app-package'
@@ -142,6 +145,15 @@ resource app 'Microsoft.Web/sites@2024-04-01' = {
     }
   }
   dependsOn: [deploymentContainer, hostBlobRole, journalTableRole]
+}
+
+resource packageDeploy 'Microsoft.Web/sites/extensions@2022-09-01' = if (!empty(packageUri)) {
+  name: '${app.name}/onedeploy'
+  location: location
+  properties: {
+    packageUri: packageUri
+    remoteBuild: false
+  }
 }
 
 resource scmBasicAuth 'Microsoft.Web/sites/basicPublishingCredentialsPolicies@2024-04-01' = {
