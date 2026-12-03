@@ -1,0 +1,10 @@
+{
+  "name": "skunkworks-business-box-intake",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "main": "src/functions/*.js",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "dependencies": { "@azure/functions": "^4.7.0" }
+}

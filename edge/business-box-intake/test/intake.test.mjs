@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {handle} from '../src/intake.mjs';
+const id='dbaebbc1-a0ed-4996-8a84-9cb044400075';
+const env={BIB_INTAKE_ENABLED:'true',RESEND_API_KEY:'test',BIB_MAIL_FROM:'Test <sender@example.com>',TURNSTILE_SECRET_KEY:'test'};
+const payload={firstName:'Test',surname:'Person',phone:'+27 11 123 4567',email:'customer@example.com',businessName:'Example',package:'custom',stage:'Starting',users:'2–5',contactMethod:'Email',services:['Business website','Microsoft 365'],notes:'',privacyConsent:true,turnstileToken:'sample-token-123'};
+const request=(data=payload,changes={})=>new Request('https://api.example.com/api/business-box-enquiry',{method:'POST',headers:{origin:'https://www.skunkworks.africa','content-type':'application/json','idempotency-key':id,...changes},body:JSON.stringify(data)});
+function mock({verified=true,mail=true}={}) {let calls=[];return {calls,fetcher:async(url,opts)=>{calls.push({url,opts});return url.includes('siteverify')?new Response(JSON.stringify({success:verified,hostname:'www.skunkworks.africa'}),{status:200}):new Response('{}',{status:mail?200:500})}};}
+test('disabled by default, no outbound calls',async()=>{const m=mock();assert.equal((await handle(request(),{env:{},fetcher:m.fetcher})).status,503);assert.equal(m.calls.length,0)});
+test('accepts a valid enquiry and fixes the sales recipient and reply-to',async()=>{const m=mock();const result=await handle(request(),{env,fetcher:m.fetcher});assert.equal(result.status,202);assert.equal(result.jsonBody.reference,'BIB-DBAEBBC1');assert.equal(m.calls.length,2);const mail=JSON.parse(m.calls[1].opts.body);assert.deepEqual(mail.to,['sales@skunkworks.africa']);assert.equal(mail.reply_to,payload.email);assert.equal(m.calls[1].opts.headers['Idempotency-Key'],'business-box/'+id)});
+test('rejects missing consent, unsupported services and header injection',async()=>{for(const change of [{privacyConsent:false},{services:['fake']},{email:'x@example.com\r\nBcc: victim@example.com'},{firstName:''}]){const m=mock();assert.equal((await handle(request({...payload,...change}),{env,fetcher:m.fetcher})).status,400);assert.equal(m.calls.length,0)}});
+test('rejects untrusted origins and missing idempotency keys',async()=>{const m=mock();assert.equal((await handle(request(payload,{origin:'https://example.com'}),{env,fetcher:m.fetcher})).status,403);assert.equal((await handle(request(payload,{'idempotency-key':'bad'}),{env,fetcher:m.fetcher})).status,400)});
+test('does not send email when challenge fails',async()=>{const m=mock({verified:false});assert.equal((await handle(request(),{env,fetcher:m.fetcher})).status,403);assert.equal(m.calls.length,1)});
+test('reports mail rejection without claiming receipt',async()=>{const m=mock({mail:false});const result=await handle(request(),{env,fetcher:m.fetcher});assert.equal(result.status,502);assert.equal(result.jsonBody.ok,false)});

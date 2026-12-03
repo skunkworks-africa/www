@@ -47,6 +47,11 @@ jobs:
           node scripts/validate-windows-server-calculator.mjs
       - name: Test Windows Server licensing engine
         run: node --test tools/windows-server-licensing-calculator/licensing-engine.test.mjs
+      - name: Validate Business in a Box enquiry service
+        run: |
+          node --check business-in-a-box/business-in-a-box.js
+          node --check edge/business-box-intake/src/functions/business-box.js
+          node --test edge/business-box-intake/test/intake.test.mjs
       - name: Validate storefront redirects
         run: node edge/storefront-redirect/worker.test.mjs
       - name: Validate main governance policy
