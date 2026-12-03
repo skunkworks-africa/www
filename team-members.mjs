@@ -60,8 +60,7 @@ export const members = [
       { heading: "Customer enquiries", detail: "Helps route sales enquiries to the appropriate Skunkworks team." },
       { heading: "Sales coordination", detail: "Supports follow-up on product, licensing and training enquiries." }
     ]
-  }
-
+  },
   {
     slug: "isabel-swart",
     name: "Isabel Swart",
