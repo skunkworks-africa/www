@@ -94,6 +94,12 @@
       "url": "/interactive/",
       "surface": "corporate",
       "purpose": "Interactive web experiences and scoped service enquiries"
+    },
+    {
+      "label": "Business in a Box",
+      "url": "/business-in-a-box/",
+      "surface": "corporate",
+      "purpose": "Business packages, custom service selection and quote enquiries"
     }
   ],
   "interactiveDiscovery": {

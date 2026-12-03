@@ -47,6 +47,18 @@ jobs:
           node scripts/validate-windows-server-calculator.mjs
       - name: Test Windows Server licensing engine
         run: node --test tools/windows-server-licensing-calculator/licensing-engine.test.mjs
+      - name: Install Business in a Box service dependencies
+        working-directory: edge/business-box-intake
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund
+          node --input-type=module -e "await Promise.all([import('@azure/functions'), import('@azure/identity'), import('@azure/data-tables')]);"
+      - name: Validate Business in a Box enquiry service
+        run: |
+          node --check business-in-a-box/business-in-a-box.js
+          node --check edge/business-box-intake/src/functions/business-box.js
+          node --check edge/business-box-intake/src/azure-runtime.mjs
+          node --check edge/business-box-intake/src/exchange-transport.mjs
+          node --test edge/business-box-intake/test/*.test.mjs
       - name: Validate storefront redirects
         run: node edge/storefront-redirect/worker.test.mjs
       - name: Validate main governance policy

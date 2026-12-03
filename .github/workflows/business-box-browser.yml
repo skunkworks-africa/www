@@ -1,0 +1,58 @@
+name: Business in a Box browser checks
+on:
+  pull_request:
+    paths:
+      - 'business-in-a-box/**'
+      - 'assets/brand-navigation*'
+      - 'assets/skunkworks-global-footer*'
+      - 'vendor/skunkworks/**'
+      - 'styles.css'
+      - 'theme-init.js'
+      - 'scripts/test-business-box-browser.mjs'
+      - '.github/workflows/business-box-browser.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'business-in-a-box/**'
+      - 'assets/brand-navigation*'
+      - 'assets/skunkworks-global-footer*'
+      - 'vendor/skunkworks/**'
+      - 'styles.css'
+      - 'theme-init.js'
+      - 'scripts/test-business-box-browser.mjs'
+      - '.github/workflows/business-box-browser.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned browser test dependency
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Test the package and enquiry journey
+        env:
+          BUSINESS_BOX_SCREENSHOT_DIR: ${{ runner.temp }}/business-box-browser
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/business-box-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4173/business-in-a-box/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/test-business-box-browser.mjs
+      - name: Keep screenshots for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: business-box-browser-screenshots
+          path: ${{ runner.temp }}/business-box-browser
+          if-no-files-found: ignore
+          retention-days: 7
