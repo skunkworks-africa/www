@@ -60,5 +60,80 @@ export const members = [
       { heading: "Customer enquiries", detail: "Helps route sales enquiries to the appropriate Skunkworks team." },
       { heading: "Sales coordination", detail: "Supports follow-up on product, licensing and training enquiries." }
     ]
-  }
+  },
+  {
+    slug: "isabel-swart",
+    name: "Isabel Swart",
+    initials: "IS",
+    title: "Regional Partner Liaison",
+    group: "Partner & regional collaboration",
+    summary: "Supports regional relationships and coordinated partner engagement across Skunkworks Africa.",
+    biography: "Isabel contributes to Skunkworks Africa's regional collaboration and partner engagement work. Her profile is intentionally focused on the contribution area rather than publishing private contact details or unverified credentials.",
+    skills: ["Partner coordination", "Regional engagement", "Stakeholder communication", "Operational follow-up"],
+    responsibilities: [
+      { heading: "Partner coordination", detail: "Helps maintain clear communication and follow-up across regional partner relationships." },
+      { heading: "Regional engagement", detail: "Supports the coordination of opportunities and operational requirements across African markets." },
+      { heading: "Stakeholder communication", detail: "Helps route relevant information between Skunkworks, partners and delivery stakeholders." }
+    ]
+  },
+  {
+    slug: "sao-azevedo",
+    name: "Sao Azevedo",
+    initials: "SA",
+    title: "Skunkworks Contributor",
+    group: "Partner & regional collaboration",
+    summary: "Contributes to collaborative partner and regional initiatives within the Skunkworks ecosystem.",
+    biography: "Sao Azevedo is recognised in the Skunkworks Academy Profiler as a Skunkworks contributor. This public profile describes the collaboration area at a high level and does not publish private contact details or unverified credentials.",
+    skills: ["Collaboration", "Partner engagement", "Stakeholder communication", "Regional initiatives"],
+    responsibilities: [
+      { heading: "Collaborative delivery", detail: "Contributes to coordinated initiatives involving Skunkworks and its wider partner network." },
+      { heading: "Partner engagement", detail: "Supports constructive communication and relationship development across relevant stakeholders." },
+      { heading: "Regional initiatives", detail: "Participates in activities that help extend Skunkworks capabilities across markets." }
+    ]
+  },
+  {
+    slug: "luca-sprunt",
+    name: "Luca Sprunt",
+    initials: "LS",
+    title: "International Partner Liaison",
+    group: "Partner & regional collaboration",
+    summary: "Supports international partner engagement and cross-border coordination for Skunkworks initiatives.",
+    biography: "Luca Sprunt contributes to Skunkworks' international partner and opportunity coordination. The profile is designed as a public professional summary and avoids private contact information or claims that have not been formally verified.",
+    skills: ["International coordination", "Partner engagement", "Opportunity follow-up", "Stakeholder communication"],
+    responsibilities: [
+      { heading: "International coordination", detail: "Helps align communication and follow-up across cross-border initiatives." },
+      { heading: "Partner engagement", detail: "Supports relationships with international collaborators and solution stakeholders." },
+      { heading: "Opportunity coordination", detail: "Helps keep relevant requirements, actions and next steps visible to the appropriate teams." }
+    ]
+  },
+  {
+    slug: "hamad-al-nuaimi",
+    name: "Hamad Al-Nuaimi",
+    initials: "HA",
+    title: "Regional Partner Liaison",
+    group: "Partner & regional collaboration",
+    summary: "Supports regional collaboration and partner coordination for Skunkworks opportunities.",
+    biography: "Hamad Al-Nuaimi is included in the Skunkworks Academy Profiler as a regional partner liaison. His public profile focuses on collaboration and coordination without publishing private contact details or unverified credentials.",
+    skills: ["Regional coordination", "Partner engagement", "Stakeholder communication", "Opportunity support"],
+    responsibilities: [
+      { heading: "Regional relationships", detail: "Supports communication and relationship development across regional stakeholders." },
+      { heading: "Opportunity support", detail: "Helps coordinate information required to progress relevant partner and customer opportunities." },
+      { heading: "Cross-functional communication", detail: "Helps connect commercial, technical and delivery stakeholders when required." }
+    ]
+  },
+  {
+    slug: "gerard-doube",
+    name: "Gerard Doube",
+    initials: "GD",
+    title: "Country Representative — Cameroon",
+    group: "Regional representation",
+    summary: "Supports Skunkworks' regional presence and partner engagement in Cameroon.",
+    biography: "Gerard Doube contributes to Skunkworks' regional expansion and partner engagement in Cameroon. The profile presents the collaboration scope at a high level and does not publish private contact details or unverified credentials.",
+    skills: ["Cameroon market coordination", "Partner engagement", "Regional representation", "Stakeholder communication"],
+    responsibilities: [
+      { heading: "Regional representation", detail: "Supports Skunkworks' relationship-building and opportunity coordination in Cameroon." },
+      { heading: "Partner engagement", detail: "Helps maintain communication with local partners and prospective customers." },
+      { heading: "Market coordination", detail: "Supports the translation of regional requirements into clear actions for Skunkworks teams." }
+    ]
+  },
 ];
