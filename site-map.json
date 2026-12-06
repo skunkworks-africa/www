@@ -2,6 +2,7 @@
   "version": 1,
   "canonicalHosts": {
     "corporate": "https://www.skunkworks.africa",
+    "namibia": "https://www.skunkworksna.com",
     "store": "https://store.skunkworks.africa",
     "academy": "https://www.skunkworksacademy.com",
     "brand": "https://brand.skunkworks.africa"

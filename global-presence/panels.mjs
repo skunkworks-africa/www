@@ -74,7 +74,14 @@ function renderComparison(){
       renderComparison();
       comparePick.focus();
     });
-    actions.append(show,enquiry,remove);card.append(heading,fields,actions);compareResults.append(card);
+    actions.append(show,enquiry);
+    if (market.website) {
+      const website = document.createElement('a');
+      website.href = market.website;
+      website.textContent = t('countryWebsite', {country: market.country});
+      actions.append(website);
+    }
+    actions.append(remove);card.append(heading,fields,actions);compareResults.append(card);
   }
   const message=t('count',{count:compared.length,max:MAX_COMPARISON_MARKETS})+
     (compared.length===MAX_COMPARISON_MARKETS?t('full'):'');

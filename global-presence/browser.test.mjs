@@ -196,6 +196,9 @@ try{
       assert.equal(await links.locator('#gp-share-link').getAttribute('href'),url+'?market='+code+'&view='+mode);
       assert.equal(new URL(links.url()).searchParams.get('market'),code);
       assert.equal(new URL(links.url()).searchParams.get('view'),mode);
+      const countrySite = links.locator('#gp-market-site');
+      assert.equal(await countrySite.isVisible(), code === 'NAM');
+      assert.equal(await countrySite.getAttribute('href'), code === 'NAM' ? 'https://www.skunkworksna.com/' : null);
       const enquiry=links.locator('#gp-market-enquiry');
       const destination=new URL(await enquiry.getAttribute('href'));
       assert.equal(destination.pathname,'sales@skunkworks.africa');
@@ -232,6 +235,8 @@ try{
     await selected('Namibia','NAM','globe');
     await links.locator('#gp-search').fill('no such market exists');
     assert.equal(await links.locator('#gp-share').isHidden(),true);
+    assert.equal(await links.locator('#gp-market-site').isHidden(),true);
+    assert.equal(await links.locator('#gp-market-site').getAttribute('href'),null);
     assert.equal(await links.locator('#gp-market-enquiry').getAttribute('href'),'/#contact');
     assert.deepEqual(await links.locator('[data-gp-reseller]').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href'))),Array(2).fill('/resellers/'));
     assert.equal(new URL(links.url()).searchParams.has('market'),false);
@@ -393,7 +398,10 @@ try{
   assert.equal(await failed.locator('#gp-share-link').getAttribute('href'),url+'?market=NAM&view=flat');
   assert.deepEqual(await failed.locator('[data-gp-reseller]').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href'))),Array(2).fill('/resellers/?market=NAM'));
   assert.equal(await failed.locator('.gp-table tbody tr:not([hidden])').count(),1);
+  assert.equal(await failed.locator('#gp-market-site').getAttribute('href'), 'https://www.skunkworksna.com/');
   await failed.locator('#gp-compare-selected').click();
+  const namibiaCard = failed.locator('.gp-compare-card[data-market="NAM"]');
+  assert.equal(await namibiaCard.getByRole('link', {name: 'Visit Skunkworks Namibia'}).getAttribute('href'), 'https://www.skunkworksna.com/');
   await failed.locator('#gp-compare-pick').selectOption('AUS');
   await failed.locator('#gp-compare-add').click();
   assert.equal(await failed.locator('#gp-compare-results .gp-compare-card').count(),2);
@@ -410,6 +418,9 @@ try{
   const nojs=await browser.newPage({javaScriptEnabled:false});
   await nojs.goto(url);
   assert.equal(await nojs.locator('.gp-table tbody tr').count(),31);
+  const regionalSite = nojs.getByRole('row').filter({hasText: 'Namibia'}).getByRole('link', {name: 'Visit Skunkworks Namibia'});
+  assert.equal(await regionalSite.isVisible(), true);
+  assert.equal(await regionalSite.getAttribute('href'), 'https://www.skunkworksna.com/');
   assert.equal(await nojs.locator('#gp-compare').isHidden(),true);
   assert.equal(await nojs.locator('#gp-services').isVisible(),true);
   assert.equal(await nojs.locator('#gp-service-controls').isHidden(),true);

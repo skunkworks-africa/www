@@ -30,6 +30,7 @@ const globeUnavailable = '3D globe is unavailable on this device; the geographic
 const touchButton = $('gp-touch-mode'), visibleCount = $('gp-visible-count');
 const share = $('gp-share'), shareLink = $('gp-share-link'), shareStatus = $('gp-share-status');
 const enquiryLink = $('gp-market-enquiry');
+const marketSite = $('gp-market-site');
 const resellerLinks = [...document.querySelectorAll('[data-gp-reseller]')];
 function showComparedMarket(market){
   // A comparison stays independent of the current directory filters.
@@ -43,6 +44,14 @@ function showComparedMarket(market){
 }
 function refreshEnquiry() {
   const market=markets.find(m=>m.code===selected);
+  marketSite.hidden = !market?.website;
+  if (market?.website) {
+    marketSite.href = market.website;
+    marketSite.textContent = 'Visit Skunkworks ' + market.country;
+  } else {
+    marketSite.removeAttribute('href');
+    marketSite.textContent = '';
+  }
   enquiryLink.setAttribute('href',marketEnquiryHref(market?.code)||'/#contact');
   enquiryLink.textContent=market?'Email sales about '+market.country+' →':'Enquire about local availability →';
   for (const link of resellerLinks) {
