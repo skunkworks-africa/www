@@ -144,6 +144,13 @@ try {
       const logos=await page.locator('.sk-global-brand img').evaluateAll(els=>els.filter(el=>el.getClientRects().length).map(el=>el.getAttribute('src')));
       assert.deepEqual(logos,[`/assets/logo-${scheme==='light'?'black':'white'}-header.png`],label+' theme-specific brand logo');
       await checkImages(page,label);
+      const people=page.locator('#people .bib-person');
+      assert.deepEqual(await people.locator('h3').allTextContents(),['Raydo Matthee','Maria Dercksen','Isabel Alvim Swart','Carina Coelho'],label+' people roster');
+      const maria=people.filter({has:page.getByRole('heading',{name:'Maria Dercksen',exact:true})});
+      assert.equal(await maria.locator('.bib-person-role').textContent(),'Product Owner',label+' product owner title');
+      assert.equal(await maria.getByRole('link',{name:'maria@skunkworks.africa',exact:true}).getAttribute('href'),'mailto:maria@skunkworks.africa',label+' product owner contact');
+      assert.equal(await people.locator('img[alt="Raydo Matthee"]').getAttribute('src'),'/business-in-a-box/assets/raydo-matthee-portrait.webp',label+' updated CEO portrait preserved');
+      assert.equal(await page.locator('.bib-people-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),width>1200?4:width>760?2:1,label+' people grid columns');
       const vendorMarks=await page.locator('.bib-vendor-logo,.bib-app-icon').evaluateAll(elements=>elements
         .filter(element=>element.getClientRects().length)
         .map(element=>({src:element.getAttribute('src'),filter:getComputedStyle(element).filter,fit:getComputedStyle(element).objectFit})));
