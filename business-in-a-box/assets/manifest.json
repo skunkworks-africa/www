@@ -1,5 +1,5 @@
 {
-  "description": "Sources for the Business in a Box visual experience. Vendor artwork identifies optional products; it is not a partnership badge or package inclusion claim. Public portraits reuse already published Skunkworks sources.",
+  "description": "Sources for the Business in a Box visual experience. Vendor artwork identifies optional products; it is not a partnership badge or package inclusion claim. Public portraits use published Skunkworks sources or owner-authorised supplied photographs.",
   "assets": [
     {
       "file": "adobe-creative-cloud.svg",
@@ -216,21 +216,21 @@
       "height": 675
     },
     {
-      "file": "raydo-matthee-portrait.jpg",
-      "sourceFile": "raydo-matthee-small.svg",
-      "sourcePage": "https://github.com/skunkworks-academy/www/blob/main/faculty/assets/portraits/raydo-matthee.svg",
-      "note": "Exact embedded JPEG extracted losslessly from first-party SVG. Real portrait visually verified. 96x96; use max 80px display.",
-      "status": "extracted",
+      "file": "raydo-matthee-portrait.webp",
+      "sourceFile": "Owner-supplied original portrait (7 December 2026)",
+      "note": "Owner-authorised public website portrait. Cropped and resized directly from the supplied JPEG; no generative retouching. Retain the existing circular layout.",
+      "status": "owner-supplied",
       "dimensions": [
-        96,
-        96
+        256,
+        256
       ],
-      "format": "JPEG",
-      "bytes": 1393,
-      "sha256": "4fd89fab126085669d6dacd4658fa6880cf2874a2dec5026f8c90d95892c9fb7",
-      "retrieved": "2026-12-03",
-      "width": 96,
-      "height": 96
+      "format": "WebP",
+      "bytes": 3998,
+      "contentType": "image/webp",
+      "sha256": "c68873aa1f46e65369825c482663787f4c553fc2108c1d4078b4558849c8953a",
+      "retrieved": "2026-12-07",
+      "width": 256,
+      "height": 256
     },
     {
       "file": "sage-logo.png",
