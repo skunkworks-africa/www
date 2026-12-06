@@ -42,3 +42,7 @@ The main map module delegates service discovery and comparison to `panels.mjs`. 
 ### Regional reseller preview handoff
 
 The two in-content reseller actions carry only the currently selected allowlisted market to `/resellers/?market=NAM`. The public navigation and no-JavaScript actions retain the generic `/resellers/` route. Reset, no-results filtering and browser history update the handoff alongside market selection; geography failure does not prevent it. The receiving preview maps the validated market to an editable ISO alpha-2 country code, updates the verification checklist and offers a market-only draft to central Sales. Country edits and clearing the form remove stale context. No applicant details are encoded into links, stored or transmitted. Online intake remains disabled under the existing reseller activation gates, and review controls remain disabled until the local form handler is installed. The map browser workflow also builds the reseller frontend and covers the complete handoff, local review, narrow layouts and unavailable-JavaScript cases.
+
+### Country websites
+
+The Namibia market record links to [Skunkworks Namibia](https://www.skunkworksna.com/). Its public website is available from the selected market, comparison card, static contact directory and [regional website list](../global/). The market relationship remains recorded as Development. Central sales continues to receive market enquiries.

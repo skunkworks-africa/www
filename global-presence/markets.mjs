@@ -14,7 +14,8 @@ export const markets = [
     "lat": -22,
     "lon": 17,
     "status": "Development",
-    "code": "NAM"
+    "code": "NAM",
+    "website": "https://www.skunkworksna.com/"
   },
   {
     "region": "Southern Africa",

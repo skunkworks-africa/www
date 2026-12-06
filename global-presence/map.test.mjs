@@ -137,7 +137,7 @@ test('map links accept only registered singleton market codes and supported mode
 
 test('market enquiries use the central sales mailbox and allowlisted market context, including without JavaScript',()=>{
   const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
-  const rows=[...html.matchAll(/<tr data-region="[^"]+" data-status="[^"]+"><th scope="row">([^<]+)<\/th><td>[^<]+<\/td><td>[^<]+<\/td><td><a href="([^"]+)" aria-label="([^"]+)">Email sales<\/a><\/td><\/tr>/g)];
+  const rows=[...html.matchAll(/<tr data-region="[^"]+" data-status="[^"]+"><th scope="row">([^<]+)<\/th><td>[^<]+<\/td><td>[^<]+<\/td><td><a href="([^"]+)" aria-label="([^"]+)">Email sales<\/a>/g)];
   assert.equal(rows.length,markets.length);
   for(const [i,market] of markets.entries()){
     const href=marketEnquiryHref(market.code);
@@ -157,6 +157,18 @@ test('market enquiries use the central sales mailbox and allowlisted market cont
   }
   assert.ok(html.includes('id="gp-market-enquiry" href="/#contact"'));
   assert.ok(html.includes('nothing is sent automatically.'));
+});
+
+test('Namibia links to the same public host in the market record and both static directories', () => {
+  const read = path => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
+  const market = markets.find(item => item.code === 'NAM');
+  const site = 'https://www.skunkworksna.com/';
+  assert.equal(market.website, site);
+  assert.equal(JSON.parse(read('../site-map.json')).canonicalHosts.namibia, new URL(site).origin);
+  const row = read('./index.html').split('<tr ').find(text => text.startsWith('data-') && text.includes('>Namibia</th>')).split('</tr>')[0];
+  assert.ok(row.includes('<a href="' + site + '">Visit Skunkworks Namibia</a>'));
+  const regionalCard = read('../global/index.html').split('<li>').find(text => text.includes('>Skunkworks Namibia</span>'));
+  assert.ok(regionalCard.startsWith('<a href="' + site + '">'));
 });
 
 test('market comparison is ordered, unique, bounded and restricted to registered codes',()=>{

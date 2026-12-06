@@ -25,6 +25,7 @@ const messages = Object.freeze({
   "code": Object.freeze(["Market code","Code du marché","Código do mercado"]),
   "show": Object.freeze(["Show market","Afficher le marché","Mostrar mercado"]),
   "showLabel": Object.freeze(["Show {country} on the map or directory","Afficher {country} sur la carte ou dans l’annuaire","Mostrar {country} no mapa ou no diretório"]),
+  "countryWebsite": Object.freeze(["Visit Skunkworks {country}","Visiter le site de Skunkworks {country}","Visitar o site da Skunkworks {country}"]),
   "email": Object.freeze(["Email sales","Contacter le service commercial","Contactar a equipa comercial"]),
   "emailLabel": Object.freeze(["Email sales about {country} from comparison","Contacter le service commercial au sujet de {country} depuis la comparaison","Contactar a equipa comercial sobre {country} a partir da comparação"]),
   "remove": Object.freeze(["Remove","Retirer","Remover"]),
