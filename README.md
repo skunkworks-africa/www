@@ -71,7 +71,7 @@ The detailed routing policy lives in [`docs/CANONICAL-NAVIGATION.md`](./docs/CAN
 
 The [Skunkworks Design System](https://brand.skunkworks.africa/) is the authority for brand colours, typography and components. The corporate site is adopting it in stages:
 
-- **Migrated licensing pages:** `/licensing/`, `/licensing/microsoft-365/` and `/licensing/google-workspace/` use semantic light/dark tokens from `assets/brand-navigation-tokens.css` and native components from `vendor/skunkworks/components-1.0.0.css`. Their heroes use the approved group navy, blue and orange tokens.
+- **Migrated licensing pages:** `/licensing/`, `/licensing/microsoft-365/` and `/licensing/google-workspace/` use semantic light/dark tokens from `assets/brand-navigation-tokens.css` and native components from `vendor/skunkworks/components-1.0.0.css`. Their heroes use the monochrome-first Group Carbon/White palette with neutral primary actions. Business in a Box and Interactive use the same neutral structural policy.
 - **Legacy compatibility:** unmigrated pages retain the black/white mappings in `styles.css` and `adaptive-shell.css`. These mappings are not interchangeable with the semantic tokens; review both themes when migrating a page. The separate pinned pilot token file remains independently versioned.
 - **Colour discipline:** use published semantic roles and approved group tokens, without introducing a page-specific palette.
 - **Navigation:** one global primary navigation with a burger-controlled mobile menu.

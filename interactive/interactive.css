@@ -1,23 +1,23 @@
 /* Skunkworks Interactive: scoped to the corporate brand tokens. */
 .interactive-page{background:var(--sk-bg);color:var(--sk-text);font-family:var(--sk-font)}
 .interactive-page .ix-shell{width:min(100% - 2rem,1200px);margin-inline:auto}
-.interactive-page .ix-hero{background:var(--sk-group-ink-navy);color:var(--sk-group-white);padding:clamp(2rem,6vw,5rem) 0}
+.interactive-page .ix-hero{background:var(--sk-group-carbon);color:var(--sk-group-white);padding:clamp(2rem,6vw,5rem) 0}
 .interactive-page .ix-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,3rem);align-items:center}
 .interactive-page .ix-breadcrumb{font-size:.85rem;margin-bottom:2rem}
 .interactive-page .ix-breadcrumb a{color:inherit;text-decoration:underline}
 .interactive-page .ix-kicker{font-size:.76rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--sk-muted);line-height:1.5}
-.interactive-page .ix-hero .ix-kicker{color:var(--sk-group-steel-gray)}
+.interactive-page .ix-hero .ix-kicker{color:var(--sk-group-warm-gray)}
 .interactive-page h1{font-size:clamp(2.7rem,6.2vw,5.1rem);letter-spacing:-.055em;line-height:1.03;margin:.7rem 0 1.5rem;color:inherit}
 .interactive-page h2{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.035em;line-height:1.13;margin:.5rem 0 1rem}
 .interactive-page h3{font-size:1.35rem;line-height:1.25;margin:.65rem 0}
 .interactive-page p{line-height:1.65}
 .interactive-page .ix-lead{font-size:clamp(1.15rem,2vw,1.5rem);font-weight:600;line-height:1.45}
 .interactive-page .ix-figure{margin:0;min-width:0}
-.interactive-page .ix-figure img{display:block;width:100%;height:auto;border:1px solid var(--sk-group-steel-gray);border-radius:var(--sk-radius)}
-.interactive-page .ix-figure figcaption{font-size:.75rem;color:var(--sk-group-steel-gray);margin-top:.5rem}
+.interactive-page .ix-figure img{display:block;width:100%;height:auto;border:1px solid var(--sk-group-warm-gray);border-radius:var(--sk-radius)}
+.interactive-page .ix-figure figcaption{font-size:.75rem;color:var(--sk-group-warm-gray);margin-top:.5rem}
 .interactive-page .ix-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem}
 .interactive-page .ix-button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.75rem 1.2rem;border:1px solid transparent;border-radius:var(--sk-radius);font-weight:700;text-decoration:none;line-height:1.4;max-width:100%}
-.interactive-page .ix-primary{background:var(--sk-group-white);color:var(--sk-group-ink-navy);border-color:var(--sk-group-white)}
+.interactive-page .ix-primary{background:var(--sk-group-white);color:var(--sk-group-carbon);border-color:var(--sk-group-white)}
 .interactive-page .ix-secondary{background:transparent;border-color:var(--sk-group-white);color:var(--sk-group-white)}
 .interactive-page .ix-section{padding-block:clamp(2.5rem,6vw,5rem)}
 .interactive-page .ix-intro{max-width:74ch;color:var(--sk-muted);margin-bottom:2rem}
@@ -30,8 +30,8 @@
 .interactive-page .ix-link{font-weight:700;color:var(--sk-text);text-decoration:underline;text-underline-offset:.2em;margin-top:auto;padding-top:1.2rem;min-height:44px}
 .interactive-page .ix-band{background:var(--sk-surface);border-block:1px solid var(--sk-border)}
 .interactive-page .ix-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}
-.interactive-page .ix-three article{border-top:3px solid var(--sk-group-skunk-blue);padding-top:1rem}
-.interactive-page .ix-cta{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;background:var(--sk-group-ink-navy);color:var(--sk-group-white);padding:clamp(1.25rem,4vw,2.5rem);border-radius:var(--sk-radius)}
+.interactive-page .ix-three article{border-top:3px solid var(--sk-control-border);padding-top:1rem}
+.interactive-page .ix-cta{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;background:var(--sk-group-carbon);color:var(--sk-group-white);padding:clamp(1.25rem,4vw,2.5rem);border-radius:var(--sk-radius)}
 .interactive-page .ix-cta h3{font-size:1.7rem;color:inherit}
 .interactive-page .ix-cta p{max-width:60ch}
 .interactive-page .ix-button:focus-visible,.interactive-page .ix-link:focus-visible,.interactive-page .ix-breadcrumb a:focus-visible{outline:3px solid var(--sk-focus);outline-offset:4px}
