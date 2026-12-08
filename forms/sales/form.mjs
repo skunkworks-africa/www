@@ -11,7 +11,7 @@ function updateConditions(){
     if(!wrapper)continue;
     wrapper.hidden=!active(q,answers);
     for(const control of wrapper.querySelectorAll('input,select,textarea'))control.disabled=wrapper.hidden;
-    if(wrapper.hidden){delete answers[q.id];delete answers[q.id+'-other'];}
+    if(wrapper.hidden){delete answers[q.id];delete answers[q.id+'-other'];for(const control of wrapper.querySelectorAll('input,select,textarea')){if(control.type==='checkbox'||control.type==='radio')control.checked=false;else control.value='';}}
     const other=wrapper.querySelector('.sales-other');
     if(other){const v=answers[q.id];other.hidden=wrapper.hidden||!(Array.isArray(v)?v.includes('Other'):v==='Other');other.querySelector('input').disabled=other.hidden;if(other.hidden){delete answers[q.id+'-other'];other.querySelector('input').value='';}}
   }
