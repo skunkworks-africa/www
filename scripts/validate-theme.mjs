@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const read = path => fs.readFileSync(path, 'utf8');
 const main = read('styles.css');
@@ -57,3 +58,24 @@ for (const [name, foreground, background] of [['light','#000000','#ffffff'],['da
   assert.ok(ratio >= 7, name + ' text needs at least 7:1 contrast');
 }
 console.log('Theme static checks passed: manual/system modes, form dropdowns, early initialization, and base contrast.');
+
+/* Monochrome-first pilot: immutable upstream bytes and the documented corporate
+ * system-theme adaptation. Do not repurpose the legacy 1.0.0 pilot snapshot. */
+const sourceSnapshot = read('vendor/skunkworks/tokens-d38846f13d57.css');
+const gitBlobSha = createHash('sha1').update('blob '+Buffer.byteLength(sourceSnapshot)+'\0').update(sourceSnapshot).digest('hex');
+assert.equal(gitBlobSha, '30d32113d811cc7ac52312518290a800fcb239cc', 'Pinned canonical brand token bytes changed');
+assert.equal(read('assets/brand-navigation-tokens.css'),
+  "/* Corporate navigation adapter: canonical brand commit d38846f13d5759efa0a51406208cb8aabc1aa842; only the system-theme selector differs. */\n" + sourceSnapshot.replace(":root:not([data-theme])", ":root:not([data-theme='light'])"),
+  'Corporate token adapter may differ only in the explicit system theme selector');
+for (const file of ['licensing/licensing.css','interactive/interactive.css','business-in-a-box/business-in-a-box.css']) {
+  const css = read(file);
+  assert.doesNotMatch(css, /--sk-group-(?:ink-navy|skunk-blue|signal-orange)\b|#(?:03033a|1e6bd0|f24208)\b/i,
+    file+' reintroduces legacy decorative or structural colours');
+}
+for (const [file, selector] of [['licensing/licensing.css','.lic-hero'],['interactive/interactive.css','.ix-hero'],['business-in-a-box/business-in-a-box.css','.bib-hero']]) {
+  const css=read(file);
+  const hero=[...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([,name])=>name.trim().endsWith(selector));
+  assert.ok(hero,file+' hero declaration missing');
+  assert.match(hero[2], /background:\s*var\(--sk-group-carbon\)/, file+' hero must use canonical Carbon');
+}
+console.log('Monochrome pilot static checks passed: immutable source, system-theme adaptation and migrated structural roles.');

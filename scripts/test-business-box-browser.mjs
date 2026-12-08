@@ -138,8 +138,16 @@ try {
       assert.equal(await page.locator('[data-package]').count(),4,label+' package choices');
       assert.equal(await page.locator('[name="services"]').count(),17,label+' service choices');
       assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),scheme==='light'?'rgb(255, 255, 255)':'rgb(17, 17, 17)',label+' theme');
-      assert.equal(await page.locator('.bib-hero').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(3, 3, 58)',label+' branded hero');
+      assert.equal(await page.locator('.bib-hero').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(17, 17, 17)',label+' neutral hero');
       assert.equal(await page.locator('.bib-hero h1').evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)',label+' hero heading contrast');
+      const primary=page.locator('.bib-hero .bib-primary').first();
+      assert.equal(await primary.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)',label+' inverse primary action');
+      assert.equal(await primary.evaluate(el=>getComputedStyle(el).color),'rgb(17, 17, 17)',label+' inverse primary foreground');
+      for(const [variant,bg,fg] of [['launch','rgb(247, 247, 245)','rgb(17, 17, 17)'],['grow','rgb(17, 17, 17)','rgb(255, 255, 255)'],['professional','rgb(32, 32, 32)','rgb(255, 255, 255)'],['custom','rgb(17, 17, 17)','rgb(255, 255, 255)']]){
+        const art=page.locator('.bib-package-art--'+variant);
+        assert.equal(await art.evaluate(el=>getComputedStyle(el).backgroundColor),bg,label+' neutral '+variant+' package art');
+        assert.equal(await art.evaluate(el=>getComputedStyle(el).color),fg,label+' '+variant+' package foreground');
+      }
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),label+' horizontal overflow');
       const logos=await page.locator('.sk-global-brand img').evaluateAll(els=>els.filter(el=>el.getClientRects().length).map(el=>el.getAttribute('src')));
       assert.deepEqual(logos,[`/assets/logo-${scheme==='light'?'black':'white'}-header.png`],label+' theme-specific brand logo');
