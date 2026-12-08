@@ -1,55 +1,5 @@
 // Approximate market marker coordinates (not verified street addresses).
-export const markets = [
-  {
-    "region": "Southern Africa",
-    "country": "South Africa",
-    "lat": -26,
-    "lon": 28,
-    "status": "Head office",
-    "code": "ZAF"
-  },
-  {
-    "region": "Southern Africa",
-    "country": "Namibia",
-    "lat": -22,
-    "lon": 17,
-    "status": "Development",
-    "code": "NAM",
-    "website": "https://www.skunkworksna.com/"
-  },
-  {
-    "region": "Southern Africa",
-    "country": "Botswana",
-    "lat": -22,
-    "lon": 24,
-    "status": "Development",
-    "code": "BWA"
-  },
-  {
-    "region": "Southern Africa",
-    "country": "Zimbabwe",
-    "lat": -19,
-    "lon": 30,
-    "status": "Commercial engagement",
-    "code": "ZWE"
-  },
-  {
-    "region": "Southern Africa",
-    "country": "Mozambique",
-    "lat": -18,
-    "lon": 35,
-    "status": "Development",
-    "code": "MOZ"
-  },
-  {
-    "region": "Southern Africa",
-    "country": "Malawi",
-    "lat": -13,
-    "lon": 34,
-    "status": "Commercial engagement",
-    "code": "MWI"
-  },
-  {
+export const markets = [  {
     "region": "Southern Africa",
     "country": "Angola",
     "lat": -12,
@@ -58,28 +8,20 @@ export const markets = [
     "code": "AGO"
   },
   {
-    "region": "Southern Africa",
-    "country": "Zambia",
-    "lat": -14,
-    "lon": 28,
-    "status": "Development",
-    "code": "ZMB"
-  },
+    "region": "Asia-Pacific",
+    "country": "Australia",
+    "lat": -25,
+    "lon": 134,
+    "status": "Commercial engagement",
+    "code": "AUS"
+  }
   {
     "region": "Southern Africa",
-    "country": "Eswatini",
-    "lat": -26,
-    "lon": 31,
+    "country": "Botswana",
+    "lat": -22,
+    "lon": 24,
     "status": "Development",
-    "code": "SWZ"
-  },
-  {
-    "region": "Southern Africa",
-    "country": "Lesotho",
-    "lat": -29,
-    "lon": 28,
-    "status": "Exploratory",
-    "code": "LSO"
+    "code": "BWA"
   },
   {
     "region": "Central and West Africa",
@@ -90,20 +32,12 @@ export const markets = [
     "code": "CMR"
   },
   {
-    "region": "Central and West Africa",
-    "country": "Nigeria",
-    "lat": 9,
-    "lon": 8,
-    "status": "Commercial engagement",
-    "code": "NGA"
-  },
-  {
-    "region": "Central and West Africa",
-    "country": "Ghana",
-    "lat": 8,
-    "lon": -1,
+    "region": "North America",
+    "country": "Canada",
+    "lat": 56,
+    "lon": -106,
     "status": "Exploratory",
-    "code": "GHA"
+    "code": "CAN"
   },
   {
     "region": "Central and West Africa",
@@ -114,12 +48,12 @@ export const markets = [
     "code": "CIV"
   },
   {
-    "region": "Central and West Africa",
-    "country": "Senegal",
-    "lat": 14,
-    "lon": -14,
+    "region": "Southern Africa",
+    "country": "Eswatini",
+    "lat": -26,
+    "lon": 31,
     "status": "Development",
-    "code": "SEN"
+    "code": "SWZ"
   },
   {
     "region": "Central and West Africa",
@@ -131,27 +65,19 @@ export const markets = [
   },
   {
     "region": "Central and West Africa",
-    "country": "Republic of the Congo",
-    "lat": -1,
-    "lon": 15,
+    "country": "Ghana",
+    "lat": 8,
+    "lon": -1,
     "status": "Exploratory",
-    "code": "COG"
+    "code": "GHA"
   },
   {
-    "region": "East Africa",
-    "country": "Rwanda",
-    "lat": -2,
-    "lon": 30,
-    "status": "Development",
-    "code": "RWA"
-  },
-  {
-    "region": "East Africa",
-    "country": "Uganda",
-    "lat": 1,
-    "lon": 32,
+    "region": "Middle East",
+    "country": "Israel",
+    "lat": 31,
+    "lon": 35,
     "status": "Exploratory",
-    "code": "UGA"
+    "code": "ISR"
   },
   {
     "region": "East Africa",
@@ -162,12 +88,12 @@ export const markets = [
     "code": "KEN"
   },
   {
-    "region": "East Africa",
-    "country": "Tanzania",
-    "lat": -6,
-    "lon": 35,
+    "region": "Southern Africa",
+    "country": "Lesotho",
+    "lat": -29,
+    "lon": 28,
     "status": "Exploratory",
-    "code": "TZA"
+    "code": "LSO"
   },
   {
     "region": "East Africa",
@@ -178,12 +104,53 @@ export const markets = [
     "code": "MDG"
   },
   {
+    "region": "Southern Africa",
+    "country": "Malawi",
+    "lat": -13,
+    "lon": 34,
+    "status": "Commercial engagement",
+    "code": "MWI"
+  },
+  {
+    "region": "North America",
+    "country": "Mexico",
+    "lat": 23,
+    "lon": -102,
+    "status": "Development",
+    "code": "MEX"
+  },
+  {
     "region": "North Africa",
     "country": "Morocco",
     "lat": 32,
     "lon": -6,
     "status": "Exploratory",
     "code": "MAR"
+  },
+  {
+    "region": "Southern Africa",
+    "country": "Mozambique",
+    "lat": -18,
+    "lon": 35,
+    "status": "Development",
+    "code": "MOZ"
+  },
+  {
+    "region": "Southern Africa",
+    "country": "Namibia",
+    "lat": -22,
+    "lon": 17,
+    "status": "Development",
+    "code": "NAM",
+    "website": "https://www.skunkworksna.com/"
+  },
+  {
+    "region": "Central and West Africa",
+    "country": "Nigeria",
+    "lat": 9,
+    "lon": 8,
+    "status": "Commercial engagement",
+    "code": "NGA"
   },
   {
     "region": "Europe",
@@ -202,20 +169,60 @@ export const markets = [
     "code": "QAT"
   },
   {
+    "region": "Central and West Africa",
+    "country": "Republic of the Congo",
+    "lat": -1,
+    "lon": 15,
+    "status": "Exploratory",
+    "code": "COG"
+  },
+  {
+    "region": "East Africa",
+    "country": "Rwanda",
+    "lat": -2,
+    "lon": 30,
+    "status": "Development",
+    "code": "RWA"
+  },
+  {
+    "region": "Central and West Africa",
+    "country": "Senegal",
+    "lat": 14,
+    "lon": -14,
+    "status": "Development",
+    "code": "SEN"
+  },
+  {
+    "region": "Southern Africa",
+    "country": "South Africa",
+    "lat": -26,
+    "lon": 28,
+    "status": "Head office",
+    "code": "ZAF"
+  },
+  {
+    "region": "East Africa",
+    "country": "Tanzania",
+    "lat": -6,
+    "lon": 35,
+    "status": "Exploratory",
+    "code": "TZA"
+  },
+  {
+    "region": "East Africa",
+    "country": "Uganda",
+    "lat": 1,
+    "lon": 32,
+    "status": "Exploratory",
+    "code": "UGA"
+  },
+  {
     "region": "Middle East",
     "country": "United Arab Emirates",
     "lat": 24,
     "lon": 54,
     "status": "Exploratory",
     "code": "ARE"
-  },
-  {
-    "region": "Middle East",
-    "country": "Israel",
-    "lat": 31,
-    "lon": 35,
-    "status": "Exploratory",
-    "code": "ISR"
   },
   {
     "region": "North America",
@@ -226,30 +233,21 @@ export const markets = [
     "code": "USA"
   },
   {
-    "region": "North America",
-    "country": "Mexico",
-    "lat": 23,
-    "lon": -102,
+    "region": "Southern Africa",
+    "country": "Zambia",
+    "lat": -14,
+    "lon": 28,
     "status": "Development",
-    "code": "MEX"
+    "code": "ZMB"
   },
   {
-    "region": "North America",
-    "country": "Canada",
-    "lat": 56,
-    "lon": -106,
-    "status": "Exploratory",
-    "code": "CAN"
-  },
-  {
-    "region": "Asia-Pacific",
-    "country": "Australia",
-    "lat": -25,
-    "lon": 134,
+    "region": "Southern Africa",
+    "country": "Zimbabwe",
+    "lat": -19,
+    "lon": 30,
     "status": "Commercial engagement",
-    "code": "AUS"
-  }
-];
+    "code": "ZWE"
+  },
 
 // The published central sales mailbox is the only supported destination.
 // Never accept a recipient, subject or body from URL parameters or user input.
