@@ -26,3 +26,12 @@ node scripts/validate-theme.mjs
 ```
 
 Browser checks: required fields and error-summary links; each conditional branch; deselected data omitted from review; changed answers require a fresh review; copy/download include the complete summary; mobile width from 320 px; both themes; Resources/mobile/search links. Do not send a live enquiry or email during automated tests.
+
+## Sales agent recruitment and assessment
+
+- Route: `/forms/sales/`. Source: supplied Sales Agent Recruitment & Assessment Form (63 numbered items, 14 sections).
+- Preserves question numbering and the original assessment topics. Q56 is an optional external link; Q36 is nine Yes/No resource checks. Q34 duplicate removed; no-experience options added. WhatsApp, nationality, LinkedIn, video and recommendation feedback are optional; Q49 and Q51–52 are conditional. Q59 limits required permission to recruitment and adds independent optional future development permission. CV can be attached to the same applicant-sent email.
+- No form POST, network submission, local/session storage, analytics payload, automated selection, account provisioning or Dataverse write. Values exist in the page; export requires explicit review and consent. Summary is plain text, not HTML, with a subject-only mailto to the source's info@skunkworks.africa address. Applicants must attach/paste it and send themselves. The external skills link does not receive application answers.
+- Before release: recruitment owner validates mailbox access, recruitment-specific privacy notice (including retention, recipients and applicable rights), external form/link accessibility and consent copy; run responsive/theme/keyboard/screen-reader and no-network tests with synthetic data. Direct submission requires separate approved backend with server validation, access control, abuse prevention, idempotency, secure storage and retention. Do not use other assessment APIs.
+- Run `node --check forms/sales/form.mjs` and `node --test forms/sales/model.test.mjs`. Existing website quality workflow invokes these checks. Verify all 14 steps, back navigation, invalid fields, consent refusal, inactive answers, review edits, copy/download, subject-only email draft, 320px and 200% zoom, both themes, no JavaScript fallback, no application-data network requests, and no live test emails.
+- Brand: existing pinned semantic tokens, forms styles, global header/footer; https://brand.skunkworks.africa/lead-capture/ and https://brand.skunkworks.africa/forms/. No new palette or remote stylesheet.

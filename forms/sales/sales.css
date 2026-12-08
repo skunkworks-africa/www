@@ -1,0 +1,23 @@
+/* Reuse corporate form roles; no additional palette or theme overrides. */
+#sales-wizard,#sales-review{max-width:900px;min-width:0}
+.sales-progress{display:grid;gap:var(--sk-space-2);margin-bottom:var(--sk-space-8);padding:var(--sk-space-6);border:1px solid var(--sk-border);border-radius:var(--sk-radius);background:var(--sk-layer)}
+.sales-progress p{font-weight:750;margin:0}
+.sales-progress progress{width:100%;height:12px;accent-color:var(--sk-action)}
+.sales-progress select{max-width:100%;min-height:44px;padding:8px;border:1px solid var(--sk-control-border);border-radius:var(--sk-radius);color:var(--sk-text);background:var(--sk-bg)}
+#step-title{scroll-margin-top:100px;margin-bottom:var(--sk-space-3)}
+#sales-fields{display:grid;gap:var(--sk-space-6)}
+.sales-question{min-width:0;padding:var(--sk-space-4) 0;border-bottom:1px solid var(--sk-border);margin:0}
+.sales-question .field-help{margin:0 0 var(--sk-space-3)}
+.sales-question .discovery-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sales-question .compact-choices label{align-items:center;overflow-wrap:anywhere}
+.sales-question input[type="checkbox"]{width:20px;height:20px;flex:0 0 20px}
+.sales-question .sales-matrix{display:grid;gap:var(--sk-space-3)}
+.sales-matrix .form-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,160px);align-items:center;gap:var(--sk-space-4)}
+.sales-matrix label{margin:0}
+.sales-other{margin-top:var(--sk-space-3)}
+.sales-error{color:var(--sk-danger);font-weight:650;margin:var(--sk-space-2) 0 0}
+.sales-actions{display:flex;flex-wrap:wrap;gap:var(--sk-space-3)}
+.sales-actions .button{white-space:normal}
+#sales-summary{font-family:var(--sk-mono);white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical;margin-bottom:var(--sk-space-4)}
+.forms-notice p+p{margin-top:var(--sk-space-3)}
+@media(max-width:540px){.sales-question .discovery-choices{grid-template-columns:1fr}.sales-matrix .form-field{grid-template-columns:1fr;gap:var(--sk-space-1)}.sales-progress{padding:var(--sk-space-4)}.sales-actions .button{flex:1 1 100%}}

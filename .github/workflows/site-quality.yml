@@ -68,6 +68,10 @@ jobs:
           node --test edge/business-box-intake/test/*.test.mjs
       - name: Validate storefront redirects
         run: node edge/storefront-redirect/worker.test.mjs
+      - name: Validate sales agent onboarding assessment
+        run: |
+          node --check forms/sales/form.mjs
+          node --test forms/sales/model.test.mjs
       - name: Validate main governance policy
         run: |
           node --check scripts/governance/policy.mjs
