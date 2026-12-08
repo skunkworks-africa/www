@@ -250,6 +250,27 @@ export const markets = [
     "code": "ZWE"
   }
 ];
+
+// The published central sales mailbox is the only supported destination.
+// Never accept a recipient, subject or body from URL parameters or user input.
+export function marketEnquiryHref(code) {
+  const market = markets.find(m => m.code === code);
+  if (!market) return null;
+  const subject = 'Market enquiry — ' + market.country + ' (' + market.code + ')';
+  const body = 'Market: ' + market.country + ' (' + market.code + ')\r\nRegion: ' + market.region + '\r\n\r\nRequirements:\r\n';
+  return 'mailto:sales@skunkworks.africa?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+
+// Handoff to the existing preview; a market is context, not programme eligibility.
+export function resellerPreviewHref(code) {
+  const market = markets.find(m => m.code === code);
+  return market ? '/resellers/?market=' + market.code : null;
+}
+
+// Comparison is a bounded, ordered shortlist of public planning-register markets.
+export const MAX_COMPARISON_MARKETS = 3;
+export function comparisonMarkets(codes) {
+  if (!Array.isArray(codes)) return [];
   const result = [], seen = new Set();
   for (const code of codes) {
     const market = markets.find(m => m.code === code);
