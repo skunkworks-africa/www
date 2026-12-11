@@ -8,6 +8,8 @@ Run:
 
 ```bash
 node --check site.js
+node --check capability-explorer.js
+node --check account/access.js
 node --check theme-init.js
 node scripts/validate-site.mjs
 node scripts/validate-theme.mjs
@@ -64,6 +66,7 @@ Record browser results separately from human user-test results. Passing these ch
 11. On a desktop fine-pointer device, hover each interactive hero capability node. Confirm that it moves forward visually and returns to its neutral position when the pointer leaves, unless the node is selected.
 12. Select Products & Licensing, Solutions & Delivery and Academy & Certification. Confirm each selection changes the supporting explanation and primary destination, dims non-selected nodes and updates the URL query without navigating away.
 13. Use Tab, Enter/Space, arrow keys and Escape to operate the capability map. At 360–430px, tap each node and use the previous, overview and next controls. With reduced motion enabled, confirm selection remains usable without animated transitions.
+14. Open My Skunkworks from desktop, mobile and search navigation. Confirm it exposes only Employee, Customer, Partner and Academy; each first opens `/account/?destination=…`. Confirm Employee continues to Microsoft 365, Academy continues to Academy sign-in, and Customer/Partner show their truthful unavailable state rather than a broken or simulated login.
 
 ## Cross-domain route tasks
 
