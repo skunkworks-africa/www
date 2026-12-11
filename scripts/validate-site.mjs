@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { Script } from 'node:vm';
 
 const files = [
   'index.html',
@@ -13,7 +14,9 @@ const files = [
   'automation/index.html',
   'automation/automation.css',
   'automation/config.js',
-  'automation/app.js'
+  'automation/app.js',
+  'capability-explorer.css',
+  'capability-explorer.js'
 ];
 const failures = [];
 for (const file of files) if (!fs.existsSync(file)) failures.push(`Missing required file: ${file}`);
@@ -21,6 +24,8 @@ for (const file of files) if (!fs.existsSync(file)) failures.push(`Missing requi
 const html = fs.existsSync('index.html') ? fs.readFileSync('index.html','utf8') : '';
 const css = fs.existsSync('styles.css') ? fs.readFileSync('styles.css','utf8') : '';
 const js = fs.existsSync('site.js') ? fs.readFileSync('site.js','utf8') : '';
+const capabilityCss = fs.existsSync('capability-explorer.css') ? fs.readFileSync('capability-explorer.css','utf8') : '';
+const capabilityJs = fs.existsSync('capability-explorer.js') ? fs.readFileSync('capability-explorer.js','utf8') : '';
 const automationHtml = fs.existsSync('automation/index.html') ? fs.readFileSync('automation/index.html','utf8') : '';
 const automationCss = fs.existsSync('automation/automation.css') ? fs.readFileSync('automation/automation.css','utf8') : '';
 const automationJs = fs.existsSync('automation/app.js') ? fs.readFileSync('automation/app.js','utf8') : '';
@@ -35,6 +40,19 @@ requireText(html,'data-sk-open="sk-search"','Missing global search.');
 requireText(html,'data-sk-theme','Missing theme control.');
 requireText(html,'https://store.skunkworks.africa/','Missing canonical Shopify store link.');
 requireText(html,'https://www.skunkworksacademy.com/','Missing Academy ecosystem link.');
+requireText(html,'/capability-explorer.css','Missing interactive capability map stylesheet.');
+requireText(html,'/capability-explorer.js','Missing interactive capability map script.');
+requireText(html,'data-capability-explorer','Missing interactive capability map.');
+requireText(html,'data-capability-node="products"','Missing products capability node.');
+requireText(html,'data-capability-node="solutions"','Missing solutions capability node.');
+requireText(html,'data-capability-node="academy"','Missing Academy capability node.');
+requireText(html,'<noscript>','Interactive capability map needs a no-JavaScript fallback.');
+requireText(capabilityCss,'transform-style:preserve-3d','Capability map must retain CSS 3D structure.');
+requireText(capabilityCss,'touch-action:pan-y','Capability map must preserve touch scrolling.');
+requireText(capabilityCss,'@media(prefers-reduced-motion:reduce)','Capability map needs a reduced-motion fallback.');
+requireText(capabilityJs,'pointerdown','Capability map must support pointer interaction.');
+requireText(capabilityJs,'aria-pressed','Capability map must expose selected state.');
+try { new Script(capabilityJs); } catch (error) { failures.push('Capability map JavaScript syntax failed: ' + error.message); }
 requireText(css,'@media(prefers-color-scheme:dark)','Missing browser dark-mode inversion.');
 requireText(css,'@media(prefers-reduced-motion:reduce)','Missing reduced-motion handling.');
 requireText(css,':focus-visible','Missing visible keyboard focus style.');
