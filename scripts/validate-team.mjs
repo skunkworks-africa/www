@@ -39,3 +39,18 @@ for (const removedSlug of ['bradley-nel', 'dan-opiyo', 'jolandi-van-heerden']) {
   assert.ok(!slugs.has(removedSlug), 'Removed member must not be publicly listed: ' + removedSlug);
 }
 console.log('Team directory checks passed: ' + members.length + ' profiles, routes and profile detail.');
+
+const contact = html.match(/<section\b[^>]*\bid="contact"[\s\S]*?<\/section>/)?.[0] || '';
+assert.match(contact, /id="contact-professionals-title"/, 'Professional introductions must be inside the contact section');
+for (const name of ['Johannes Van Heerden', 'Johanna Bennetto']) {
+  assert.equal(contact.split('<h4>' + name + '</h4>').length, 2, 'Exactly one contact card for ' + name);
+  assert.ok(contact.includes('mailto:hr@skunkworks.africa?subject=' + encodeURIComponent('Professional enquiry: ' + name)), 'HR route missing for ' + name);
+}
+assert.match(contact, /href="tel:\+27686493591"/, 'Shared HR telephone must be clickable');
+assert.match(contact, /href="mailto:sales@skunkworks.africa"/, 'Sales email must remain');
+for (const path of ['/forms/dynamics-training-licensing/', '/forms/', '/technology-assessment/', '/cloud-assessment/']) {
+  assert.ok(contact.includes('href="' + path + '"'), 'Existing contact route missing: ' + path);
+}
+const contactCss = readFileSync(new URL('../forms/contact.css', import.meta.url), 'utf8');
+assert.ok(contactCss.includes('@media(max-width:620px){.contact-professional-grid{grid-template-columns:minmax(0,1fr)}}'), 'Contacts must stack on narrow screens');
+console.log('Professional contact section checks passed.');
