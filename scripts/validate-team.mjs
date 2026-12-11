@@ -48,7 +48,7 @@ console.log('Team directory checks passed: ' + members.length + ' profiles, rout
 
 const contact = html.match(/<section\b[^>]*\bid="contact"[\s\S]*?<\/section>/)?.[0] || '';
 assert.match(contact, /id="contact-professionals-title"/, 'Professional introductions must be inside the contact section');
-for (const name of ['Johannes Van Heerden', 'Johanna Bennetto']) {
+for (const name of ['Johannes Van Heerden', 'Johanna Bennetto', 'Colani Siguca Gembe']) {
   assert.equal(contact.split('<h4>' + name + '</h4>').length, 2, 'Exactly one contact card for ' + name);
   assert.ok(contact.includes('mailto:hr@skunkworks.africa?subject=' + encodeURIComponent('Professional enquiry: ' + name)), 'HR route missing for ' + name);
 }
@@ -74,3 +74,22 @@ assert.match(script, /member\.skills\.length \? tagList/);
 assert.match(script, /member\.responsibilities\.length \?/);
 assert.ok(!members.find(member => member.slug === 'johannes-van-heerden').skills.length, 'Do not invent skillsets for an unverified profile');
 console.log('Professional network directory checks passed.');
+
+const colani = members.find(member => member.slug === 'colani-gembe');
+assert.ok(colani, 'Colani must appear in Our People');
+assert.equal(colani.kind, 'professional-contact');
+assert.equal(colani.profilePath, '/profiles/colani-gembe/');
+assert.ok(contact.includes('href="' + colani.profilePath + '"'));
+assert.match(script, /member\.profilePath \|\|/);
+const colaniPage = readFileSync(new URL('../profiles/colani-gembe/index.html', import.meta.url), 'utf8');
+assert.match(colaniPage, /<h1 id="profile-name">Colani Siguca Gembe<\/h1>/);
+assert.match(colaniPage, /FNB Connect/);
+assert.match(colaniPage, /MTN Eswatini/);
+assert.match(colaniPage, /Vaal University of Technology/);
+assert.match(colaniPage, /href="\/assets\/favicon-black\.png"/);
+assert.match(colaniPage, /data-skunkworks-footer-mount/);
+assert.match(colaniPage, /content="noindex,nofollow"/);
+assert.doesNotMatch(colaniPage, /@gmail\.com|\+268\s*\d|\.pdf["']/i);
+assert.match(colaniPage, /href="mailto:hr@skunkworks.africa\?subject=/);
+assert.equal(colaniPage.match(/<header class="sk-global-header"[\s\S]*?<\/header>/)?.[0], html.match(/<header class="sk-global-header"[\s\S]*?<\/header>/)?.[0]);
+console.log('Colani profile and directory routing checks passed.');

@@ -1,4 +1,4 @@
-import { members } from './team-members.mjs?v=20261211-professional-network';
+import { members } from './team-members.mjs?v=20261211-colani';
 
 (() => {
   const directory = document.querySelector('[data-team-grid]');
@@ -13,7 +13,7 @@ import { members } from './team-members.mjs?v=20261211-professional-network';
   }[char]));
   const tagList = skills => '<ul class="team-skills" aria-label="Skillsets">' +
     skills.map(skill => '<li>' + escape(skill) + '</li>').join('') + '</ul>';
-  const memberLink = member => '#company/' + encodeURIComponent(member.slug);
+  const memberLink = member => member.profilePath || '#company/' + encodeURIComponent(member.slug);
 
   directory.innerHTML = members.map(member => `
     <article class="team-card">
@@ -61,6 +61,7 @@ import { members } from './team-members.mjs?v=20261211-professional-network';
         <aside class="team-profile__aside">
           <h2>${member.skills.length ? 'Skillsets & focus' : 'Professional enquiries'}</h2>
           ${member.skills.length ? tagList(member.skills) : ''}
+          ${member.profilePath ? `<p><a href="${escape(member.profilePath)}">View detailed professional profile</a></p>` : ''}
           ${member.publicLink ? `<p><a href="${escape(member.publicLink.url)}" rel="noopener noreferrer" target="_blank">${escape(member.publicLink.label)} ↗</a></p>` : ''}
           <a class="button button-primary" href="mailto:${mailbox}?subject=${encodeURIComponent(enquiry + member.name)}">${professionalContact ? 'Enquire via HR' : 'Contact Skunkworks'}</a>
           ${professionalContact ? '<p><a href="tel:+27686493591">+27 68 649 3591</a></p>' : ''}
