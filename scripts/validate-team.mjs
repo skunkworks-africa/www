@@ -11,7 +11,7 @@ assert.match(html, /id="contact"/, 'Existing contact anchor must remain');
 assert.ok(html.indexOf('id="team"') < html.indexOf('id="contact"'), 'Place directory before contact');
 assert.match(html, /data-team-grid/, 'Directory mount must exist');
 assert.match(html, /data-member-profile/, 'Profile view must exist');
-assert.match(html, /type="module" src="\/team.js"/, 'Module must load');
+assert.match(html, /type="module" src="\/team\.js(?:\?[^"]+)?"/, 'Module must load');
 assert.match(script, /addEventListener\('hashchange', route\)/, 'Deep links must handle hash changes');
 assert.match(script, /company\//, 'Deep links must use company/<slug> route');
 assert.match(script, /section.hidden = isProfile/, 'Homepage must yield to a profile view');
@@ -25,8 +25,14 @@ for (const member of members) {
   for (const field of ['name','initials','title','group','summary','biography']) {
     assert.ok(typeof member[field] === 'string' && member[field].trim(), member.slug + ' lacks ' + field);
   }
-  assert.ok(Array.isArray(member.skills) && member.skills.length >= 3, member.slug + ' requires skillsets');
-  assert.ok(Array.isArray(member.responsibilities) && member.responsibilities.length >= 2, member.slug + ' requires profile detail');
+  assert.ok(Array.isArray(member.skills), member.slug + ' requires a skills array');
+  assert.ok(Array.isArray(member.responsibilities), member.slug + ' requires a responsibilities array');
+  if (member.kind === 'professional-contact') {
+    assert.equal(member.group, 'Professional network');
+  } else {
+    assert.ok(member.skills.length >= 3, member.slug + ' requires skillsets');
+    assert.ok(member.responsibilities.length >= 2, member.slug + ' requires profile detail');
+  }
   for (const entry of member.responsibilities) {
     assert.ok(entry.heading && entry.detail, member.slug + ' has incomplete role detail');
   }
@@ -54,3 +60,17 @@ for (const path of ['/forms/dynamics-training-licensing/', '/forms/', '/technolo
 const contactCss = readFileSync(new URL('../forms/contact.css', import.meta.url), 'utf8');
 assert.ok(contactCss.includes('@media(max-width:620px){.contact-professional-grid{grid-template-columns:minmax(0,1fr)}}'), 'Contacts must stack on narrow screens');
 console.log('Professional contact section checks passed.');
+
+// Professional network listings use the same directory and profile router, but HR contact routing.
+for (const [slug, name] of [['johannes-van-heerden', 'Johannes Van Heerden'], ['johanna-bennetto', 'Johanna Bennetto']]) {
+  const entry = members.find(member => member.slug === slug);
+  assert.ok(entry, 'Missing Our People directory entry: ' + slug);
+  assert.equal(entry.name, name);
+  assert.equal(entry.kind, 'professional-contact');
+  assert.ok(contact.includes('href="#company/' + slug + '"'), 'Missing contact-to-profile route: ' + slug);
+}
+assert.match(script, /professionalContact \? 'hr@skunkworks.africa' : 'sales@skunkworks.africa'/);
+assert.match(script, /member\.skills\.length \? tagList/);
+assert.match(script, /member\.responsibilities\.length \?/);
+assert.ok(!members.find(member => member.slug === 'johannes-van-heerden').skills.length, 'Do not invent skillsets for an unverified profile');
+console.log('Professional network directory checks passed.');

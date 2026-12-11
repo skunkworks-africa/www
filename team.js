@@ -1,4 +1,4 @@
-import { members } from './team-members.mjs?v=20261203-noel';
+import { members } from './team-members.mjs?v=20261211-professional-network';
 
 (() => {
   const directory = document.querySelector('[data-team-grid]');
@@ -26,7 +26,7 @@ import { members } from './team-members.mjs?v=20261203-noel';
         </div>
       </div>
       <p class="team-card__summary">${escape(member.summary)}</p>
-      ${tagList(member.skills.slice(0, 4))}
+      ${member.skills.length ? tagList(member.skills.slice(0, 4)) : ''}
       <a class="team-card__more" href="${memberLink(member)}" aria-label="View ${escape(member.name)}'s full profile">View profile <span aria-hidden="true">→</span></a>
     </article>`).join('');
 
@@ -36,6 +36,9 @@ import { members } from './team-members.mjs?v=20261203-noel';
       profile.innerHTML = `${backLink}<h1 tabindex="-1">Profile not found</h1><p>This member profile is not available. Browse the current directory instead.</p>`;
       return;
     }
+    const professionalContact = member.kind === 'professional-contact';
+    const enquiry = professionalContact ? 'Professional enquiry: ' : 'Skunkworks enquiry: ';
+    const mailbox = professionalContact ? 'hr@skunkworks.africa' : 'sales@skunkworks.africa';
     profile.innerHTML = `
       ${backLink}
       <div class="team-profile__intro">
@@ -51,16 +54,17 @@ import { members } from './team-members.mjs?v=20261203-noel';
         <div>
           <h2>About ${escape(member.name.split(' ')[0])}</h2>
           <p>${escape(member.biography)}</p>
-          <h2>Areas of work</h2>
+          ${member.responsibilities.length ? `<h2>Areas of work</h2>
           <div class="team-profile__roles">${member.responsibilities.map(item => `
-            <section><h3>${escape(item.heading)}</h3><p>${escape(item.detail)}</p></section>`).join('')}</div>
+            <section><h3>${escape(item.heading)}</h3><p>${escape(item.detail)}</p></section>`).join('')}</div>` : ''}
         </div>
         <aside class="team-profile__aside">
-          <h2>Skillsets & focus</h2>
-          ${tagList(member.skills)}
+          <h2>${member.skills.length ? 'Skillsets & focus' : 'Professional enquiries'}</h2>
+          ${member.skills.length ? tagList(member.skills) : ''}
           ${member.publicLink ? `<p><a href="${escape(member.publicLink.url)}" rel="noopener noreferrer" target="_blank">${escape(member.publicLink.label)} ↗</a></p>` : ''}
-          <a class="button button-primary" href="mailto:sales@skunkworks.africa?subject=${encodeURIComponent('Skunkworks enquiry: ' + member.name)}">Contact Skunkworks</a>
-          <p class="team-profile__note">Business enquiries are routed through our central sales team. No private staff contact details are published.</p>
+          <a class="button button-primary" href="mailto:${mailbox}?subject=${encodeURIComponent(enquiry + member.name)}">${professionalContact ? 'Enquire via HR' : 'Contact Skunkworks'}</a>
+          ${professionalContact ? '<p><a href="tel:+27686493591">+27 68 649 3591</a></p>' : ''}
+          <p class="team-profile__note">${professionalContact ? 'Professional introductions are handled through Skunkworks HR. This listing does not establish employment by Skunkworks.' : 'Business enquiries are routed through our central sales team. No private staff contact details are published.'}</p>
         </aside>
       </div>`;
   };

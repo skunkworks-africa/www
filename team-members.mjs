@@ -151,4 +151,33 @@ export const members = [
       { heading: "Technical enablement", detail: "Helps translate complex technology capabilities into practical business and operational outcomes." }
     ]
   },
+  {
+    "slug": "johannes-van-heerden",
+    "name": "Johannes Van Heerden",
+    "initials": "JV",
+    "title": "Professional contact",
+    "group": "Professional network",
+    "kind": "professional-contact",
+    "summary": "Contact Skunkworks HR for a professional introduction.",
+    "biography": "Further professional background and availability can be requested through Skunkworks HR.",
+    "skills": [],
+    "responsibilities": []
+  },
+  {
+    "slug": "johanna-bennetto",
+    "name": "Johanna Bennetto",
+    "initials": "JB",
+    "title": "Hospitality, catering & guest relations",
+    "group": "Professional network",
+    "kind": "professional-contact",
+    "summary": "Experienced in catering, hospitality and customer relations.",
+    "biography": "Johanna's professional background includes independent catering, guest hosting and customer-facing retail experience. Contact Skunkworks HR for further information or a professional introduction.",
+    "skills": [
+      "Catering",
+      "Hospitality",
+      "Guest relations",
+      "Customer service"
+    ],
+    "responsibilities": []
+  },
 ];
