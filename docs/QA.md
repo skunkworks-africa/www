@@ -61,6 +61,9 @@ Record browser results separately from human user-test results. Passing these ch
 8. Enable reduced motion; verify transitions effectively stop.
 9. On reseller, technology, cloud and automation forms, switch among Light, Dark and Use system setting. Check field backgrounds and foregrounds, native select popup options, disabled controls and button contrast.
 10. In both light and dark OS modes, select the opposite site theme, reload and confirm the choice persists, dropdowns stay readable and focus remains visible. Test desktop and mobile.
+11. On a desktop fine-pointer device, hover each interactive hero capability node. Confirm that it moves forward visually and returns to its neutral position when the pointer leaves, unless the node is selected.
+12. Select Products & Licensing, Solutions & Delivery and Academy & Certification. Confirm each selection changes the supporting explanation and primary destination, dims non-selected nodes and updates the URL query without navigating away.
+13. Use Tab, Enter/Space, arrow keys and Escape to operate the capability map. At 360–430px, tap each node and use the previous, overview and next controls. With reduced motion enabled, confirm selection remains usable without animated transitions.
 
 ## Cross-domain route tasks
 
