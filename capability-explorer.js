@@ -22,9 +22,9 @@
       href: '#solutions'
     },
     products: {
-      kicker: 'Products & licensing',
-      title: 'Give your people the right tools to do better work.',
-      copy: 'Explore technology, subscriptions and licensing routes that fit the way your organisation works today and grows tomorrow.',
+      kicker: 'Products, store & licensing',
+      title: 'Choose technology and licensing with a clear route to purchase.',
+      copy: 'Explore technology, subscriptions and licensing routes that fit the way your organisation works today, then purchase through the Skunkworks Store when you are ready.',
       action: 'Browse technology',
       href: 'https://store.skunkworks.africa/'
     },
