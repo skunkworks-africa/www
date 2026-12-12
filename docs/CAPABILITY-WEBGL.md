@@ -8,6 +8,8 @@ The scene provides raycast selection, mouse and pen camera dragging, animated da
 
 Run `npm ci --prefix scripts/capability-ui --ignore-scripts` and `npm run build --prefix scripts/capability-ui`. Three.js and esbuild are pinned in the lockfile. The generated module and its licence notice are committed under `assets/`; both browser CI and Pages rebuild and compare them with the reviewed bytes. The small loader imports the bundle only as the map approaches the viewport or receives focus. All textures are generated locally; the scene makes no CDN or analytics requests. The reviewed module is approximately 154 KB gzipped.
 
+The build scopes a cryptographic random-number provider to the graphics bundle for library object identifiers and rendering samples. This replaces bundled `Math.random` calls using Web Crypto without changing the browser's global Math object.
+
 The environment uses the published Skunkworks navy, blue, white and steel palette; surrounding controls retain semantic theme tokens. Desktop rendering combines fog, tone mapping and modest bloom when the required floating-point render-target extension exists. Small viewports use direct rendering with lower resolution. Geometry is shared and repeated buildings and data particles use instancing. This is procedural interactive architecture, rather than a pre-rendered video or a photorealistic asset pack.
 
 ## Motion and resilience
