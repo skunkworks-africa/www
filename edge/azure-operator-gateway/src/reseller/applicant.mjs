@@ -14,6 +14,10 @@ export function applicantHandler({env,verify,repository,now=()=>new Date().toISO
       if(claims.tid!==env.RESELLER_APPLICANT_TENANT_ID||claims.azp!==env.RESELLER_APPLICANT_CLIENT_ID||!uuid.test(claims.oid||'')||!String(claims.scp).split(' ').includes('Reseller.Apply'))return response(403,{error:'Applicant access required'});
       const actor={tenant:claims.tid,oid:claims.oid};
       if(request.method==='GET') {
+        if(request.params.profile===true) {
+          const records=await repository.list(actor);
+          return response(200,{applications:records.map(r=>({id:r.id,reference:r.reference,stage:r.stage,version:r.version}))});
+        }
         if(!uuid.test(request.params.id||''))return response(400,{error:'Invalid application ID'});
         const r=owned(await repository.get(request.params.id),actor);
         return response(200,{id:r.id,reference:r.reference,stage:r.stage,version:r.version});

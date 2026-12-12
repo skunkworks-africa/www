@@ -16,3 +16,9 @@ async function dispatch(request) {
 }
 app.http('reseller-application-submit',{methods:['POST'],authLevel:'anonymous',route:'api/reseller/applications',handler:dispatch});
 app.http('reseller-application-status',{methods:['GET'],authLevel:'anonymous',route:'api/reseller/applications/{id}',handler:dispatch});
+app.http('reseller-applicant-profile',{methods:['GET'],authLevel:'anonymous',route:'api/reseller/profile',handler:request=>dispatch({
+  method:request.method,
+  headers:request.headers,
+  params:{profile:true},
+  body:request.body
+})});

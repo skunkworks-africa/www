@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {applicantHandler} from '../src/reseller/applicant.mjs';
+import {applicantStore} from '../src/reseller/applicant-store.mjs';
 import {applicantIssuerConfig} from '../src/reseller/auth.mjs';
 const id='11111111-1111-4111-8111-111111111111';
 const env={RESELLER_INTAKE_ENABLED:'true',RESELLER_PRIVACY_VERSION:'1',RESELLER_APPLICANT_TENANT_ID:id,RESELLER_APPLICANT_CLIENT_ID:id,RESELLER_APPLICANT_AUDIENCE:'api'};
@@ -10,6 +11,8 @@ test('disabled intake makes no external calls',async()=>{const h=applicantHandle
 test('invalid token cannot read status',async()=>{const h=applicantHandler({env,verify:()=>{throw Error();},repository:{get:()=>assert.fail()}});assert.equal((await h(request())).status,401);});
 test('status hides another applicants record',async()=>{const h=applicantHandler({env,verify:async()=>claims,repository:{get:async()=>({tenant:id,applicant:'other'})}});assert.equal((await h(request())).status,404);});
 test('status reveals only public fields',async()=>{const h=applicantHandler({env,verify:async()=>claims,repository:{get:async()=>({tenant:id,applicant:id,id,stage:'submitted',version:1,reference:'ref',digest:'private'})}});assert.deepEqual((await h(request())).jsonBody,{id,stage:'submitted',version:1,reference:'ref'});});
+test('profile lists only the authenticated applicants workflow summaries',async()=>{const h=applicantHandler({env,verify:async()=>claims,repository:{list:async actor=>{assert.deepEqual(actor,{tenant:id,oid:id});return [{id,reference:'SW-'+id,stage:'under_review',version:2,digest:'private'}];}}});const response=await h({...request(),params:{profile:true}});assert.equal(response.status,200);assert.deepEqual(response.jsonBody,{applications:[{id,reference:'SW-'+id,stage:'under_review',version:2}]});});
+test('profile storage query selects no contact, document or submission digest fields',async()=>{let url;const store=applicantStore({origin:'https://example.crm.dynamics.com',team:id,getToken:async()=>'',fetcher:async value=>{url=new URL(value);return new Response(JSON.stringify({value:[]}));}});await store.list({tenant:id,oid:id});assert.equal(url.searchParams.get('$select'),'sw_resellerapplicationid,sw_reference,sw_stage,sw_version');assert.match(url.searchParams.get('$filter'),new RegExp(id));});
 
 const form={company:'Demo',country:'ZA',businessType:'company',registration:'2020/111111/07',city:'Johannesburg',website:'https://example.com',contactName:'Sample Applicant',email:'example@example.com',phone:'+27 83 123 4567',focus:'licensing',paymentTerms:'credit',source:'referral',noticeVersion:'1',accepted:true};
 const post=(body=form)=>new Request('https://example.azurewebsites.net/api/reseller/applications',{method:'POST',headers:{'authorization':'Bearer x','content-type':'application/json','idempotency-key':id},body:JSON.stringify(body)});

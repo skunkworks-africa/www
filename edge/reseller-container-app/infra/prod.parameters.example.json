@@ -1,0 +1,20 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "appName": { "value": "smc-reseller-prod-za" },
+    "deployContainerApp": { "value": false },
+    "containerImage": { "value": "" },
+    "intakeEnabled": { "value": false },
+    "privacyVersion": { "value": "draft-2026-12-12" },
+    "enableDefenderForStorage": { "value": true },
+    "malwareScanCapGbPerMonth": { "value": 10 },
+    "applicantTenantId": { "value": "" },
+    "applicantClientId": { "value": "" },
+    "applicantAudience": { "value": "" },
+    "applicantIssuer": { "value": "" },
+    "applicantJwksUrl": { "value": "" },
+    "dataverseUrl": { "value": "" },
+    "operatorTeamId": { "value": "" }
+  }
+}
