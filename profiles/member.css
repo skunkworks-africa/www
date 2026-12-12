@@ -1,0 +1,23 @@
+.member-wrap, .member-wrap.cp {width:min(92%, 1180px); margin-inline:auto}
+.member-hero {background:radial-gradient(ellipse at 98% 0%,#17333e,transparent 29%),#090d11; color:#f8fafb; padding:2rem 0 5rem}
+.member-hero a {color:inherit}
+.member-identity {display:grid; grid-template-columns:minmax(0,2.6fr) minmax(0,1fr); align-items:end; gap:2rem; margin-top:clamp(2rem,5vw,5rem)}
+.member-label {font:700 .78rem/1.4 monospace; letter-spacing:.14em; text-transform:uppercase; color:#a3dded}
+.member-hero h1 {max-width:10ch; margin:.4rem 0 1rem; font-size:clamp(3rem,8.5vw,8rem); line-height:.93; letter-spacing:-.065em; overflow-wrap:anywhere; color:inherit}
+.member-role {font-size:clamp(1.15rem,2vw,1.65rem); font-weight:700; margin:0}
+.member-lead {max-width:53ch; font-size:1.1rem; color:#d3dde3}
+.member-hero .member-action {display:inline-flex; align-items:center; min-height:44px; padding:.65rem 1.4rem; border-radius:2rem; background:#54c4ed; color:#071018; font-weight:750; text-decoration:none}
+.member-identity aside {border:1px solid #34414a; border-radius:1rem; padding:1.25rem; background:#141a20}
+.member-identity aside p {margin:0}
+.member-identity aside p+p {margin-top:.45rem}
+.member-wrap.cp {padding-top:0}
+.member-links {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.6rem; position:relative; margin-top:-1.5rem}
+.member-links a {display:flex; align-items:center; gap:.55rem; padding:.8rem 1rem; min-height:48px; border-radius:.65rem; background:var(--sk-layer); color:var(--sk-text); border:1px solid var(--sk-border); box-shadow:0 8px 20px #0001; text-decoration:none; font-weight:700}
+.member-links a::before {content:""; width:.5rem; height:.5rem; border-radius:50%; background:#1596be}
+.member-links a:hover,.member-action:hover {text-decoration:underline}
+.member-skills {display:flex; flex-wrap:wrap; gap:.6rem; list-style:none; padding:0}
+.member-skills li {border:1px solid var(--sk-border); padding:.5rem .85rem; border-radius:2rem}
+.member-page .cp-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}
+.member-page .cp-actions a {display:inline-flex; align-items:center; min-height:44px; font-weight:700}
+.member-page a:focus-visible {outline:3px solid #1596be; outline-offset:4px}
+@media(max-width:680px){.member-identity {grid-template-columns:1fr}.member-links {grid-template-columns:repeat(2,minmax(0,1fr))}.member-links a {overflow-wrap:anywhere}}

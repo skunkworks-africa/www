@@ -69,9 +69,14 @@ for (const [slug, name] of [['johannes-van-heerden', 'Johannes Van Heerden'], ['
   assert.equal(entry.kind, 'professional-contact');
   assert.ok(contact.includes('href="#company/' + slug + '"'), 'Missing contact-to-profile route: ' + slug);
 }
-assert.match(script, /professionalContact \? 'hr@skunkworks.africa' : 'sales@skunkworks.africa'/);
-assert.match(script, /member\.skills\.length \? tagList/);
-assert.match(script, /member\.responsibilities\.length \?/);
+for (const member of members) {
+  const page = readFileSync(new URL('../profiles/' + member.slug + '/index.html', import.meta.url), 'utf8');
+  assert.ok(page.includes('<h1 id="profile-name">' + member.name + '</h1>'));
+  assert.ok(page.includes('href="mailto:' + (member.kind === 'professional-contact' ? 'hr' : 'sales') + '@skunkworks.africa?subject='));
+  assert.equal(page.includes('id="skills"'), member.skills.length > 0);
+  assert.equal(page.includes('id="work"'), member.responsibilities.length > 0);
+}
+
 assert.ok(!members.find(member => member.slug === 'johannes-van-heerden').skills.length, 'Do not invent skillsets for an unverified profile');
 console.log('Professional network directory checks passed.');
 
