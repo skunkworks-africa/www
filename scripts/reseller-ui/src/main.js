@@ -14,8 +14,11 @@ const output=document.querySelector('#portal-result');
 const review=document.querySelector('#review');
 const ackText=document.querySelector('#ack-text');
 const mainStatus=document.querySelector('#portal-session');
+const profile=document.querySelector('#portal-profile');
+const profileList=document.querySelector('#portal-profile-list');
+const profileRefresh=document.querySelector('#portal-profile-refresh');
 const setMessage=value=>{output.textContent=value;};
-const setBusy=busy=>{for(const button of [signIn,signOut,send,statusButton])button.disabled=busy;};
+const setBusy=busy=>{for(const button of [signIn,signOut,send,statusButton,profileRefresh])button.disabled=busy;};
 if(portalConfigured(c)) {
   void start().catch(()=>{
     form.hidden=true;
@@ -38,7 +41,10 @@ async function start() {
   const response=await instance.handleRedirectPromise();
   let account=response?.account||instance.getAllAccounts()[0]||null;
   availability.textContent='Secure online application requires Microsoft sign-in and a current privacy declaration.';
-  ackText.textContent='I have read the Skunkworks privacy notice and agree to the processing described there for reseller onboarding.';
+  const noticeLink=document.createElement('a');
+  noticeLink.href='/resellers/privacy.html';
+  noticeLink.textContent='reseller privacy notice and application terms';
+  ackText.replaceChildren(document.createTextNode('I have read the Skunkworks '),noticeLink,document.createTextNode(' and agree to the processing described there for reseller onboarding.'));
   review.querySelector('p').textContent='Review the details carefully, then use Submit application below.';
   signIn.hidden=false;
   signIn.onclick=()=>instance.loginRedirect({scopes:[c.apiScope]});
@@ -49,11 +55,34 @@ async function start() {
     signOut.hidden=!account;
     statusId.hidden=!account;
     statusButton.hidden=!account;
+    profile.hidden=!account;
     mainStatus.textContent=account?'Signed in to the reseller application portal.':'Sign in before entering application details.';
     send.hidden=true;
   }
   showSession();
   if(!account)return;
+  async function loadProfile() {
+    setBusy(true);
+    try {
+      const result=await api('/api/reseller/profile');
+      profileList.replaceChildren();
+      const applications=Array.isArray(result.applications)?result.applications:[];
+      if(!applications.length){
+        const item=document.createElement('li');
+        item.textContent='No applications are linked to this signed-in profile.';
+        profileList.append(item);
+        return;
+      }
+      for(const application of applications){
+        const item=document.createElement('li');
+        item.textContent='Reference '+application.reference+' — '+application.stage+' (version '+application.version+')';
+        profileList.append(item);
+      }
+    }catch(e){setMessage(e.name==='AbortError'?'Profile request timed out.':e.message);}
+    finally{setBusy(false);}
+  }
+  profileRefresh.addEventListener('click',loadProfile);
+  await loadProfile();
   form.addEventListener('submit',()=>{
     if(form.checkValidity())send.hidden=false;
   });
@@ -99,6 +128,7 @@ async function start() {
       statusId.value=result.id;
       setMessage('Application received. Reference: '+result.reference+'. Current stage: '+result.stage+'. Save your reference.');
       send.hidden=true;
+      await loadProfile();
     }catch(e){setMessage(e.name==='AbortError'?'Request timed out. Retry with the same details.':e.message);}
     finally{setBusy(false);}
   });

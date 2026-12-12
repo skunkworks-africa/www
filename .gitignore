@@ -1,0 +1,7 @@
+node_modules/
+**/node_modules/
+edge/reseller-container-app/infra/main.json
+*.log
+**/.env*
+**/local.settings.json
+**/test-results/

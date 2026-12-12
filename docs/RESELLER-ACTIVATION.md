@@ -1,6 +1,6 @@
 # Reseller portal activation runbook — GitHub + Microsoft only
 
-**State: NOT LIVE.** This repository contains a feature-flagged applicant UI and an Azure Functions intake API. It does **not** establish tenant consent, Dataverse tables, Azure deployment, malware scanning, Power Automate approvals or production access. Leave `resellers/portal-config.mjs` `enabled:false` and `RESELLER_INTAKE_ENABLED=false` until the release owner signs off.
+**State: NOT LIVE.** This repository contains a feature-flagged applicant UI, an Azure Container Apps runtime and compatibility Azure Functions handlers. It does **not** establish tenant consent, Dataverse tables, Azure deployment, Power Automate approvals or production access. Leave `resellers/portal-config.mjs` `enabled:false` and `RESELLER_INTAKE_ENABLED=false` until the release owner signs off. The current Container App production path and cost review are in `edge/reseller-container-app/README.md`; the management-system release gates are in `RESELLER-PRODUCTION-CONTROLS.md`.
 
 ## 1. Identity boundaries
 
@@ -42,8 +42,9 @@ Grant the dedicated Azure managed identity narrowly scoped create/read access to
 ## 3. Azure deployment
 
 - Confirm the selected Azure subscription actually belongs to the intended Microsoft 365/Dataverse tenant. The previously observed infrastructure tenant and Microsoft 365 tenant differ; don't silently cross that boundary.
-- Provision an isolated Azure Function App for applicant intake using approved and compiled infrastructure-as-code. The existing `infra/main.bicep` is explicitly blocked for deployment pending Flex Consumption redesign and cost review.
-- Use GitHub Actions OIDC, a narrow deployment identity, environment protection rules, managed identity for runtime, Azure Key Vault, Application Insights/Monitor, HTTPS-only and CORS restricted to the canonical website origin. Never introduce Netlify/Vercel or a public anonymous document store.
+- Deploy the dedicated Azure Container Apps environment only through `.github/workflows/reseller-container-app.yml`, after approving the exact scope and current retail estimate. The target is Digital subscription `840b337e-4a5d-49d9-9739-b7055e1153e9`, `rg-smc-reseller-prod`, South Africa North. Do not silently switch subscriptions, groups, tenants or regions.
+- Use GitHub Actions OIDC, a narrow deployment identity, protected environment, digest-pinned application image, runtime managed identity, Log Analytics, HTTPS-only and exact-origin CORS. Never introduce Netlify/Vercel or a public anonymous document store.
+- The initial deployment must remain closed and must pass health and HTTP 503 intake checks. Enabling intake is a separate release decision after External ID, Dataverse, privacy, workflow and operational evidence is complete.
 - Server config: `RESELLER_INTAKE_ENABLED=false` initially; `RESELLER_PRIVACY_VERSION`, `RESELLER_APPLICANT_TENANT_ID`, `RESELLER_APPLICANT_CLIENT_ID`, `RESELLER_APPLICANT_AUDIENCE`, `RESELLER_APPLICANT_ISSUER`, `RESELLER_APPLICANT_JWKS_URL`, `RESELLER_MANAGED_IDENTITY_CLIENT_ID`, `RESELLER_DATAVERSE_URL`, `RESELLER_OPERATOR_TEAM_ID`.
 - Test anonymous/wrong-tenant/wrong-audience/wrong-client/expired/replayed token rejection, duplicate-idempotency handling, unexpected fields, payload size, cross-applicant reads, unavailable dependencies, CORS and request rate limiting.
 
@@ -64,7 +65,7 @@ Grant the dedicated Azure managed identity narrowly scoped create/read access to
 ## Outstanding evidence required for sign-off
 
 - Verified External ID tenant, applicant SPA and API app IDs, exact authority/JWKS/scope/redirect details.
-- Verified Azure subscription, staging Function App, GitHub OIDC deployment identity and current Azure cost approval.
+- Verified Azure subscription, Container App, GitHub OIDC deployment identity, protected production environment and current Azure cost approval.
 - Verified Dynamics environment ownership, managed-solution import, Dataverse application user/team roles and end-to-end create/read test.
 - Document storage/Defender-for-Storage scan verification, approval roster and full business-process acceptance.
 - Signed-off POPIA/privacy notice, retention schedule, vendor agreements and international processing approach.

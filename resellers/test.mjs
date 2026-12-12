@@ -75,4 +75,14 @@ test('market discovery preserves the closed preview and a disabled native submit
   assert.match(button,/\bdisabled(?:\s|>)/);
   assert.ok(html.includes('Application preview. Online submissions are not open yet.'));
   assert.ok(html.includes('I understand this is a preview and no application will be submitted.'));
+  assert.ok(html.includes('href="/resellers/privacy.html"'));
+  assert.ok(html.includes('id="portal-profile" hidden'));
+});
+test('privacy draft is fail-closed and documents human decisions and unresolved gates',()=>{
+  const html=readFileSync(new URL('./privacy.html',import.meta.url),'utf8');
+  assert.match(html,/<meta name="robots" content="noindex,nofollow">/);
+  assert.ok(html.includes('draft-2026-12-12'));
+  assert.ok(html.includes('does not send or save information'));
+  assert.ok(html.includes('must not automatically reject an application, grant credit or activate a reseller'));
+  assert.ok(html.includes('retention periods, hosting region, tenant boundary, deletion procedure and backup retention are release gates'));
 });
