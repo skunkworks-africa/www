@@ -1,0 +1,107 @@
+name: Reseller Container App production deployment
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Full reviewed commit SHA to build and deploy
+        required: true
+      cost_approval:
+        description: Type APPROVED after the Azure cost/change review is accepted
+        required: true
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: reseller-container-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    environment: reseller-production
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate immutable revision and explicit cost approval
+        env:
+          REVISION: ${{ inputs.revision }}
+          COST_APPROVAL: ${{ inputs.cost_approval }}
+        run: |
+          set -euo pipefail
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$COST_APPROVAL" == 'APPROVED' ]]
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: edge/azure-operator-gateway/package-lock.json
+      - name: Test fail-closed reseller runtime
+        run: |
+          npm ci --ignore-scripts --prefix edge/azure-operator-gateway
+          npm test --prefix edge/azure-operator-gateway
+          node --check edge/azure-operator-gateway/src/container/server.mjs
+      - name: Compile Bicep
+        run: az bicep build --file edge/reseller-container-app/infra/main.bicep
+      - name: Azure login with protected production OIDC identity
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_DEPLOY_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Verify exact production scope
+        env:
+          EXPECTED_SUBSCRIPTION: '840b337e-4a5d-49d9-9739-b7055e1153e9'
+          EXPECTED_GROUP: 'rg-smc-reseller-prod'
+        run: |
+          set -euo pipefail
+          [[ "${{ vars.AZURE_SUBSCRIPTION_ID }}" == "$EXPECTED_SUBSCRIPTION" ]]
+          TENANT=$(az account show --subscription "$EXPECTED_SUBSCRIPTION" --query tenantId -o tsv)
+          [[ "$TENANT" == '338a8916-80d9-467c-a94a-7f61d04ef7d5' ]]
+          LOCATION=$(az group show --subscription "$EXPECTED_SUBSCRIPTION" --name "$EXPECTED_GROUP" --query location -o tsv)
+          [[ "$LOCATION" == 'southafricanorth' ]]
+      - name: Review and deploy production foundation
+        id: foundation
+        env:
+          SUBSCRIPTION: '840b337e-4a5d-49d9-9739-b7055e1153e9'
+          GROUP: 'rg-smc-reseller-prod'
+        run: |
+          set -euo pipefail
+          az deployment group what-if --subscription "$SUBSCRIPTION" --resource-group "$GROUP" --name reseller-foundation --template-file edge/reseller-container-app/infra/main.bicep --parameters deployContainerApp=false enableDefenderForStorage=true malwareScanCapGbPerMonth=10
+          az deployment group create --subscription "$SUBSCRIPTION" --resource-group "$GROUP" --name reseller-foundation --template-file edge/reseller-container-app/infra/main.bicep --parameters deployContainerApp=false enableDefenderForStorage=true malwareScanCapGbPerMonth=10
+          ACR=$(az deployment group show --subscription "$SUBSCRIPTION" --resource-group "$GROUP" --name reseller-foundation --query properties.outputs.registryName.value -o tsv)
+          [[ -n "$ACR" ]]
+          echo "registry=$ACR" >> "$GITHUB_OUTPUT"
+      - name: Build immutable production image in ACR
+        id: image
+        env:
+          REVISION: ${{ inputs.revision }}
+          ACR: ${{ steps.foundation.outputs.registry }}
+        run: |
+          set -euo pipefail
+          az acr build --registry "$ACR" --image "reseller-api:$REVISION" --file edge/azure-operator-gateway/Dockerfile.reseller .
+          DIGEST=$(az acr repository show --name "$ACR" --image "reseller-api:$REVISION" --query digest -o tsv)
+          LOGIN=$(az acr show --name "$ACR" --query loginServer -o tsv)
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "reference=$LOGIN/reseller-api@$DIGEST" >> "$GITHUB_OUTPUT"
+      - name: Deploy closed Container App revision
+        env:
+          SUBSCRIPTION: '840b337e-4a5d-49d9-9739-b7055e1153e9'
+          GROUP: 'rg-smc-reseller-prod'
+          IMAGE: ${{ steps.image.outputs.reference }}
+        run: |
+          set -euo pipefail
+          az deployment group what-if --subscription "$SUBSCRIPTION" --resource-group "$GROUP" --name reseller-container --template-file edge/reseller-container-app/infra/main.bicep --parameters deployContainerApp=true intakeEnabled=false enableDefenderForStorage=true malwareScanCapGbPerMonth=10 containerImage="$IMAGE"
+          az deployment group create --subscription "$SUBSCRIPTION" --resource-group "$GROUP" --name reseller-container --template-file edge/reseller-container-app/infra/main.bicep --parameters deployContainerApp=true intakeEnabled=false enableDefenderForStorage=true malwareScanCapGbPerMonth=10 containerImage="$IMAGE"
+      - name: Verify healthy runtime and closed intake
+        env:
+          SUBSCRIPTION: '840b337e-4a5d-49d9-9739-b7055e1153e9'
+          GROUP: 'rg-smc-reseller-prod'
+          APP: 'smc-reseller-prod-za'
+        run: |
+          set -euo pipefail
+          HOST=$(az containerapp show --subscription "$SUBSCRIPTION" --resource-group "$GROUP" --name "$APP" --query properties.configuration.ingress.fqdn -o tsv)
+          [[ -n "$HOST" ]]
+          curl --fail --silent --show-error --max-time 30 "https://$HOST/health/live" | grep -Fq '"status":"ok"'
+          CODE=$(curl --silent --show-error --max-time 30 -o /tmp/intake.json -w '%{http_code}' -X POST "https://$HOST/api/reseller/applications")
+          [[ "$CODE" == '503' ]]
+          grep -Fq 'Intake unavailable' /tmp/intake.json
