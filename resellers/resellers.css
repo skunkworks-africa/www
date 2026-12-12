@@ -1,1 +1,17 @@
-main{padding-block:3rem;max-width:960px}h1{font-size:clamp(2rem,6vw,4rem)}fieldset,main section{border:1px solid currentColor;padding:1.5rem;margin:1.5rem 0}legend{font-weight:700;padding:0 .5rem}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}label{display:grid;gap:.5rem}input,select,button{font:inherit}input,select{width:100%;padding:.8rem;background:var(--bg);color:var(--fg);border:1px solid currentColor;border-radius:.3rem}.check{display:flex;align-items:start;margin:.8rem 0}.check input{width:auto;margin-top:.3rem}#availability{padding:1rem;border:2px solid currentColor}dt{font-weight:bold}dd{margin:0 0 1rem;overflow-wrap:anywhere}:focus-visible{outline:3px solid currentColor;outline-offset:3px}[hidden]{display:none!important}@media(max-width:640px){.fields{grid-template-columns:1fr}fieldset,main section{padding:1rem}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+main { padding-block: var(--sk-space-12); max-width: 960px; }
+h1 { font-size: clamp(2rem,6vw,3.5rem); }
+fieldset, main section { border: 1px solid var(--sk-border); border-radius: var(--sk-radius); padding: var(--sk-space-6); margin: var(--sk-space-6) 0; }
+legend { font-weight: 700; padding: 0 var(--sk-space-2); }
+.fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--sk-space-4); }
+label { display: grid; gap: var(--sk-space-2); }
+input,select,button { font: inherit; }
+input,select { width: 100%; min-height: 48px; padding: var(--sk-space-3); background:var(--bg);color:var(--fg); border: 1px solid var(--sk-control-border); border-radius: var(--sk-radius); }
+.check { display: flex; align-items: start; min-height: 44px; margin: var(--sk-space-3) 0; }
+.check input { width: auto; min-height: 0; margin-top: .3rem; }
+#availability { padding: var(--sk-space-4); border: 2px solid var(--sk-control-border); }
+dt { font-weight: 700; }
+dd { margin: 0 0 var(--sk-space-4); overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid var(--sk-focus); outline-offset: 3px; }
+[hidden] { display: none !important; }
+@media(max-width:640px) { .fields { grid-template-columns: 1fr; } fieldset,main section { padding: var(--sk-space-4); } }
+@media(prefers-reduced-motion:reduce) { * { scroll-behavior: auto !important; } }

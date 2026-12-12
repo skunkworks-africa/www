@@ -21,7 +21,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  portal-brand:
+    uses: ./.github/workflows/portal-brand-gates.yml
   build:
+    needs: portal-brand
     outputs:
       artifact_name: ${{ steps.artifact-name.outputs.name }}
     permissions:
@@ -34,6 +37,13 @@ jobs:
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: '24'
+      - name: Build self-hosted capability scenes
+        run: |
+          npm ci --prefix scripts/capability-ui --ignore-scripts --no-audit --no-fund
+          npm run build --prefix scripts/capability-ui
+          test -s assets/capability-city.bundle.js
+          git diff --exit-code -- assets/capability-city.bundle.js assets/capability-city.bundle.js.LEGAL.txt
+          rm -rf scripts/capability-ui/node_modules
       - name: Build Microsoft Entra reseller portal
         run: |
           npm install --prefix scripts/reseller-ui --no-audit --no-fund
