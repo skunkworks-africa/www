@@ -21,7 +21,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  portal-brand:
+    uses: ./.github/workflows/portal-brand-gates.yml
   build:
+    needs: portal-brand
     outputs:
       artifact_name: ${{ steps.artifact-name.outputs.name }}
     permissions:

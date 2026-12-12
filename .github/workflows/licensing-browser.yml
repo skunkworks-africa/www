@@ -25,7 +25,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    # Playwright 1.56.1 supports Ubuntu 24.04; keep browser and OS versions compatible.
+    # Keep the pinned browser and supported Ubuntu version together.
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -35,7 +35,7 @@ jobs:
           node-version: '24'
       - name: Install pinned browser test dependency
         run: |
-          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
           npx playwright install --with-deps chromium
       - name: Verify responsive licensing journey
         env:

@@ -88,6 +88,11 @@
   line-height: 1.25;
   letter-spacing: -.025em;
 }
+.licensing-page .lic-estimator-card { gap: var(--sk-space-3); padding: var(--sk-space-6); color: var(--sk-text); text-decoration: none !important; }
+.licensing-page .lic-estimator-card:hover { border-color: var(--sk-control-border); }
+.licensing-page .lic-estimator-card:focus-visible { outline: 3px solid var(--sk-focus); outline-offset: 4px; }
+.licensing-page .lic-estimator-action { margin-top: auto; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+.licensing-page .lic-estimator-context { color: var(--sk-muted); font-size: .875rem; }
 .licensing-page .lic-card p { color: var(--sk-muted); margin-top: 0; }
 .licensing-page .lic-card a {
   margin-top: auto;

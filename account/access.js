@@ -45,7 +45,7 @@ if(root){
   const select=(rawKey,{persist=true}={})=>{
     const key=valid(rawKey);
     const route=routes[key];
-    choices.forEach(choice=>choice.setAttribute('aria-current',String(choice.dataset.accountChoice===key?'page':'false')));
+    choices.forEach(choice=>{if(choice.dataset.accountChoice===key)choice.setAttribute('aria-current','page');else choice.removeAttribute('aria-current');});
     kicker.textContent=route.kicker;
     title.textContent=route.title;
     copy.textContent=route.copy;
