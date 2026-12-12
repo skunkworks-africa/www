@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
-import { chromium } from 'playwright';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE ? resolve(process.env.PLAYWRIGHT_MODULE) : 'playwright');
 
 const base = process.env.LICENSING_TEST_URL || 'http://127.0.0.1:4173';
 const screenshotDir = process.env.LICENSING_SCREENSHOT_DIR;
@@ -23,6 +26,19 @@ try {
           assert.equal(response.status(), 200, label);
           assert.equal(await page.locator('h1').count(), 1, label + ' page title');
           await page.locator('.swa-global-footer').waitFor({ state: 'visible' });
+          assert.equal(await page.locator('.sk-global-header').count(), 1, label + ' single canonical header');
+          assert.equal(await page.locator('.swa-global-footer').count(), 1, label + ' single shared footer');
+          if (path === '/licensing/') {
+            const estimators = [['microsoft-365-plans','https://www.microsoft.com/en-us/microsoft-365/business/microsoft-365-plan-chooser'],['copilot-dynamics','https://nptnlopcost-ppe-h8b6dtchacfcgqhk.b02.azurefd.net/#/estimator'],['copilot-studio','https://microsoft.github.io/copilot-studio-estimator/']];
+            for (const [key, href] of estimators) {
+              const tile = page.locator(`[data-lic-estimator="${key}"]`);
+              assert.equal(await tile.getAttribute('href'), href, label + ' estimator destination');
+              assert.equal(await tile.getAttribute('target'), '_blank');
+              assert.equal(await tile.getAttribute('rel'), 'noopener noreferrer');
+              assert.ok((await tile.innerText()).includes('opens in a new tab'));
+            }
+            assert.equal(await page.locator('#copilot-estimators iframe').count(), 0, 'External tools must not load before a visitor chooses them');
+          }
           const expectedBg = colorScheme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(17, 17, 17)';
           assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor), expectedBg, label + ' body theme');
           assert.equal(await page.locator('.lic-hero').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(17, 17, 17)', label + ' neutral brand hero');
