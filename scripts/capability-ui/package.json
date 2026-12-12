@@ -1,0 +1,11 @@
+{
+  "name": "skunkworks-capability-city",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/scene.mjs --bundle --minify --format=esm --target=es2022 --legal-comments=linked --outfile=../../assets/capability-city.bundle.js"
+  },
+  "dependencies": { "three": "0.187.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

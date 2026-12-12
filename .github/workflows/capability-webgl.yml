@@ -1,10 +1,10 @@
 name: Test capability WebGL
 on:
   pull_request:
-    paths: ['capability-*.js', 'capability-explorer.css', 'index.html', 'styles.css', 'vendor/skunkworks/**', 'scripts/capability-browser.test.mjs', '.github/workflows/capability-webgl.yml']
+    paths: ['capability-*.js', 'capability-explorer.css', 'index.html', 'styles.css', 'vendor/skunkworks/**', 'scripts/capability-ui/**', 'assets/capability-city.bundle.js*', 'scripts/capability-browser.test.mjs', '.github/workflows/capability-webgl.yml']
   push:
     branches: [main]
-    paths: ['capability-*.js', 'capability-explorer.css', 'index.html', 'styles.css', 'vendor/skunkworks/**', 'scripts/capability-browser.test.mjs', '.github/workflows/capability-webgl.yml']
+    paths: ['capability-*.js', 'capability-explorer.css', 'index.html', 'styles.css', 'vendor/skunkworks/**', 'scripts/capability-ui/**', 'assets/capability-city.bundle.js*', 'scripts/capability-browser.test.mjs', '.github/workflows/capability-webgl.yml']
 permissions:
   contents: read
 jobs:
@@ -18,6 +18,10 @@ jobs:
           node-version: 24
       - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.62.1
       - run: npx playwright install --with-deps chromium
+      - run: npm ci --prefix scripts/capability-ui --ignore-scripts --no-audit --no-fund
+      - run: npm run build --prefix scripts/capability-ui
+      - name: Verify the reviewed bundle matches its source
+        run: git diff --exit-code -- assets/capability-city.bundle.js assets/capability-city.bundle.js.LEGAL.txt
       - run: node scripts/capability-browser.test.mjs
         env:
           CAPABILITY_SCREENSHOT: test-results/capability.png
