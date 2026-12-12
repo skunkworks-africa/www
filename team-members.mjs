@@ -180,4 +180,34 @@ export const members = [
     ],
     "responsibilities": []
   },
+  {
+    "slug": "colani-gembe",
+    "name": "Colani Siguca Gembe",
+    "initials": "CG",
+    "title": "Systems Analyst | IT Operations & Business Analysis",
+    "group": "Professional network",
+    "kind": "professional-contact",
+    "summary": "IT professional with more than seven years of reported experience in systems analysis, service operations, telecommunications and financial services.",
+    "biography": "Colani's supplied professional résumé describes systems analysis, requirements management, integration testing and operational support at FNB Connect and MTN Eswatini.",
+    "skills": [
+      "Systems analysis",
+      "IT operations",
+      "Business analysis",
+      "Systems integration",
+      "SQL & API validation",
+      "Testing & release readiness",
+      "Microsoft Power Platform"
+    ],
+    "responsibilities": [
+      {
+        "heading": "Requirements and systems design",
+        "detail": "Translates business needs into requirements and functional specifications; supports process mapping and integration."
+      },
+      {
+        "heading": "Quality and service operations",
+        "detail": "Supports testing, defect investigation, operational reporting and change readiness."
+      }
+    ],
+    "profilePath": "/profiles/colani-gembe/"
+  },
 ];
