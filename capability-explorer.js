@@ -46,7 +46,6 @@
 
   const selectable = ['products', 'solutions', 'academy'];
   let selected = 'overview';
-  let drag = null;
 
   const normaliseKey = (key) => selectable.includes(key) ? key : 'overview';
 
@@ -80,10 +79,11 @@
       : `Showing ${item.kicker}. ${item.title}`;
 
     if (persist) updateUrl(selected);
+    explorer.dispatchEvent(new CustomEvent('capabilitychange', { detail: { key: selected } }));
   };
 
-  const moveSelection = (direction) => {
-    const current = selectable.indexOf(selected);
+  const moveSelection = (direction, fromKey = selected) => {
+    const current = selectable.indexOf(fromKey);
     const nextIndex = current < 0
       ? (direction > 0 ? 0 : selectable.length - 1)
       : (current + direction + selectable.length) % selectable.length;
@@ -100,28 +100,20 @@
   next?.addEventListener('click', () => moveSelection(1));
   reset?.addEventListener('click', () => {
     select('overview');
-    explorer.style.setProperty('--scene-x', '0deg');
-    explorer.style.setProperty('--scene-y', '0deg');
+    explorer.dispatchEvent(new Event('capabilityreset'));
     scene?.focus();
   });
 
-  scene?.addEventListener('pointerdown', (event) => {
-    if (event.pointerType === 'touch' || event.target.closest('button, a')) return;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    scene.setPointerCapture(event.pointerId);
+  scene?.addEventListener('keydown', (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(event.key)) {
+      event.preventDefault();
+      moveSelection(['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : -1, event.target.closest('[data-capability-node]')?.dataset.capabilityNode || selected);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      reset?.click();
+    }
   });
-  scene?.addEventListener('pointermove', (event) => {
-    if (!drag || event.pointerId !== drag.id) return;
-    const x = Math.max(-8, Math.min(8, (drag.y - event.clientY) / 14));
-    const y = Math.max(-12, Math.min(12, (event.clientX - drag.x) / 14));
-    explorer.style.setProperty('--scene-x', `${x}deg`);
-    explorer.style.setProperty('--scene-y', `${y}deg`);
-  });
-  const stopDrag = (event) => {
-    if (drag?.id === event.pointerId) drag = null;
-  };
-  scene?.addEventListener('pointerup', stopDrag);
-  scene?.addEventListener('pointercancel', stopDrag);
 
   const initial = new URL(window.location.href).searchParams.get('capability');
   select(initial, { announce: false, persist: false });

@@ -1,0 +1,28 @@
+name: Test capability WebGL
+on:
+  pull_request:
+    paths: ['capability-*.js', 'capability-explorer.css', 'index.html', 'styles.css', 'vendor/skunkworks/**', 'scripts/capability-browser.test.mjs', '.github/workflows/capability-webgl.yml']
+  push:
+    branches: [main]
+    paths: ['capability-*.js', 'capability-explorer.css', 'index.html', 'styles.css', 'vendor/skunkworks/**', 'scripts/capability-browser.test.mjs', '.github/workflows/capability-webgl.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/capability-browser.test.mjs
+        env:
+          CAPABILITY_SCREENSHOT: test-results/capability.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capability-webgl-previews
+          path: test-results/*.png
