@@ -43,6 +43,7 @@ jobs:
           node scripts/validate-site.mjs
           node scripts/validate-interactive.mjs
           node scripts/validate-theme.mjs
+          node scripts/build-member-profiles.mjs --check
           node scripts/validate-team.mjs
           node scripts/validate-windows-server-calculator.mjs
       - name: Test Windows Server licensing engine

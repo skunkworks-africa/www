@@ -64,7 +64,7 @@
       <section class="capability-explorer" data-capability-explorer data-active="overview" aria-labelledby="capability-explorer-title">
         <div class="capability-explorer__header">
           <p class="eyebrow">Explore the capability map</p>
-          <p class="capability-explorer__hint">Select a capability to explore its route. Drag the scene to look around.</p>
+          <p class="capability-explorer__hint">Select a capability to explore its route. Drag the background to inspect the 3D map.</p>
         </div>
         <div class="capability-explorer__viewport">
           <div class="capability-explorer__scene" data-capability-scene tabindex="0" role="group" aria-label="Interactive Skunkworks capability map" aria-describedby="capability-explorer-instructions">
@@ -94,11 +94,10 @@
               </button>
             </div>
           </div>
-          <p class="sr-only" id="capability-explorer-instructions">Use Tab to focus a capability and press Enter or Space to select it. Drag the scene background with a mouse or pen to look around.</p>
+          <p class="sr-only" id="capability-explorer-instructions">Use Tab to focus a capability and Enter or Space to select it. Use arrow keys to move between capabilities and Escape for the overview. Drag the scene background with a mouse or pen to look around. Touch scrolling remains available.</p>
         </div>
 
         <div class="capability-explorer__detail" aria-live="polite">
-          <canvas class="capability-explorer__visual" data-capability-visual aria-hidden="true"></canvas>
           <div class="capability-explorer__detail-copy">
             <p class="capability-explorer__detail-kicker" data-capability-kicker>One connected system</p>
             <h2 id="capability-explorer-title" data-capability-title>Choose the capability that moves you forward.</h2>
@@ -209,9 +208,9 @@
   <div data-skunkworks-footer-mount></div>
   <script src="/site.js" defer></script>
   <script src="/capability-explorer.js" defer></script>
-  <script src="/capability-visual.js" defer></script>
+  <script src="/capability-scene.js" defer></script>
   <script src="/assets/brand-navigation.js" defer></script>
-  <script type="module" src="/team.js?v=20261211-colani"></script>
+  <script type="module" src="/team.js?v=20261212-profiles"></script>
   <script src="/assets/skunkworks-global-footer.js" defer></script>
 </body>
 </html>

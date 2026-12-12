@@ -47,3 +47,29 @@
   .capability-explorer__controls button { flex: 1; }
 }
 @media(prefers-reduced-motion:reduce) { .capability-node__surface, .capability-explorer__world { transition: none; } }
+
+/* WebGL enhancement: the geometry lives in the canvas; HTML supplies text,
+   hit targets and focus. Without a GPU, the original native list stays usable. */
+.capability-explorer { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); color: var(--fg); }
+.hero--capability { grid-template-columns: 1fr; gap: 40px; }
+.capability-explorer__viewport { min-width: 0; }
+.capability-explorer__scene { position: relative; min-height: 370px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--sk-radius, 8px); background: var(--soft); perspective: none; user-select: none; }
+.capability-explorer__canvas { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.capability-explorer[data-renderer='webgl'] .capability-explorer__canvas { display: block; }
+.capability-explorer[data-renderer='webgl'] .capability-explorer__world { position: absolute; inset: 0; display: block; transform: none; transition: none; pointer-events: none; }
+.capability-explorer[data-renderer='webgl'] .capability-explorer__core { display: grid; place-items: center; position: absolute; left: 0; top: 0; width: 180px; height: 110px; transform-origin: 0 0; color: var(--bg); font-size: 26px; font-weight: 850; letter-spacing: .02em; }
+.capability-explorer[data-renderer='webgl'] .capability-node { position: absolute; left: 0; top: 0; width: 180px; height: 110px; transform-origin: 0 0; border-radius: 8px; pointer-events: auto; }
+.capability-explorer[data-renderer='webgl'] .capability-node__surface { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px; width: 100%; height: 100%; min-height: 0; padding: 14px 18px; background: transparent; border: 0; box-shadow: none; transform: none; transition: none; }
+.capability-explorer[data-renderer='webgl'] .capability-node__surface::after { content: none; }
+.capability-explorer[data-renderer='webgl'] .capability-node__label { font-size: 18px; font-weight: 800; line-height: 1.12; }
+.capability-explorer[data-renderer='webgl'] .capability-node__label br { display: initial; }
+.capability-explorer[data-renderer='webgl'] .capability-node__icon { display: block; flex: none; width: 24px; height: 24px; border: 0; padding: 0; }
+.capability-explorer[data-renderer='webgl'] .capability-node[aria-pressed='true'] { color: var(--bg); }
+.capability-explorer[data-renderer='webgl'] .capability-node:focus-visible { outline: 4px solid var(--sk-focus, var(--fg)); outline-offset: 4px; }
+.capability-explorer__scene.is-dragging { cursor: grabbing; }
+.capability-explorer__detail { background: var(--soft); }
+@media(max-width:760px) {
+  .capability-explorer { grid-template-columns: 1fr; }
+  .capability-explorer__scene { min-height: 400px; }
+  .capability-explorer__detail { min-height: 0; }
+}
