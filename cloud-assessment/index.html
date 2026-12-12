@@ -146,7 +146,11 @@
         <div class="actions">
           <button class="button button-primary" type="button" id="preview-assessment">Preview assessment</button>
           <button class="button button-secondary" type="submit">Open email to send</button>
+          <button class="button button-primary" type="button" id="submit-online" hidden>Send online</button>
         </div>
+        <div id="online-verification" hidden></div>
+        <p id="online-notice" class="helper" hidden>Send online securely records your assessment for the Skunkworks team to review. You can still use the email option.</p>
+        <p id="online-status" role="status" aria-live="polite"></p>
         <div id="assessment-output" class="assessment-output" hidden>
           <h3>Assessment summary</h3>
           <pre id="assessment-summary"></pre>
@@ -159,7 +163,9 @@
 
   <div data-skunkworks-footer-mount></div>
   <script src="/site.js" defer></script>
+  <script src="/cloud-assessment/intake-config.js" defer></script>
   <script src="/cloud-assessment/assessment.js" defer></script>
+  <script src="/cloud-assessment/online-intake.js" defer></script>
   <script src="/assets/brand-navigation.js" defer></script><script src="/assets/skunkworks-global-footer.js" defer></script>
 </body>
 </html>
