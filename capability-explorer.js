@@ -63,8 +63,6 @@
     const item = capabilities[selected];
 
     explorer.dataset.active = selected;
-    explorer.style.setProperty('--capability-manual-x', '0deg');
-    explorer.style.setProperty('--capability-manual-y', '0deg');
 
     nodes.forEach((node) => {
       const isSelected = node.dataset.capabilityNode === selected;
@@ -102,51 +100,28 @@
   next?.addEventListener('click', () => moveSelection(1));
   reset?.addEventListener('click', () => {
     select('overview');
+    explorer.style.setProperty('--scene-x', '0deg');
+    explorer.style.setProperty('--scene-y', '0deg');
     scene?.focus();
-  });
-
-  scene?.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-      event.preventDefault();
-      moveSelection(1);
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      moveSelection(-1);
-    } else if (event.key === 'Escape' || event.key === 'Home') {
-      event.preventDefault();
-      select('overview');
-    }
   });
 
   scene?.addEventListener('pointerdown', (event) => {
     if (event.pointerType === 'touch' || event.target.closest('button, a')) return;
-    drag = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      rotateX: 0,
-      rotateY: 0
-    };
-    scene.setPointerCapture?.(event.pointerId);
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    scene.setPointerCapture(event.pointerId);
   });
-
   scene?.addEventListener('pointermove', (event) => {
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    const nextY = Math.max(-18, Math.min(18, (event.clientX - drag.startX) / 7));
-    const nextX = Math.max(-12, Math.min(12, (event.clientY - drag.startY) / -8));
-    drag.rotateX = nextX;
-    drag.rotateY = nextY;
-    explorer.style.setProperty('--capability-manual-x', `${nextX}deg`);
-    explorer.style.setProperty('--capability-manual-y', `${nextY}deg`);
+    if (!drag || event.pointerId !== drag.id) return;
+    const x = Math.max(-8, Math.min(8, (drag.y - event.clientY) / 14));
+    const y = Math.max(-12, Math.min(12, (event.clientX - drag.x) / 14));
+    explorer.style.setProperty('--scene-x', `${x}deg`);
+    explorer.style.setProperty('--scene-y', `${y}deg`);
   });
-
-  const releasePointer = (event) => {
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    scene.releasePointerCapture?.(event.pointerId);
-    drag = null;
+  const stopDrag = (event) => {
+    if (drag?.id === event.pointerId) drag = null;
   };
-  scene?.addEventListener('pointerup', releasePointer);
-  scene?.addEventListener('pointercancel', releasePointer);
+  scene?.addEventListener('pointerup', stopDrag);
+  scene?.addEventListener('pointercancel', stopDrag);
 
   const initial = new URL(window.location.href).searchParams.get('capability');
   select(initial, { announce: false, persist: false });
