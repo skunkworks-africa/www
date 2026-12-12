@@ -16,5 +16,7 @@ for(const path of ['account/access.css','assets/portal-foundations.css','reselle
  const css=fs.readFileSync(path,'utf8');assert.ok(!/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i.test(css),`${path}: semantic colour tokens required`);
  assert.ok(!/\.sk-global-header|\.sk-global-brand|\.sk-top-links/.test(css),`${path}: no local global-header overrides`);
 }
-assert.ok(fs.readFileSync('account/access.js','utf8').includes('https://myapps.microsoft.com/'),'Employee access must use Microsoft identity');
+const accountHtml=fs.readFileSync('account/index.html','utf8');
+const employeeAction=accountHtml.match(/<a\b[^>]*data-account-action[^>]*href="([^"]+)"/);
+assert.equal(employeeAction?.[1],'https://myapps.microsoft.com/','Employee access must use the exact Microsoft identity destination');
 console.log('Portal brand gate passed: canonical header/footer, reviewed asset order, semantic colours and external identity-provider access.');
