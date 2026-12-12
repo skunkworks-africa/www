@@ -64,6 +64,7 @@ resource app 'Microsoft.App/containerApps@2025-01-01' = {
           resources: { cpu: json('0.25'), memory: '0.5Gi' }
           env: concat([
             { name: 'PORT', value: '3000' }
+            { name: 'TRUST_AZURE_PROXY', value: 'true' }
             { name: 'ENTRA_TENANT_ID', value: tenantId }
             { name: 'ENTRA_AUDIENCE', value: audience }
             { name: 'ENTRA_ALLOWED_USER_IDS', value: allowedUserIds }

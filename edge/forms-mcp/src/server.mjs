@@ -1,4 +1,5 @@
 import express from 'express';
+import { rateLimit } from 'express-rate-limit';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
@@ -23,6 +24,10 @@ export function createApp({ env = process.env, fetcher = fetch, verifyToken } = 
   const app = express();
   let signingKeys;
   app.disable('x-powered-by');
+  // Azure Container Apps ingress is the single trusted reverse-proxy hop.
+  if (env.TRUST_AZURE_PROXY === 'true') app.set('trust proxy', 1);
+  const mcpRateLimit = rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: 'draft-8', legacyHeaders: false });
+  const intakeRateLimit = rateLimit({ windowMs: 60_000, limit: 10, standardHeaders: 'draft-8', legacyHeaders: false });
   app.use(express.json({ limit: '16kb', strict: true }));
   app.use((req, res, next) => {
     res.set('Cache-Control', 'no-store');
@@ -64,7 +69,7 @@ export function createApp({ env = process.env, fetcher = fetch, verifyToken } = 
     res.set({ 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' });
     res.sendStatus(204);
   });
-  app.post('/api/public/enquiries', async (req, res) => {
+  app.post('/api/public/enquiries', intakeRateLimit, async (req, res) => {
     const origin = req.get('origin');
     if (!publicOrigins.has(origin)) return res.status(403).json({ error: 'Origin not allowed' });
     res.set({ 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
@@ -116,7 +121,7 @@ export function createApp({ env = process.env, fetcher = fetch, verifyToken } = 
     }
   }
 
-  app.post('/mcp', authenticate, async (req, res) => {
+  app.post('/mcp', mcpRateLimit, authenticate, async (req, res) => {
     const server = new McpServer({ name: 'skunkworks-forms', version: '0.1.0' });
     server.registerTool('submit_form_enquiry', {
       description: 'Submit a consented enquiry to the Skunkworks Forms operations workspace. Use the same idempotency key for retries.',

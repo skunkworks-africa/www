@@ -34,6 +34,17 @@ test('a valid token for another user cannot access MCP', async () => {
   assert.equal(calls.length, 0);
 });
 
+test('MCP limits repeated requests before authentication', async () => {
+  const limited = createApp({ env, fetcher, verifyToken }).listen(0, '127.0.0.1');
+  await new Promise(resolve => limited.once('listening', resolve));
+  try {
+    const url = `http://127.0.0.1:${limited.address().port}/mcp`;
+    let response;
+    for (let i = 0; i < 61; i++) response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    assert.equal(response.status, 429);
+  } finally { await new Promise(resolve => limited.close(resolve)); }
+});
+
 test('OAuth resource metadata describes the configured public endpoint', async () => {
   const response = await fetch(base + '/.well-known/oauth-protected-resource/mcp');
   assert.equal(response.status, 200);
