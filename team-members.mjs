@@ -185,7 +185,7 @@ export const members = [
     "name": "Colani Siguca Gembe",
     "initials": "CG",
     "title": "Systems Analyst | IT Operations & Business Analysis",
-    "group": "Professional network · Eswatini",
+    "group": "Professional network",
     "kind": "professional-contact",
     "summary": "IT professional with more than seven years of reported experience in systems analysis, service operations, telecommunications and financial services.",
     "biography": "Colani's supplied professional résumé describes systems analysis, requirements management, integration testing and operational support at FNB Connect and MTN Eswatini.",
