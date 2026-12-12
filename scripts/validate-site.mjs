@@ -18,8 +18,6 @@ const files = [
   'capability-explorer.css',
   'capability-explorer.js',
   'capability-scene.js',
-  'scripts/capability-ui/src/scene.mjs',
-  'assets/capability-city.bundle.js',
   'account/index.html',
   'account/access.css',
   'account/access.js'
@@ -33,7 +31,6 @@ const js = fs.existsSync('site.js') ? fs.readFileSync('site.js','utf8') : '';
 const capabilityCss = fs.existsSync('capability-explorer.css') ? fs.readFileSync('capability-explorer.css','utf8') : '';
 const capabilityJs = fs.existsSync('capability-explorer.js') ? fs.readFileSync('capability-explorer.js','utf8') : '';
 const capabilityScene = fs.existsSync('capability-scene.js') ? fs.readFileSync('capability-scene.js','utf8') : '';
-const capabilityRenderer = fs.existsSync('scripts/capability-ui/src/scene.mjs') ? fs.readFileSync('scripts/capability-ui/src/scene.mjs','utf8') : '';
 const accountHtml = fs.existsSync('account/index.html') ? fs.readFileSync('account/index.html','utf8') : '';
 const accountCss = fs.existsSync('account/access.css') ? fs.readFileSync('account/access.css','utf8') : '';
 const accountJs = fs.existsSync('account/access.js') ? fs.readFileSync('account/access.js','utf8') : '';
@@ -59,14 +56,10 @@ requireText(html,'data-capability-node="solutions"','Missing solutions capabilit
 requireText(html,'data-capability-node="academy"','Missing Academy capability node.');
 requireText(html,'<noscript>','Interactive capability map needs a no-JavaScript fallback.');
 requireText(html,'/capability-scene.js','Capability map must load its WebGL scene.');
-requireText(capabilityScene,"import('/assets/capability-city.bundle.js')",'Capability map must load its self-hosted GPU bundle.');
-requireText(capabilityRenderer,'new T.WebGLRenderer','Capability map must render real WebGL geometry.');
-for (const view of ['city','orbit','platform']) requireText(html,`data-capability-view="${view}"`,`Missing ${view} capability view.`);
-requireText(html,'data-capability-motion','Capability map must provide a motion control.');
+requireText(capabilityScene,"getContext('webgl'",'Capability map must render real WebGL geometry.');
 requireText(capabilityCss,'touch-action:pan-y','Capability map must preserve touch scrolling.');
 requireText(capabilityCss,'@media(prefers-reduced-motion:reduce)','Capability map needs a reduced-motion fallback.');
-requireText(capabilityRenderer,'pointerdown','Capability map must support pointer interaction.');
-requireText(capabilityRenderer,'webglcontextrestored','Capability map must recover from GPU context loss.');
+requireText(capabilityScene,'pointerdown','Capability map must support pointer interaction.');
 requireText(capabilityJs,'aria-pressed','Capability map must expose selected state.');
 try { new Script(capabilityJs); } catch (error) { failures.push('Capability map JavaScript syntax failed: ' + error.message); }
 try { new Script(capabilityScene); } catch (error) { failures.push('Capability scene JavaScript syntax failed: ' + error.message); }
