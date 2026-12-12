@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex,follow">
+  <meta name="description" content="Choose the right Skunkworks account access route for employee, customer, partner or Academy sign-in.">
+  <link rel="canonical" href="https://www.skunkworks.africa/account/">
+  <link rel="icon" href="/assets/favicon-black.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script src="/theme-init.js"></script>
+  <link rel="stylesheet" href="/assets/brand-navigation-tokens.css">
+  <link rel="stylesheet" href="/account/portal.css">
+  <link rel="stylesheet" href="/account/access.css">
+  <title>My Skunkworks | Account access</title>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="portal-header">
+    <div class="portal-header-inner">
+      <a class="portal-brand" href="/" aria-label="Skunkworks Africa home">
+        <img class="sk-light-logo" src="/assets/logo-black-header.png" alt="" width="36" height="36">
+        <img class="sk-dark-logo" src="/assets/logo-white-header.png" alt="" width="36" height="36">
+        <span>Skunkworks<small>Africa</small></span>
+      </a>
+      <nav aria-label="Account navigation"><a href="/">Home</a> · <a href="#account-types">Choose account</a></nav>
+    </div>
+  </header>
+
+  <main id="main" class="account-shell" data-account-access>
+    <section class="account-intro" aria-labelledby="account-title">
+      <p class="portal-kicker">My Skunkworks</p>
+      <h1 id="account-title">Start with the right account.</h1>
+      <p class="portal-lead">Choose your relationship with Skunkworks. We will take you to the appropriate secure sign-in or access route.</p>
+    </section>
+
+    <nav class="account-types" id="account-types" aria-label="Choose your Skunkworks account type">
+      <a href="/account/?destination=employee" data-account-choice="employee">Employee</a>
+      <a href="/account/?destination=customer" data-account-choice="customer">Customer</a>
+      <a href="/account/?destination=partner" data-account-choice="partner">Partner</a>
+      <a href="/account/?destination=academy" data-account-choice="academy">Academy</a>
+    </nav>
+
+    <section class="account-access-card" aria-live="polite" aria-labelledby="account-access-title">
+      <p class="portal-kicker" data-account-kicker>Employee access</p>
+      <h2 id="account-access-title" data-account-title>Continue to Microsoft 365</h2>
+      <p class="account-access-copy" data-account-copy>Use your Skunkworks work account to continue to Microsoft 365 and approved employee applications.</p>
+      <a class="portal-button primary" data-account-action href="https://myapps.microsoft.com/">Continue to Microsoft 365</a>
+      <p class="account-access-note" data-account-note>You will continue to Microsoft’s secure sign-in experience. Skunkworks never asks for your password on this page.</p>
+    </section>
+
+    <section class="account-assurance" aria-label="Account access assurance">
+      <div><strong>Choose first</strong><span>Your selected account type determines the correct access route.</span></div>
+      <div><strong>Sign in securely</strong><span>Credentials are entered only with the relevant identity provider.</span></div>
+      <div><strong>Access by role</strong><span>Customer and partner records remain restricted to authorised contacts.</span></div>
+    </section>
+  </main>
+
+  <footer>Skunkworks Africa · <a href="/#contact">Help and support</a></footer>
+  <script type="module" src="/account/access.js"></script>
+</body>
+</html>
