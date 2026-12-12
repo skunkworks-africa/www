@@ -1,0 +1,55 @@
+/* Skunkworks Interactive: scoped to the corporate brand tokens. */
+.interactive-page{background:var(--sk-bg);color:var(--sk-text);font-family:var(--sk-font)}
+.interactive-page .ix-shell{width:min(100% - 2rem,1200px);margin-inline:auto}
+.interactive-page .ix-hero{background:var(--sk-group-carbon);color:var(--sk-group-white);padding:clamp(2rem,6vw,5rem) 0}
+.interactive-page .ix-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,3rem);align-items:center}
+.interactive-page .ix-breadcrumb{font-size:.85rem;margin-bottom:2rem}
+.interactive-page .ix-breadcrumb a{color:inherit;text-decoration:underline}
+.interactive-page .ix-kicker{font-size:.76rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--sk-muted);line-height:1.5}
+.interactive-page .ix-hero .ix-kicker{color:var(--sk-group-warm-gray)}
+.interactive-page h1{font-size:clamp(2.7rem,6.2vw,5.1rem);letter-spacing:-.055em;line-height:1.03;margin:.7rem 0 1.5rem;color:inherit}
+.interactive-page h2{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.035em;line-height:1.13;margin:.5rem 0 1rem}
+.interactive-page h3{font-size:1.35rem;line-height:1.25;margin:.65rem 0}
+.interactive-page p{line-height:1.65}
+.interactive-page .ix-lead{font-size:clamp(1.15rem,2vw,1.5rem);font-weight:600;line-height:1.45}
+.interactive-page .ix-figure{margin:0;min-width:0}
+.interactive-page .ix-figure img{display:block;width:100%;height:auto;border:1px solid var(--sk-group-warm-gray);border-radius:var(--sk-radius)}
+.interactive-page .ix-figure figcaption{font-size:.75rem;color:var(--sk-group-warm-gray);margin-top:.5rem}
+.interactive-page .ix-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem}
+.interactive-page .ix-button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.75rem 1.2rem;border:1px solid transparent;border-radius:var(--sk-radius);font-weight:700;text-decoration:none;line-height:1.4;max-width:100%}
+.interactive-page .ix-primary{background:var(--sk-group-white);color:var(--sk-group-carbon);border-color:var(--sk-group-white)}
+.interactive-page .ix-secondary{background:transparent;border-color:var(--sk-group-white);color:var(--sk-group-white)}
+.interactive-page .ix-section{padding-block:clamp(2.5rem,6vw,5rem)}
+.interactive-page .ix-intro{max-width:74ch;color:var(--sk-muted);margin-bottom:2rem}
+.interactive-page .ix-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
+.interactive-page .ix-card{display:flex;flex-direction:column;min-width:0;border:1px solid var(--sk-border);border-radius:var(--sk-radius);overflow:hidden;background:var(--sk-layer);scroll-margin-top:6rem}
+.interactive-page .ix-card img{width:100%;height:auto;display:block;aspect-ratio:320/190}
+.interactive-page .ix-card-copy{padding:1.25rem;display:flex;flex-direction:column;flex:1}
+.interactive-page .ix-card-copy p{color:var(--sk-muted);margin:.5rem 0}
+.interactive-page .ix-card-copy .ix-hook{font-weight:650;color:var(--sk-text)}
+.interactive-page .ix-link{font-weight:700;color:var(--sk-text);text-decoration:underline;text-underline-offset:.2em;margin-top:auto;padding-top:1.2rem;min-height:44px}
+.interactive-page .ix-band{background:var(--sk-surface);border-block:1px solid var(--sk-border)}
+.interactive-page .ix-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}
+.interactive-page .ix-three article{border-top:3px solid var(--sk-control-border);padding-top:1rem}
+.interactive-page .ix-cta{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;background:var(--sk-group-carbon);color:var(--sk-group-white);padding:clamp(1.25rem,4vw,2.5rem);border-radius:var(--sk-radius)}
+.interactive-page .ix-cta h3{font-size:1.7rem;color:inherit}
+.interactive-page .ix-cta p{max-width:60ch}
+.interactive-page .ix-button:focus-visible,.interactive-page .ix-link:focus-visible,.interactive-page .ix-breadcrumb a:focus-visible{outline:3px solid var(--sk-focus);outline-offset:4px}
+.interactive-page .ix-hero a:focus-visible,.interactive-page .ix-cta a:focus-visible{outline-color:var(--sk-group-white)}
+.interactive-page .ix-button:hover,.interactive-page .ix-link:hover{text-decoration:underline}
+@media(max-width:900px){.interactive-page .ix-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.interactive-page .ix-hero-grid,.interactive-page .ix-grid,.interactive-page .ix-three{grid-template-columns:minmax(0,1fr)}.interactive-page .ix-cta{flex-direction:column;align-items:flex-start}.interactive-page .ix-actions .ix-button{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){.interactive-page main *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Release 2: navigable product previews and platform directory. */
+.interactive-page .ix-directory{padding-block:1.75rem;border-bottom:1px solid var(--sk-border)}
+.interactive-page .ix-directory h2{font-size:clamp(1.25rem,2.5vw,1.75rem)}
+.interactive-page .ix-directory nav{display:flex;flex-wrap:wrap;gap:.5rem 1rem}
+.interactive-page .ix-directory a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.2em;color:var(--sk-text)}
+.interactive-page .ix-preview{margin-top:1rem;padding-top:.75rem;border-top:1px solid var(--sk-border)}
+.interactive-page .ix-preview button{min-height:44px;width:100%;padding:.6rem .7rem;background:var(--sk-bg);color:var(--sk-text);border:1px solid var(--sk-control-border);border-radius:var(--sk-radius);font:inherit;font-weight:650;text-align:left;cursor:pointer}
+.interactive-page .ix-preview button[aria-pressed=true]{background:var(--sk-action);color:var(--sk-on-action);border-color:var(--sk-action)}
+.interactive-page .ix-preview button:focus-visible,.interactive-page .ix-directory a:focus-visible{outline:3px solid var(--sk-focus);outline-offset:3px}
+.interactive-page .ix-preview-status{font-size:.85rem;min-height:2.8em}
+.interactive-page .ix-card .ix-demo-link{margin-top:.25rem}
+.interactive-page .ix-card .ix-personalise,.interactive-page .ix-card .ix-demo-link~.ix-link{margin-top:0;padding-top:.5rem}

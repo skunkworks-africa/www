@@ -2,8 +2,10 @@
   "version": 1,
   "canonicalHosts": {
     "corporate": "https://www.skunkworks.africa",
+    "namibia": "https://www.skunkworksna.com",
     "store": "https://store.skunkworks.africa",
-    "academy": "https://www.skunkworksacademy.com"
+    "academy": "https://www.skunkworksacademy.com",
+    "brand": "https://brand.skunkworks.africa"
   },
   "rules": [
     "Corporate identity, services, solutions and company content belong on www.skunkworks.africa.",
@@ -87,6 +89,82 @@
       "url": "/tools/windows-server-licensing-calculator/",
       "surface": "corporate",
       "purpose": "Windows Server 2025 physical and virtual core sizing, multi-host licence packs and quote requests"
+    },
+    {
+      "label": "Skunkworks Interactive",
+      "url": "/interactive/",
+      "surface": "corporate",
+      "purpose": "Interactive web experiences and scoped service enquiries"
+    },
+    {
+      "label": "Business in a Box",
+      "url": "/business-in-a-box/",
+      "surface": "corporate",
+      "purpose": "Business packages, custom service selection and quote enquiries"
+    }
+  ],
+  "interactiveDiscovery": {
+    "origin": "https://interactive.skunkworks.africa",
+    "corporateGateway": "/interactive/",
+    "manifest": "https://interactive.skunkworks.africa/ecosystem-manifest.json",
+    "search": "https://interactive.skunkworks.africa/search-index.json",
+    "sitemap": "https://interactive.skunkworks.africa/sitemap.xml",
+    "releaseGate": "Verify dedicated platform production URLs before merging gateway links",
+    "destinations": [
+      {
+        "card": "showrooms",
+        "url": "https://interactive.skunkworks.africa/solutions/virtual-showrooms/",
+        "builder": "https://interactive.skunkworks.africa/builder/?template=automotive"
+      },
+      {
+        "card": "local-commerce",
+        "url": "https://interactive.skunkworks.africa/solutions/interactive-catalogues/",
+        "builder": "https://interactive.skunkworks.africa/builder/?template=local-retail"
+      },
+      {
+        "card": "property",
+        "url": "https://interactive.skunkworks.africa/solutions/business-visualisation/",
+        "builder": "https://interactive.skunkworks.africa/builder/?template=estate-management"
+      },
+      {
+        "card": "operations",
+        "url": "https://interactive.skunkworks.africa/solutions/operational-dashboards/",
+        "builder": "https://interactive.skunkworks.africa/builder/?template=logistics"
+      },
+      {
+        "card": "infrastructure",
+        "url": "https://interactive.skunkworks.africa/solutions/digital-twins/",
+        "builder": "https://interactive.skunkworks.africa/builder/?template=telecommunications"
+      },
+      {
+        "card": "health",
+        "url": "https://interactive.skunkworks.africa/industries/healthcare/",
+        "builder": "https://interactive.skunkworks.africa/builder/?template=healthcare"
+      },
+      {
+        "card": "marketing",
+        "url": "https://interactive.skunkworks.africa/industries/events-and-hospitality/",
+        "builder": "https://interactive.skunkworks.africa/builder/?template=events-and-hospitality"
+      },
+      {
+        "card": "training",
+        "url": "https://interactive.skunkworks.africa/solutions/training-simulations/",
+        "builder": "https://interactive.skunkworks.africa/builder/?template=education"
+      }
+    ]
+  },
+  "brandResources": [
+    {
+      "label": "Brand design system",
+      "url": "https://brand.skunkworks.africa/",
+      "surface": "brand",
+      "purpose": "Brand identity, components and design guidance"
+    },
+    {
+      "label": "Brand prompt builder",
+      "url": "https://brand.skunkworks.africa/prompt-builder/",
+      "surface": "brand",
+      "purpose": "Brand-aware creative prompts for image editors"
     }
   ]
 }

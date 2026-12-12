@@ -40,3 +40,23 @@ export function matchesMarket(market, query, region, status) {
   return (!region || market.region === region) && (!status || market.status === status)
     && normalize([market.country, market.region, market.status, market.code].join(' ')).includes(normalize(query.trim()));
 }
+
+// URL state is limited to registered market codes and explicit projection preferences.
+export function readMapLink(href, validCodes) {
+  const params = new URL(href).searchParams;
+  const marketValues = params.getAll('market'), modeValues = params.getAll('view');
+  const code = marketValues.length === 1 ? marketValues[0].toUpperCase() : '';
+  const mode = modeValues.length === 1 ? modeValues[0].toLowerCase() : '';
+  return {market: /^[A-Z]{3}$/.test(code) && validCodes.has(code) ? code : null,
+    mode: mode === 'flat' || mode === 'globe' ? mode : 'globe'};
+}
+export function mapLink(href, market, mode, validCodes) {
+  const url = new URL(href);
+  url.searchParams.delete('market');
+  url.searchParams.delete('view');
+  const code = typeof market === 'string' && /^[A-Z]{3}$/.test(market) && validCodes.has(market) ? market : null;
+  if (code) url.searchParams.set('market', code);
+  if (mode === 'flat') url.searchParams.set('view', 'flat');
+  else if (code) url.searchParams.set('view', 'globe');
+  return url.href;
+}

@@ -4,11 +4,15 @@ on:
   pull_request:
     paths:
       - 'global-presence/**'
+      - 'resellers/**'
+      - 'scripts/reseller-ui/**'
       - '.github/workflows/global-presence-map.yml'
   push:
     branches: [main]
     paths:
       - 'global-presence/**'
+      - 'resellers/**'
+      - 'scripts/reseller-ui/**'
       - '.github/workflows/global-presence-map.yml'
 
 permissions:
@@ -23,6 +27,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Map unit, SEO and concurrent delivery checks
+        run: node --test global-presence/map.test.mjs global-presence/load.test.mjs
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
+      - name: Build reseller preview browser integration
+        run: |
+          npm install --prefix scripts/reseller-ui --no-audit --no-fund
+          npm run build --prefix scripts/reseller-ui
       - run: node global-presence/browser.test.mjs

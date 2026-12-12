@@ -1,5 +1,6 @@
-import { markets } from './markets.mjs';
-import { radians, clamp, wrapLon, globeRadius, flatScale, globePoint, mapPoint, clusterPoints, matchesMarket } from './map-math.mjs';
+import { markets, marketEnquiryHref, resellerPreviewHref } from './markets.mjs';
+import { createPanels } from './panels.mjs';
+import { radians, clamp, wrapLon, globeRadius, flatScale, globePoint, mapPoint, clusterPoints, matchesMarket, readMapLink, mapLink } from './map-math.mjs';
 
 const $ = id => document.getElementById(id);
 const viewport = $('gp-viewport'), map = $('gp-map'), toolbar = $('gp-map-toolbar');
@@ -23,6 +24,74 @@ const priority = d => d.status === 'Head office' ? 0 : ['Commercial engagement',
 const marketCodes = new Set(markets.map(m=>m.code));
 let selected = null, visible = [...markets], renderer = null, texture = null, geography = [];
 let ready = false, pending = false, width = 0, height = 0;
+let touchEnabled = false, preferredMode = 'globe';
+const recoveryStatus = $('gp-recovery-status');
+const globeUnavailable = '3D globe is unavailable on this device; the geographic world map still works.';
+const touchButton = $('gp-touch-mode'), visibleCount = $('gp-visible-count');
+const share = $('gp-share'), shareLink = $('gp-share-link'), shareStatus = $('gp-share-status');
+const enquiryLink = $('gp-market-enquiry');
+const marketSite = $('gp-market-site');
+const resellerLinks = [...document.querySelectorAll('[data-gp-reseller]')];
+function showComparedMarket(market){
+  // A comparison stays independent of the current directory filters.
+  if(!visible.some(m=>m.code===market.code)){
+    search.value=region.value=status.value='';
+    filter(true);
+  }
+  chooseMarket(market,true);
+  if(ready)viewport.focus();
+  else countryButtons.get(market.code)?.focus();
+}
+function refreshEnquiry() {
+  const market=markets.find(m=>m.code===selected);
+  marketSite.hidden = !market?.website;
+  if (market?.website) {
+    marketSite.href = market.website;
+    marketSite.textContent = 'Visit Skunkworks ' + market.country;
+  } else {
+    marketSite.removeAttribute('href');
+    marketSite.textContent = '';
+  }
+  enquiryLink.setAttribute('href',marketEnquiryHref(market?.code)||'/#contact');
+  enquiryLink.textContent=market?'Email sales about '+market.country+' →':'Enquire about local availability →';
+  for (const link of resellerLinks) {
+    link.setAttribute('href',resellerPreviewHref(market?.code)||'/resellers/');
+    link.textContent=market?'Reseller preview for '+market.country:'Explore reseller programme preview';
+  }
+}
+function refreshShare() {
+  refreshEnquiry();
+  panels.refresh();
+  share.hidden = !selected;
+  const href = selected ? mapLink(new URL(location.pathname,location.origin).href,selected,preferredMode,marketCodes) : null;
+  if (shareLink.getAttribute('href') === href) return;
+  shareStatus.textContent = '';
+  if (href) shareLink.setAttribute('href',href);
+  else shareLink.removeAttribute('href');
+}
+function syncHistory(method) {
+  refreshShare();
+  const href = mapLink(location.href,selected,preferredMode,marketCodes);
+  if (href === location.href) return;
+  try { history[method](history.state,'',href); }
+  catch (error) { console.warn('Could not update the map URL.',error); }
+}
+$('gp-copy-link').addEventListener('click',async()=>{
+  const href=shareLink.getAttribute('href');
+  if(!href)return;
+  let copied=false;
+  try { await navigator.clipboard.writeText(href); copied=true; } catch {}
+  if(shareLink.getAttribute('href')===href){
+    shareStatus.textContent=copied?'Market link copied.':'Copy the market link using your browser’s link menu.';
+  }
+});
+function setTouch(enabled) {
+  touchEnabled = enabled;
+  viewport.classList.toggle('gp-touch-enabled', enabled);
+  touchButton.setAttribute('aria-pressed', String(enabled));
+  touchButton.textContent = enabled ? 'Release touch map' : 'Enable touch map';
+}
+touchButton.addEventListener('click', () => setTouch(!touchEnabled));
 
 function selectMarket(d, recenter = false) {
   selected = d.code;
@@ -30,10 +99,12 @@ function selectMarket(d, recenter = false) {
   list.replaceChildren();
   for (const [code, b] of countryButtons) b.setAttribute('aria-pressed', String(code === selected));
   if (ready && recenter) {
-    view.lon = d.lon; view.lat = d.lat; view.zoom = Math.max(view.zoom, 1.65);
+    view.lon = d.lon; view.lat = d.lat; setZoom(Math.max(view.zoom, 1.65));
   }
+  refreshShare();
   if (ready) schedule();
 }
+function chooseMarket(d,recenter=false){selectMarket(d,recenter);syncHistory('pushState');}
 function showCluster(group) {
   selected = null;
   for (const b of countryButtons.values()) b.setAttribute('aria-pressed','false');
@@ -42,7 +113,7 @@ function showCluster(group) {
   for (const {market} of group) {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = market.country;
-    b.addEventListener('click', () => selectMarket(market, true));
+    b.addEventListener('click', () => { chooseMarket(market, true); viewport.focus({preventScroll:true}); });
     list.append(b);
   }
   // Circular mean avoids incorrect centering near the antimeridian.
@@ -51,6 +122,7 @@ function showCluster(group) {
   view.lon = Math.atan2(y,x)/radians;
   view.lat = group.reduce((s,p)=>s+p.market.lat,0)/group.length;
   setZoom(view.zoom*1.4);
+  syncHistory('pushState');
   viewport.focus({preventScroll:true});
 }
 for (const [i,d] of markets.entries()) {
@@ -60,7 +132,7 @@ for (const [i,d] of markets.entries()) {
   b.type = 'button'; b.textContent = d.country;
   b.setAttribute('aria-label','View '+d.country+' market details');
   b.setAttribute('aria-pressed','false');
-  b.addEventListener('click',()=>{selectMarket(d,true); if(ready) viewport.scrollIntoView({block:'center',behavior:'instant'});});
+  b.addEventListener('click',()=>{chooseMarket(d,true); if(ready) viewport.scrollIntoView({block:'center',behavior:'instant'});});
   cell.replaceChildren(b); countryButtons.set(d.code,b);
 }
 function filter(reset = false) {
@@ -73,20 +145,36 @@ function filter(reset = false) {
     detail.textContent = visible.length ? 'Select a country marker or a country in the directory.' : 'No matching markets. Change or reset your filters.';
     for(const b of countryButtons.values()) b.setAttribute('aria-pressed','false');
   }
-  if (!ready) return;
-  if (reset) resetView();
-  else if (visible.length===1) {
+  if (reset && ready) resetView();
+  else if (!reset && visible.length===1) {
     selectMarket(visible[0],true);
-  } else if (region.value && regions[region.value]) {
-    [view.lon,view.lat,view.zoom]=regions[region.value];
+  } else if (ready && region.value && regions[region.value]) {
+    const [lon,lat,zoom]=regions[region.value]; view.lon=lon; view.lat=lat; setZoom(zoom);
   }
-  schedule();
+  refreshShare();
+  if(ready)schedule();
 }
 controls.hidden=false;
-search.addEventListener('input',()=>filter());
-region.addEventListener('change',()=>filter());
-status.addEventListener('change',()=>filter());
-$('gp-reset').addEventListener('click',()=>{search.value=region.value=status.value='';filter(true);});
+const filterChanged=()=>{filter();syncHistory('replaceState');};
+search.addEventListener('input',filterChanged);
+region.addEventListener('change',filterChanged);
+status.addEventListener('change',filterChanged);
+$('gp-reset').addEventListener('click',()=>{search.value=region.value=status.value='';filter(true);syncHistory('pushState');});
+function applyMapLink(){
+  const state=readMapLink(location.href,marketCodes);
+  preferredMode=state.mode;
+  search.value=region.value=status.value='';
+  if(ready)switchMode(preferredMode);
+  filter(true);
+  const market=markets.find(d=>d.code===state.market);
+  if(market)selectMarket(market,true);
+  refreshShare();
+}
+window.addEventListener('popstate',()=>{
+  const state=readMapLink(location.href,marketCodes);
+  // Unrelated hash or history changes should not reset the map's transient filters.
+  if(state.market!==selected||state.mode!==preferredMode)applyMapLink();
+});
 
 function makeTexture(features) {
   const canvas=document.createElement('canvas'); canvas.width=2048; canvas.height=1024;
@@ -203,7 +291,7 @@ const makePin=()=>{
   b.addEventListener('click',()=>{
     if(!pin.group)return;
     if(pin.group.members.length>1)showCluster(pin.group.members);
-    else selectMarket(pin.group.members[0].market);
+    else chooseMarket(pin.group.members[0].market);
   });
   return pin;
 };
@@ -212,7 +300,8 @@ function inViewport(p,w,h){return p&&p.x>=17&&p.x<=w-17&&p.y>=17&&p.y<=h-26;}
 function drawPins(w,h) {
   const sorted=[...visible].sort((a,b)=>(a.code===selected?-1:priority(a))-(b.code===selected?-1:priority(b)));
   const points=sorted.map(m=>{const p=mapPoint(m,view,w,h);return p?{...p,market:m}:null;}).filter(p=>inViewport(p,w,h));
-  const groups=clusterPoints(points,w<600?34:39);
+  const groups=clusterPoints(points,w<600?44:44);
+  visibleCount.textContent = points.length + ' of ' + visible.length + ' matching markets in view';
   const occupied=groups.map(g=>({x:g.x-19,y:g.y-19,w:38,h:38}));
   const intersects=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
   const used=new Set();
@@ -274,8 +363,21 @@ function switchMode(mode, reset=true){
   $('gp-map-mode-label').textContent=view.mode==='globe'?'GEOGRAPHIC GLOBE':'WORLD MAP';
   if(reset)resetView();else schedule();
 }
-globeButton.addEventListener('click',()=>switchMode('globe'));
-flatButton.addEventListener('click',()=>switchMode('flat'));
+function changeProjection(mode) {
+  // Keep the requested projection separate from temporary WebGL fallback.
+  preferredMode=mode;
+  if (mode==='flat'&&!renderer&&view.mode==='flat'){syncHistory('pushState');return;}
+  if (renderer) recoveryStatus.textContent='';
+  switchMode(mode, false);
+  const market = visible.find(d => d.code === selected);
+  if (market) selectMarket(market, true);
+  else if (region.value && regions[region.value]) {
+    const [lon,lat,zoom]=regions[region.value]; view.lon=lon; view.lat=lat; setZoom(zoom);
+  } else resetView();
+  syncHistory('pushState');
+}
+globeButton.addEventListener('click',()=>changeProjection('globe'));
+flatButton.addEventListener('click',()=>changeProjection('flat'));
 $('gp-zoom-in').addEventListener('click',()=>setZoom(view.zoom*1.3));
 $('gp-zoom-out').addEventListener('click',()=>setZoom(view.zoom/1.3));
 $('gp-home-view').addEventListener('click',resetView);
@@ -295,7 +397,7 @@ const pointers=new Map();
 let previousDistance=0;
 const distance=()=>{const [a,b]=[...pointers.values()];return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0;};
 viewport.addEventListener('pointerdown',e=>{
-  if(!ready||e.target.closest('button')||(e.pointerType==='mouse'&&e.button!==0))return;
+  if(!ready||e.target.closest('button')||(e.pointerType==='mouse'&&e.button!==0)||(e.pointerType==='touch'&&!touchEnabled))return;
   viewport.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   previousDistance=distance();viewport.classList.add('is-dragging');
 });
@@ -319,8 +421,33 @@ viewport.addEventListener('keydown',e=>{
 if('ResizeObserver' in window)new ResizeObserver(schedule).observe(viewport);
 else window.addEventListener('resize',schedule);
 globeCanvas.addEventListener('webglcontextlost',e=>{
-  e.preventDefault();renderer=null;globeButton.disabled=true;
-  if(ready)switchMode('flat');
+  e.preventDefault();
+  const moveFocus=document.activeElement===globeButton;
+  renderer=null;globeButton.disabled=true;
+  globeButton.title='3D globe temporarily unavailable.';
+  if(ready){
+    switchMode('flat',false);
+    recoveryStatus.textContent='3D globe temporarily unavailable. The world map and market directory remain available.';
+    if(moveFocus)flatButton.focus({preventScroll:true});
+  }
+});
+globeCanvas.addEventListener('webglcontextrestored',()=>{
+  if(!ready||!texture)return;
+  renderer=null;
+  try{renderer=createGlobe(globeCanvas,texture);}catch(e){console.warn('Globe recovery failed; using world map.',e);}
+  globeButton.disabled=!renderer;
+  if(renderer){
+    globeButton.removeAttribute('title');
+    if(preferredMode==='globe'){
+      switchMode('globe',false);
+      recoveryStatus.textContent='3D globe restored.';
+    }else{
+      recoveryStatus.textContent='3D globe is available again. Continue using the world map or choose 3D globe.';
+    }
+  }else{
+    globeButton.title=globeUnavailable;
+    recoveryStatus.textContent='3D globe could not be restored. Continue using the world map and market directory.';
+  }
 });
 async function init(){
   try{
@@ -332,13 +459,20 @@ async function init(){
     texture=makeTexture(geography);
     try{renderer=createGlobe(globeCanvas,texture);}catch(e){console.warn('Globe unavailable; using world map.',e);}
     globeButton.disabled=!renderer;
-    if(!renderer)globeButton.title='3D globe is unavailable on this device; the geographic world map still works.';
+    if(!renderer){globeButton.title=globeUnavailable;recoveryStatus.textContent=globeUnavailable;}
     ready=true;toolbar.hidden=false;message.hidden=true;
-    switchMode(renderer?'globe':'flat');filter();
+    switchMode(preferredMode);filter();
+    const market=markets.find(d=>d.code===selected);
+    if(market)selectMarket(market,true);
   }catch(e){
     console.warn('Global presence map unavailable.',e);
     message.textContent='The geographic map is unavailable. The complete searchable country directory remains available below.';
+    visibleCount.textContent='Map unavailable — use the directory.';
     viewport.style.touchAction='auto';
   }
 }
+const panels=createPanels({getSelected:()=>selected,onShowMarket:showComparedMarket});
+applyMapLink();
+// Canonicalise invalid or repeated map parameters without adding a history entry.
+if(new URL(location.href).searchParams.has('market')||new URL(location.href).searchParams.has('view'))syncHistory('replaceState');
 init();

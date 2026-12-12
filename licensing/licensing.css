@@ -21,14 +21,14 @@
 .licensing-page .sk-nav-dialog a[aria-current] { font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .licensing-page .lic-hero {
   --sk-text: var(--sk-group-white);
-  --sk-muted: var(--sk-group-steel-gray);
-  --sk-action: var(--sk-group-skunk-blue);
-  --sk-on-action: var(--sk-group-white);
+  --sk-muted: var(--sk-group-warm-gray);
+  --sk-action: var(--sk-group-white);
+  --sk-on-action: var(--sk-group-carbon);
   --sk-focus: var(--sk-group-white);
-  background: var(--sk-group-ink-navy);
+  background: var(--sk-group-carbon);
   color: var(--sk-text);
   padding-block: var(--sk-space-8) var(--sk-space-16);
-  border-bottom: var(--sk-space-1) solid var(--sk-group-signal-orange);
+  border-bottom: var(--sk-space-1) solid var(--sk-group-warm-gray);
 }
 .licensing-page .lic-hero .eyebrow,
 .licensing-page .lic-hero .lead { color: var(--sk-muted); }
@@ -106,14 +106,14 @@
 .licensing-page .lic-hero .sk-button.secondary { border-color: var(--sk-text); }
 .licensing-page .lic-hero .sk-button:hover {
   opacity: 1;
-  background: var(--sk-group-white);
-  color: var(--sk-group-ink-navy);
-  border-color: var(--sk-group-white);
+  background: var(--sk-group-warm-white);
+  color: var(--sk-group-carbon);
+  border-color: var(--sk-group-warm-white);
 }
 .licensing-page .lic-note {
   display: block;
   color: var(--sk-muted);
-  border-left-color: var(--sk-group-skunk-blue);
+  border-left-color: var(--sk-control-border);
   margin-top: var(--sk-space-6);
   overflow-wrap: anywhere;
 }

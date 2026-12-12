@@ -1,0 +1,16 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "AzureWebJobsStorage": "",
+    "PRIVATE_PROFILE_TENANT_ID": "",
+    "PRIVATE_PROFILE_API_AUDIENCE": "",
+    "PRIVATE_PROFILE_API_SCOPE": "Profile.Read",
+    "PRIVATE_PROFILE_SPA_CLIENT_ID": "d5cff578-a135-4fc9-b884-45677ec05b1c",
+    "CARINA_ENTRA_OBJECT_ID": "",
+    "PRIVATE_PROFILE_ALLOWED_ORIGIN": "https://skunkworks.africa",
+    "PRIVATE_PROFILE_KEY_VAULT_URL": "",
+    "PRIVATE_PROFILE_SECRET_NAME": "Carina-Professional-Profile",
+    "PRIVATE_PROFILE_MANAGED_IDENTITY_CLIENT_ID": ""
+  }
+}

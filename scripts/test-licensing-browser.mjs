@@ -25,7 +25,17 @@ try {
           await page.locator('.swa-global-footer').waitFor({ state: 'visible' });
           const expectedBg = colorScheme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(17, 17, 17)';
           assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor), expectedBg, label + ' body theme');
-          assert.equal(await page.locator('.lic-hero').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(3, 3, 58)', label + ' brand hero');
+          assert.equal(await page.locator('.lic-hero').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(17, 17, 17)', label + ' neutral brand hero');
+          const hero = page.locator('.lic-hero');
+          const action = hero.locator('.sk-button:not(.secondary)').first();
+          assert.equal(await hero.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)',label+' inverse text');
+          assert.equal(await action.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)',label+' neutral primary action');
+          assert.equal(await action.evaluate(el=>getComputedStyle(el).color),'rgb(17, 17, 17)',label+' paired action foreground');
+          await action.focus();
+          assert.equal(await action.evaluate(el=>getComputedStyle(el).outlineColor),'rgb(255, 255, 255)',label+' inverse keyboard focus');
+          assert.equal(await action.evaluate(el=>getComputedStyle(el).outlineWidth),'3px',label+' visible inverse focus');
+          await action.hover();
+          assert.equal(await action.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(247, 247, 245)',label+' neutral hover');
           assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), label + ' horizontal overflow');
 
           const headerControls = await page.locator('.sk-global-header .sk-icon, .sk-global-header summary').evaluateAll(elements => elements
@@ -68,6 +78,9 @@ try {
           const theme = page.getByRole('button', { name: 'Switch colour theme', exact: true });
           await theme.click();
           assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme === 'light' ? 'dark' : 'light', label + ' theme switch');
+          const switchedBg=colorScheme==='light'?'rgb(17, 17, 17)':'rgb(255, 255, 255)';
+          assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),switchedBg,label+' explicit theme overrides system');
+          assert.equal(await hero.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(17, 17, 17)',label+' fixed neutral inverse panel');
           await theme.click();
           assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme, label + ' theme restored');
 
@@ -91,6 +104,20 @@ try {
           await page.close();
           console.log('PASS ' + label);
         }
+        const interactive = await context.newPage();
+        await interactive.goto(base + '/interactive/', {waitUntil:'load'});
+        const ixLabel=colorScheme+' '+width+' /interactive/';
+        for(const selector of ['.ix-hero','.ix-cta']){
+          const region=interactive.locator(selector).first();
+          assert.equal(await region.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(17, 17, 17)',ixLabel+' '+selector+' background');
+          assert.equal(await region.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)',ixLabel+' '+selector+' foreground');
+        }
+        const ixPrimary=interactive.locator('.ix-hero .ix-primary').first();
+        assert.equal(await ixPrimary.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)',ixLabel+' action');
+        assert.equal(await ixPrimary.evaluate(el=>getComputedStyle(el).color),'rgb(17, 17, 17)',ixLabel+' action foreground');
+        assert.ok(await interactive.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),ixLabel+' horizontal overflow');
+        await interactive.close();
+        console.log('PASS '+ixLabel);
       } finally {
         await context.close();
       }

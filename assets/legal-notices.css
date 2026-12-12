@@ -1,0 +1,24 @@
+.legal-notice {
+  max-inline-size: min(100%, 74ch);
+  padding-block: clamp(var(--sk-space-8), 6vw, var(--sk-space-16));
+  overflow-wrap: anywhere;
+}
+
+.legal-notice h1 {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.1;
+}
+
+.legal-notice h2 {
+  margin-block: var(--sk-space-8) var(--sk-space-3);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+}
+
+.legal-notice p {
+  line-height: 1.65;
+}
+
+.legal-notice a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

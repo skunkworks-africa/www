@@ -1,0 +1,285 @@
+{
+  "description": "Sources for the Business in a Box visual experience. Vendor artwork identifies optional products; it is not a partnership badge or package inclusion claim. Public portraits use published Skunkworks sources or owner-authorised supplied photographs.",
+  "assets": [
+    {
+      "file": "adobe-creative-cloud.svg",
+      "url": "https://www.adobe.com/content/dam/shared/images/product-icons/svg/creative-cloud.svg",
+      "sourcePage": "https://www.adobe.com/creativecloud.html",
+      "note": "Official Adobe Creative Cloud product mark; no package inclusion inferred.",
+      "bytes": 58013,
+      "contentType": "image/svg+xml",
+      "status": "downloaded",
+      "sha256": "027c924fd3b502a18328ebe4f206fdb3d16b14156452f96f91e3a8a09d247c9e",
+      "retrieved": "2026-12-03"
+    },
+    {
+      "file": "adobe-logo.svg",
+      "url": "https://www.adobe.com/federal/assets/svgs/adobe-logo.svg",
+      "sourcePage": "https://www.adobe.com/",
+      "note": "Official Adobe mark; retain original proportions/colours. Optional creative software vendor identification.",
+      "bytes": 1234,
+      "contentType": "image/svg+xml",
+      "status": "downloaded",
+      "sha256": "54213e56d564e8174ec2de6aa5f91907aebadc38215f4c3597d1e9b83cce127a",
+      "retrieved": "2026-12-03"
+    },
+    {
+      "file": "google-docs.svg",
+      "url": "https://www.gstatic.com/images/branding/productlogos/docs_2026/v2/web/192px.svg",
+      "sourcePage": "https://workspace.google.com/",
+      "note": "Official product icon; retain original. Informational product identification.",
+      "bytes": 2033,
+      "contentType": "image/svg+xml",
+      "status": "downloaded",
+      "sha256": "ce8a250ed67fa813f00e2f2be6fcf515b284dbd0c7fa29aab254b1ba8310258c",
+      "retrieved": "2026-12-03"
+    },
+    {
+      "file": "google-drive.svg",
+      "url": "https://www.gstatic.com/images/branding/productlogos/drive_2026/v2/web/192px.svg",
+      "sourcePage": "https://workspace.google.com/",
+      "note": "Official product icon; retain original. Informational product identification.",
+      "bytes": 1293,
+      "contentType": "image/svg+xml",
+      "status": "downloaded",
+      "sha256": "60a6496d705d8bf010ce126469be89889db331622b14d8ae1645a38c2aaa23f5",
+      "retrieved": "2026-12-03"
+    },
+    {
+      "file": "google-gmail.svg",
+      "url": "https://www.gstatic.com/images/branding/productlogos/gmail_2026/v2/web/192px.svg",
+      "sourcePage": "https://workspace.google.com/",
+      "note": "Official product icon; retain original. Informational product identification.",
+      "bytes": 1298,
+      "contentType": "image/svg+xml",
+      "status": "downloaded",
+      "sha256": "0a242131424b796a26247a8edd41d66fa294da6d177897526a19b7e81aedfdb8",
+      "retrieved": "2026-12-03"
+    },
+    {
+      "file": "google-meet.svg",
+      "url": "https://www.gstatic.com/images/branding/productlogos/meet_2026/v2/web/192px.svg",
+      "sourcePage": "https://workspace.google.com/",
+      "note": "Official product icon; retain original. Informational product identification.",
+      "bytes": 1762,
+      "contentType": "image/svg+xml",
+      "status": "downloaded",
+      "sha256": "ae2e86aa009fd7e1952082bff7d4fa9eca8f45ff46d0298800d53c5d6bdcb3b4",
+      "retrieved": "2026-12-03"
+    },
+    {
+      "file": "google-workspace-screen.webp",
+      "url": "https://lh3.googleusercontent.com/WRK2pC4dsC5ZiFieWGo5Qf1nS8kcdfRrdVEqRedWor6rrQVHTBPNkyHQN8R1rHCFBkH9Jo-tPfoshCIf9TXwBVGG71cIyua6I2ro=e365-pa-nu-rw-w768",
+      "sourcePage": "https://workspace.google.com/",
+      "note": "Official Google product demonstration image; source alt Gemini in Gmail helps users suggest replies, summarize emails, and list action items. Label as official platform example, features depend on selected plan.",
+      "bytes": 90218,
+      "contentType": "image/webp",
+      "status": "downloaded",
+      "dimensions": [
+        768,
+        490
+      ],
+      "format": "WEBP",
+      "sha256": "aa1d9cbc66ff6d170256fe2b81d5eeccb0e7c3c7b0693f827279c3604da798ae",
+      "retrieved": "2026-12-03",
+      "width": 768,
+      "height": 490
+    },
+    {
+      "file": "google-workspace-wordmark.svg",
+      "url": "https://workspace.google.com/static/img/google-workspace-logo.svg",
+      "sourcePage": "https://workspace.google.com/",
+      "note": "Official Google Workspace brand SVG if available; retain original.",
+      "bytes": 2847,
+      "contentType": "image/svg+xml",
+      "status": "downloaded",
+      "sha256": "bb6f9e6954cd7dc3562939c35fcfc6d28c97ac8a3a93c2fa6fede6b26b11999c",
+      "retrieved": "2026-12-03"
+    },
+    {
+      "file": "isabel-swart-portrait.webp",
+      "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjHZdrJNWikjA-RgQH6xD1w4LOr8jJ-qLMXBWeT-rr83lC8pMQZFQrCC6o6Hyemj25ozUjIoFe92wXZCvvaSCn-fNJIhoAv4x-HheX_4s5HT1TmemLde2IMx-3pqFax54hRgY1RmaKER73jlZIkcL2fWBpzIwLBQSS-A7ViG2BmKmbIQ-k/s1600/Latest%20Profile%20Pic.png",
+      "sourcePage": "https://blog.skunkworksacademy.com/2026/08/raydo-matthee-tech-skills-gap-interview.html",
+      "note": "Existing public Academy blog team contributor photograph explicitly labelled Isabel Swart; title from current corporate team-members.mjs.",
+      "bytes": 24194,
+      "contentType": "image/png",
+      "status": "downloaded",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "format": "WEBP",
+      "sha256": "e53a8a76d4270f04ec87572444699cb0418e5b8ae0b74dfcc386b6a633d4f736",
+      "retrieved": "2026-12-03",
+      "width": 400,
+      "height": 400,
+      "preparation": "Converted to WebP for delivery; proportional resize to 400 px; no retouching, compositing or generative edits."
+    },
+    {
+      "file": "microsoft-excel.svg",
+      "url": "https://www.microsoft.com/content/dam/microsoft/bade/images/icons/en-us/m365-app-icons-fy26/Excel-Icon-FY26.svg",
+      "sourcePage": "https://www.microsoft.com/en-za/microsoft-365/business",
+      "note": "Official product icon; retain original. App availability depends on selected plan.",
+      "bytes": 4928,
+      "contentType": "image/svg+xml",
+      "status": "downloaded",
+      "sha256": "ff01cdad545c6f1c0bff371c1f1758ad228174520c718c679bd454f6b4fcacf8",
+      "retrieved": "2026-12-03"
+    },
+    {
+      "file": "microsoft-platform-visual.jpg",
+      "url": "https://cdn-dynmedia-1.microsoft.com/is/image/microsoftcorp/747944-work-smarter?resMode=sharp2&op_usm=1.5,0.65,15,0&wid=2000&hei=671&qlt=100&fit=constrain",
+      "sourcePage": "https://www.microsoft.com/en-us/microsoft-365/business",
+      "note": "Official Microsoft product UI example. Source alt: Copilot Chat prompt. Keep legible; describe as product illustration, feature access depends on licence. File extension corrected to actual response format; image bytes unchanged.",
+      "bytes": 200948,
+      "contentType": "image/jpeg",
+      "status": "downloaded",
+      "dimensions": [
+        1000,
+        671
+      ],
+      "format": "JPEG",
+      "usageDecision": "Official conceptual Copilot/app UI montage, not full product screenshot. Caption accordingly.",
+      "sourceFile": "microsoft-copilot-screen.png",
+      "sha256": "a7c808fd7f3d8939e170596a73f0b81ac87b15abcf01a20e9d892c022d56d59d",
+      "retrieved": "2026-12-03",
+      "width": 1000,
+      "height": 671
+    },
+    {
+      "file": "microsoft-powerpoint.svg",
+      "url": "https://www.microsoft.com/content/dam/microsoft/bade/images/icons/en-us/m365-app-icons-fy26/PowerPoint-Icon-FY26.svg",
+      "sourcePage": "https://www.microsoft.com/en-za/microsoft-365/business",
+      "note": "Official product icon; retain original. App availability depends on selected plan.",
+      "bytes": 6088,
+      "contentType": "image/svg+xml",
+      "status": "downloaded",
+      "sha256": "9bdf04481c14b24f419bad93903daff9884ad5a4b957a77241ddc0294ce5b423",
+      "retrieved": "2026-12-03"
+    },
+    {
+      "file": "microsoft-teams.svg",
+      "url": "https://www.microsoft.com/content/dam/microsoft/bade/images/icons/en-us/m365-app-icons-fy26/Teams-Icon-FY26.svg",
+      "sourcePage": "https://www.microsoft.com/en-za/microsoft-365/business",
+      "note": "Official product icon; retain original. Teams requires a plan that includes Teams.",
+      "bytes": 6359,
+      "contentType": "image/svg+xml",
+      "status": "downloaded",
+      "sha256": "6a33d49f19d1be2bcdf86921935a2171e5c18c3b11abe297ca03d5f4f302ba3a",
+      "retrieved": "2026-12-03"
+    },
+    {
+      "file": "microsoft-word.svg",
+      "url": "https://www.microsoft.com/content/dam/microsoft/bade/images/icons/en-us/m365-app-icons-fy26/Word-Icon-FY26.svg",
+      "sourcePage": "https://www.microsoft.com/en-za/microsoft-365/business",
+      "note": "Official product icon; retain original. App availability depends on selected plan.",
+      "bytes": 3867,
+      "contentType": "image/svg+xml",
+      "status": "downloaded",
+      "sha256": "02bf3ae7245c5f4288e5135a31aa27c458e39ae431dc93d2d8847e5a7c123fdf",
+      "retrieved": "2026-12-03"
+    },
+    {
+      "file": "microsoft-wordmark.png",
+      "url": "https://uhf.microsoft.com/images/microsoft/RE1Mu3b.png",
+      "sourcePage": "https://www.microsoft.com/en-za/microsoft-365/business",
+      "note": "Microsoft corporate wordmark; retain proportions and colour. Informational vendor identification; no additional partnership claim.",
+      "bytes": 4054,
+      "contentType": "image/png",
+      "status": "downloaded",
+      "dimensions": [
+        216,
+        46
+      ],
+      "format": "PNG",
+      "sha256": "112fec798b78aa02e102a724b5cb1990c0f909bc1d8b7b1fa256eab41bbc0960",
+      "retrieved": "2026-12-03",
+      "width": 216,
+      "height": 46
+    },
+    {
+      "file": "microsoft-workplace-hero.jpg",
+      "url": "https://cdn-dynmedia-1.microsoft.com/is/image/microsoftcorp/3778011-Explainer-Pro?wid=1200&hei=675&qlt=85&fit=constrain",
+      "sourcePage": "https://www.microsoft.com/en-us/microsoft-365/business",
+      "note": "Official Microsoft workplace campaign photo; person at laptop in warehouse. Illustrative customer workplace, never label as Skunkworks staff.",
+      "bytes": 99236,
+      "contentType": "image/jpeg",
+      "status": "downloaded",
+      "dimensions": [
+        1200,
+        675
+      ],
+      "format": "JPEG",
+      "sha256": "7fb6c0c7b2285105a2e5a4a83191527ffb916e94bfe88573bb452f47fdcce055",
+      "retrieved": "2026-12-03",
+      "width": 1200,
+      "height": 675
+    },
+    {
+      "file": "raydo-matthee-portrait.webp",
+      "sourceFile": "Owner-supplied original portrait (7 December 2026)",
+      "note": "Owner-authorised public website portrait. Cropped and resized directly from the supplied JPEG; no generative retouching. Retain the existing circular layout.",
+      "status": "owner-supplied",
+      "dimensions": [
+        256,
+        256
+      ],
+      "format": "WebP",
+      "bytes": 3998,
+      "contentType": "image/webp",
+      "sha256": "c68873aa1f46e65369825c482663787f4c553fc2108c1d4078b4558849c8953a",
+      "retrieved": "2026-12-07",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "sage-logo.png",
+      "url": "https://raw.githubusercontent.com/skunkworks-academy/www/main/images/sage%20logo.png",
+      "sourcePage": "https://github.com/skunkworks-academy/www/blob/main/images/sage%20logo.png",
+      "note": "Existing first-party Academy vendor mark. Retain original.",
+      "bytes": 4677,
+      "contentType": "image/png",
+      "status": "downloaded",
+      "dimensions": [
+        300,
+        168
+      ],
+      "format": "PNG",
+      "sha256": "4d199a0e4f1d5d6d638d9520eb7c67cf7e14281aeefdd87088edc7bcb1ad68a0",
+      "retrieved": "2026-12-03",
+      "width": 300,
+      "height": 168
+    },
+    {
+      "file": "shopify-builder-screen.webp",
+      "url": "https://shopify-assets.shopifycdn.com/b/shopify-brochure2-assets/d0b1f6e5126a0ca38e7cc76dac995e18.webp?width=800",
+      "sourcePage": "https://www.shopify.com/website/builder",
+      "note": "Official Shopify website builder UI product image. Present as a platform example, not a Skunkworks client project. File extension corrected to actual response format; image bytes unchanged.",
+      "bytes": 48448,
+      "contentType": "image/png",
+      "status": "downloaded",
+      "dimensions": [
+        800,
+        769
+      ],
+      "format": "WEBP",
+      "sourceFile": "shopify-builder-screen.webp",
+      "sha256": "440aabbbbbc7cef8f73abd315f77c63f6b6044672d1e40b0d33e435c34e524a5",
+      "retrieved": "2026-12-03",
+      "width": 800,
+      "height": 769,
+      "preparation": "Converted to WebP for delivery; no retouching, compositing or generative edits."
+    },
+    {
+      "file": "shopify-logo.svg",
+      "url": "https://shopify-assets.shopifycdn.com/shopifycloud/brochure/assets/brand-assets/shopify-logo-primary-logo-456baa801ee66a0a435671082365958316831c9960c480451dd0330bcdae304f.svg",
+      "sourcePage": "https://www.shopify.com/brand-assets",
+      "note": "Official public brand asset; obey logo clear space and minimum 80px wordmark width; do not alter or imply endorsement. Shopify identity only.",
+      "bytes": 3005,
+      "contentType": "image/svg+xml",
+      "status": "downloaded",
+      "sha256": "456baa801ee66a0a435671082365958316831c9960c480451dd0330bcdae304f",
+      "retrieved": "2026-12-03"
+    }
+  ]
+}

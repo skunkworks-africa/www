@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { Script } from 'node:vm';
 
 const files = [
   'index.html',
@@ -13,7 +14,12 @@ const files = [
   'automation/index.html',
   'automation/automation.css',
   'automation/config.js',
-  'automation/app.js'
+  'automation/app.js',
+  'capability-explorer.css',
+  'capability-explorer.js',
+  'account/index.html',
+  'account/access.css',
+  'account/access.js'
 ];
 const failures = [];
 for (const file of files) if (!fs.existsSync(file)) failures.push(`Missing required file: ${file}`);
@@ -21,6 +27,11 @@ for (const file of files) if (!fs.existsSync(file)) failures.push(`Missing requi
 const html = fs.existsSync('index.html') ? fs.readFileSync('index.html','utf8') : '';
 const css = fs.existsSync('styles.css') ? fs.readFileSync('styles.css','utf8') : '';
 const js = fs.existsSync('site.js') ? fs.readFileSync('site.js','utf8') : '';
+const capabilityCss = fs.existsSync('capability-explorer.css') ? fs.readFileSync('capability-explorer.css','utf8') : '';
+const capabilityJs = fs.existsSync('capability-explorer.js') ? fs.readFileSync('capability-explorer.js','utf8') : '';
+const accountHtml = fs.existsSync('account/index.html') ? fs.readFileSync('account/index.html','utf8') : '';
+const accountCss = fs.existsSync('account/access.css') ? fs.readFileSync('account/access.css','utf8') : '';
+const accountJs = fs.existsSync('account/access.js') ? fs.readFileSync('account/access.js','utf8') : '';
 const automationHtml = fs.existsSync('automation/index.html') ? fs.readFileSync('automation/index.html','utf8') : '';
 const automationCss = fs.existsSync('automation/automation.css') ? fs.readFileSync('automation/automation.css','utf8') : '';
 const automationJs = fs.existsSync('automation/app.js') ? fs.readFileSync('automation/app.js','utf8') : '';
@@ -35,6 +46,28 @@ requireText(html,'data-sk-open="sk-search"','Missing global search.');
 requireText(html,'data-sk-theme','Missing theme control.');
 requireText(html,'https://store.skunkworks.africa/','Missing canonical Shopify store link.');
 requireText(html,'https://www.skunkworksacademy.com/','Missing Academy ecosystem link.');
+requireText(html,'/capability-explorer.css','Missing interactive capability map stylesheet.');
+requireText(html,'/capability-explorer.js','Missing interactive capability map script.');
+requireText(html,'data-capability-explorer','Missing interactive capability map.');
+requireText(html,'data-capability-node="products"','Missing products capability node.');
+requireText(html,'data-capability-node="solutions"','Missing solutions capability node.');
+requireText(html,'data-capability-node="academy"','Missing Academy capability node.');
+requireText(html,'<noscript>','Interactive capability map needs a no-JavaScript fallback.');
+requireText(capabilityCss,'transform-style:preserve-3d','Capability map must retain CSS 3D structure.');
+requireText(capabilityCss,'touch-action:pan-y','Capability map must preserve touch scrolling.');
+requireText(capabilityCss,'@media(prefers-reduced-motion:reduce)','Capability map needs a reduced-motion fallback.');
+requireText(capabilityJs,'pointerdown','Capability map must support pointer interaction.');
+requireText(capabilityJs,'aria-pressed','Capability map must expose selected state.');
+try { new Script(capabilityJs); } catch (error) { failures.push('Capability map JavaScript syntax failed: ' + error.message); }
+requireText(accountHtml,'data-account-access','Missing My Skunkworks account landing.');
+requireText(accountHtml,'data-account-choice="employee"','Missing employee account route.');
+requireText(accountHtml,'data-account-choice="customer"','Missing customer account route.');
+requireText(accountHtml,'data-account-choice="partner"','Missing partner account route.');
+requireText(accountHtml,'data-account-choice="academy"','Missing Academy account route.');
+requireText(accountHtml,'noindex,follow','My Skunkworks account landing must not be indexed.');
+requireText(accountCss,'@media(max-width:720px)','My Skunkworks account landing needs a mobile layout.');
+requireText(accountJs,'window.history.replaceState','Account selection should preserve the selected route in the URL.');
+try { new Script(accountJs); } catch (error) { failures.push('Account landing JavaScript syntax failed: ' + error.message); }
 requireText(css,'@media(prefers-color-scheme:dark)','Missing browser dark-mode inversion.');
 requireText(css,'@media(prefers-reduced-motion:reduce)','Missing reduced-motion handling.');
 requireText(css,':focus-visible','Missing visible keyboard focus style.');
@@ -81,16 +114,17 @@ for (const [name, markup] of [['desktop', desktopNav], ['mobile', mobileNav]]) {
 if (!html.includes('<a href="/#company">Skunkworks</a>')) failures.push('Missing Skunkworks About link.');
 
 
-// My Skunkworks: verify the same four destinations on all canonical-header pages.
-const portalLinks = "<a href=\"https://myapps.microsoft.com/\">Employee / Microsoft 365</a><a href=\"/account/customer/\">Customer Portal</a><a href=\"/account/partner/\">Partner Portal</a><a href=\"https://portal.skunkworksacademy.com/\">Academy Portal</a>";
-for (const file of ['index.html','global-presence/index.html','forms/index.html','forms/dynamics-training-licensing/index.html']) {
+// My Skunkworks: every account choice first lands on the shared access page.
+const accountLinks = "<a href=\"/account/?destination=employee\">Employee</a><a href=\"/account/?destination=customer\">Customer</a><a href=\"/account/?destination=partner\">Partner</a><a href=\"/account/?destination=academy\">Academy</a>";
+const accountHeaderPages=['index.html','privacy.html','cookie-policy.html','forms/ibm/index.html','forms/index.html','forms/sales/index.html','licensing/index.html','licensing/microsoft-365/index.html','licensing/google-workspace/index.html','global-presence/index.html','business-in-a-box/index.html','forms/ibm/storage-protect/index.html','forms/dynamics-training-licensing/index.html','automation/index.html'];
+for (const file of accountHeaderPages) {
   const page=fs.readFileSync(file,'utf8');
-  requireText(page,'aria-label="My Skunkworks accounts and portals"','Account label missing: '+file);
+  requireText(page,'aria-label="My Skunkworks accounts"','Account label missing: '+file);
   const account=page.match(/<details class="sk-dropdown sk-account">[\s\S]*?<div class="sk-dropdown-panel">([\s\S]*?)<\/div>/)?.[1];
-  if(account!==portalLinks)failures.push('Account links differ: '+file);
+  if(account!==accountLinks)failures.push('Account links differ: '+file);
   for(const label of ['Mobile navigation','Search results']){
     const nav=page.match(new RegExp('<nav aria-label="'+label+'">([\\s\\S]*?)<\\/nav>'))?.[1]||'';
-    requireText(nav,portalLinks,'Portal destinations missing from '+label+': '+file);
+    requireText(nav,accountLinks,'Account destinations missing from '+label+': '+file);
   }
 }
 for(const kind of ['customer','partner']){
@@ -111,3 +145,12 @@ if(verifiedDestination('unknown','https://customer.skunkworks.africa/')!==null)f
 if(failures.length){console.error('Site validation failed:');for(const f of failures) console.error(`- ${f}`);process.exit(1)}
 console.log('Site validation passed.');
 console.log(`Validated ${files.length} required files, canonical routing, responsive navigation, sales automation controls and monochrome design rules.`);
+
+// Brand resources must be reachable from desktop, mobile and search navigation.
+for (const selector of ['sk-top-links', 'sk-navigation', 'sk-search']) {
+  const start = selector === 'sk-top-links' ? html.indexOf('<nav class="sk-top-links"') : html.indexOf('id="' + selector + '"');
+  const end = html.indexOf(selector === 'sk-top-links' ? '</nav>' : '</dialog>', start);
+  const section = html.slice(start, end);
+  if (!section.includes('href="https://brand.skunkworks.africa/prompt-builder/"')) throw new Error('Missing brand prompt builder in ' + selector);
+  if (!section.includes('href="https://brand.skunkworks.africa/"')) throw new Error('Missing brand system in ' + selector);
+}
