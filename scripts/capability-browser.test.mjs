@@ -102,6 +102,31 @@ try{
   assert.equal(await page.locator('[data-capability-motion]').isDisabled(),true);
   const fallback=await browser.newPage();await fallback.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return String(type).startsWith('webgl')?null:get.call(this,type,...args);};});await fallback.goto(base);await fallback.locator('[data-capability-node="academy"]').click();assert.equal(await fallback.locator('[data-capability-action]').getAttribute('href'),'https://www.skunkworksacademy.com/');
   const nojs=await browser.newPage({javaScriptEnabled:false});await nojs.goto(base);assert.equal(await nojs.locator('[data-capability-explorer] noscript a').count(),3);
+  const campus = await browser.newPage({viewport:{width:390,height:844}, hasTouch:true, reducedMotion:'reduce'});
+  campus.on('pageerror', error => errors.push(error.message));
+  await campus.goto(base+'academy-campus/');
+  await campus.locator('#entrance').tap();
+  await campus.locator('#leave').waitFor();
+  assert.equal(await campus.locator('.hall-links a').count(), 3);
+  for (const link of await campus.locator('.hall-links a').all()) {
+    const rect = await link.boundingBox();
+    assert.ok(rect && rect.x >= 0 && rect.x + rect.width <= 391 && rect.height >= 44);
+  }
+  await campus.reload();
+  await campus.locator('#leave').waitFor();
+  await campus.keyboard.press('Escape');
+  await campus.locator('#entrance').waitFor();
+  await campus.locator('#entrance').focus();
+  await campus.keyboard.press('Enter');
+  await campus.locator('#leave').waitFor();
+  assert.equal(await campus.evaluate(() => document.activeElement.textContent), 'Courses');
+  await campus.goBack();
+  await campus.locator('#entrance').waitFor();
+  await fallback.goto(base+'academy-campus/');
+  await fallback.locator('.hall-links a').first().waitFor();
+  assert.equal(await fallback.locator('#entrance').isVisible(), false);
+  await nojs.goto(base+'academy-campus/');
+  assert.equal(await nojs.locator('.hall-links a:visible').count(),3);
   assert.equal(errors.length,0,errors.join('\n'));
   console.log('Passed: three visual directions, selection routes, native targets, keyboard, camera drag, pause, offscreen stop, context recovery, 320px mobile, reduced motion and non-WebGL/JavaScript fallbacks.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}
