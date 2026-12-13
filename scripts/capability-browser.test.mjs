@@ -45,6 +45,18 @@ try{
   assert.equal(await map.getAttribute('data-active'), 'products');
   await page.locator('[data-capability-node="solutions"]').click();
   await page.evaluate(() => window.scrollTo(0, 0));
+  for (const theme of ['dark','light']) {
+    await page.evaluate(value => document.documentElement.setAttribute('data-theme',value), theme);
+    const colours = await page.evaluate(() => {
+      const style = getComputedStyle(document.documentElement);
+      const toRgb = hex => 'rgb(' + hex.match(/[a-f0-9]{2}/gi).map(part => parseInt(part,16)).join(', ') + ')';
+      return [getComputedStyle(document.querySelector('#map-title')).color, toRgb(style.getPropertyValue('--sk-text').trim()),
+              getComputedStyle(document.querySelector('#capability-map')).backgroundColor, toRgb(style.getPropertyValue('--sk-bg').trim())];
+    });
+    assert.equal(colours[0], colours[1]);
+    assert.equal(colours[2], colours[3]);
+  }
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'system'));
   for(const view of ['city','orbit','platform']){
     await page.locator(`button[data-capability-view="${view}"]`).click();await page.waitForTimeout(1000);
     assert.equal(await map.getAttribute('data-capability-view'),view);

@@ -23,21 +23,21 @@
     },
     products: {
       kicker: 'Products, store & licensing',
-      title: 'Choose technology and licensing with a clear route to purchase.',
+      title: 'Find technology and licences in the Store.',
       copy: 'Explore technology, subscriptions and licensing routes that fit the way your organisation works today, then purchase through the Skunkworks Store when you are ready.',
       action: 'Browse technology',
       href: 'https://store.skunkworks.africa/'
     },
     solutions: {
       kicker: 'Solutions & delivery',
-      title: 'Turn a priority into an operational change.',
+      title: 'Plan a technology project with our delivery team.',
       copy: 'Plan the architecture, delivery and support that moves a business objective from intention to a working capability.',
       action: 'Plan a solution',
       href: '#contact'
     },
     academy: {
       kicker: 'Academy & certification',
-      title: 'Build knowledge, confidence and recognised capability.',
+      title: 'Explore courses, hands-on labs and certification.',
       copy: 'Give your people practical learning pathways that help them use, manage and improve the technology behind your next move.',
       action: 'Open Academy',
       href: 'https://www.skunkworksacademy.com/'

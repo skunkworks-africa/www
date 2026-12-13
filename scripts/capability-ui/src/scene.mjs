@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -8,10 +9,15 @@ const root=document.querySelector('[data-capability-explorer]');
 const stage=root?.querySelector('[data-capability-scene]');
 const controls=[...root.querySelectorAll('[data-capability-node]')];
 const keys=['products','solutions','academy'];
-const palette={navy:0x03033a,blue:0x1e6bd0,white:0xffffff,steel:0xd8dee8};
-const accents=[palette.blue,palette.white,palette.steel];
+const tokens = getComputedStyle(document.documentElement);
+const token = name => tokens.getPropertyValue('--sk-' + name).trim();
+const palette = {
+  charcoal: token('group-charcoal'), stone: token('group-warm-gray'),
+  white: token('group-warm-white'), carbon: token('group-carbon')
+};
+const accents = [palette.stone, palette.charcoal, palette.white];
 const positions=[[-3.25,0,1.8],[3.15,0,1.55],[0,0,-3.4]];
-const names=['Digital commerce','Enterprise delivery','Knowledge campus'];
+const names=['Digital Commerce · Market','Enterprise Delivery · Skyline','Knowledge Campus · Academy'];
 const canvas=document.createElement('canvas');canvas.className='capability-explorer__canvas';canvas.setAttribute('aria-hidden','true');stage.prepend(canvas);
 let renderer,composer;
 try {
@@ -23,14 +29,29 @@ if(renderer)start();
 
 function start(){
   renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
-  const scene=new T.Scene();scene.background=new T.Color(palette.navy);scene.fog=new T.FogExp2(palette.navy,.028);
+  const scene = new T.Scene();
+  scene.background = new T.Color(token('bg'));
+  scene.fog = new T.FogExp2(scene.background, .014);
+  const studio = new RoomEnvironment();
+  const reflections = new T.PMREMGenerator(renderer);
+  scene.environment = reflections.fromScene(studio, .04).texture;
+  studio.dispose();
+  reflections.dispose();
+  scene.environmentIntensity = .55;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFShadowMap;
   const camera=new T.PerspectiveCamera(42,1,.1,100);camera.position.set(11,11,13);
-  scene.add(new T.HemisphereLight(0xd8e8ff,0x030312,2.2));
-  const keyLight=new T.DirectionalLight(0xffffff,4);keyLight.position.set(-5,10,6);scene.add(keyLight);
-  const blueLight=new T.PointLight(palette.blue,45,22,2);blueLight.position.set(2,5,-2);scene.add(blueLight);
+  scene.add(new T.HemisphereLight(palette.white, palette.charcoal, 1.3));
+  const keyLight = new T.DirectionalLight(palette.white, 2.2);
+  keyLight.position.set(-5, 9, 5);
+  keyLight.castShadow = true;
+  Object.assign(keyLight.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: .1, far: 28 });
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.normalBias = .018;
+  scene.add(keyLight);
   const box=new T.BoxGeometry(1,1,1), sphere=new T.SphereGeometry(1,32,20);
   const material=(color,extra={})=>new T.MeshStandardMaterial({color,metalness:.65,roughness:.34,...extra});
-  const metal=material(0x26385b),dark=material(0x080c28),silver=material(palette.steel,{roughness:.23});
+  const metal=material(palette.stone),dark=material(palette.charcoal),silver=material(palette.stone,{roughness:.23});
   const neon=(color,intensity=2)=>material(color,{emissive:color,emissiveIntensity:intensity,metalness:.2,roughness:.25});
   const interactive=[],animated=[],labels=[],models={};
   const scratch=new T.Object3D(),point=new T.Vector3();
@@ -38,7 +59,7 @@ function start(){
   const random=()=>{serial=(serial*1664525+1013904223)>>>0;return serial/4294967296;};
 
   function block(parent,x,y,z,w,h,d,mat,hitKey){
-    const mesh=new T.Mesh(box,mat);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);parent.add(mesh);
+    const mesh=new T.Mesh(box,mat);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);
     if(hitKey){mesh.userData.key=hitKey;interactive.push(mesh);}return mesh;
   }
   function ring(parent,radius,y,color,width=.025){
@@ -47,39 +68,80 @@ function start(){
   }
   function windows(color){
     const c=document.createElement('canvas');c.width=128;c.height=256;const ctx=c.getContext('2d');
-    ctx.fillStyle='#081126';ctx.fillRect(0,0,128,256);
-    for(let y=5;y<256;y+=12)for(let x=4;x<128;x+=12){
-      ctx.fillStyle=random()>.35?(random()>.7?'#ffffff':'#80baff'):'#142647';ctx.fillRect(x,y,5,5);
+    ctx.fillStyle = palette.charcoal;
+    ctx.fillRect(0, 0, 128, 256);
+    for (let y = 2; y < 256; y += 24) {
+      for (let x = 2; x < 128; x += 16) {
+        ctx.fillStyle = random() > .82 ? palette.white : palette.stone;
+        ctx.globalAlpha = .38 + random() * .56;
+        ctx.fillRect(x, y, 13, 18);
+      }
     }
-    const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
-    return material(0xaac6e8,{map:texture,emissiveMap:texture,emissive:color,emissiveIntensity:1.25,roughness:.27});
+    const texture = new T.CanvasTexture(c);
+    texture.colorSpace = T.SRGBColorSpace;
+    texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    return material(palette.white, {map:texture, emissiveMap:texture, emissive:color,
+      emissiveIntensity:.1, metalness:.46, roughness:.25});
   }
-  function towers(parent,key,color,kind){
-    const config=kind===0?[[-.7,-.5,.6,1.3,.65],[.25,-.55,.7,2.05,.65],[-.65,.45,.85,.75,.8],[.55,.5,.8,1.05,.75]]:
-      kind===1?[[-.65,0,.65,2.7,.8],[.25,-.5,.65,1.8,.75],[.6,.45,.7,2.15,.7]]:
-      [[-.65,-.4,.65,1.8,.7],[.45,-.45,.8,.85,.6],[-.1,.5,1.7,.55,.6]];
-    const glass=windows(color),roofs=neon(color,.65);
-    const buildings=new T.InstancedMesh(box,glass,config.length),caps=new T.InstancedMesh(box,roofs,config.length);
-    for(let i=0;i<config.length;i++){
-      const [x,z,w,h,d]=config[i];scratch.position.set(x,h/2+.2,z);scratch.scale.set(w,h,d);scratch.updateMatrix();buildings.setMatrixAt(i,scratch.matrix);
-      scratch.position.y=h+.23;scratch.scale.set(w+.025,.06,d+.025);scratch.updateMatrix();caps.setMatrixAt(i,scratch.matrix);
+  const limestone = material(palette.stone, {metalness:.04, roughness:.86});
+  const trim = material(palette.white, {metalness:.14, roughness:.52});
+  const metalFrame = material(palette.charcoal, {metalness:.58, roughness:.34});
+
+  function campus(group, key, glass) {
+    // A collegiate hall faces the quadrangle. The portico casts a real colonnade shadow.
+    block(group, 0,.55,-.38, 2.5,.88,.96,limestone,key);
+    block(group, -1.08,.39,.38, .42,.56,1.34,limestone,key);
+    block(group, 1.08,.39,.38, .42,.56,1.34,limestone,key);
+    for (const x of [-.84,-.52,0,.52,.84]) block(group,x,.5,.111,.18,.54,.035,glass,key);
+    for (const x of [-.76,-.25,.25,.76]) {
+      const column = new T.Mesh(new T.CylinderGeometry(.06,.08,.79,12), trim);
+      column.position.set(x,.65,.58);
+      column.castShadow = true;
+      group.add(column);
+      block(group,x,.28,.58,.2,.08,.2,trim,key);
     }
-    buildings.userData.key=key;parent.add(buildings,caps);interactive.push(buildings);
-    if(kind===2){
-      const dome=new T.Mesh(new T.SphereGeometry(.58,32,16,0,Math.PI*2,0,Math.PI/2),material(0x749fd0,{metalness:.8,roughness:.2}));
-      dome.position.set(.2,.2,.02);parent.add(dome);ring(parent,.59,.21,color);
-    }
-    const halo=ring(parent,1.55,.15,color,.015);halo.material.transparent=true;halo.material.opacity=.25;
-    return {glass,roofs,halo};
+    const pediment = new T.Shape();
+    pediment.moveTo(-1.04,0); pediment.lineTo(1.04,0); pediment.lineTo(0,.44); pediment.closePath();
+    const roof = new T.Mesh(new T.ExtrudeGeometry(pediment,{depth:.82,bevelEnabled:false}), limestone);
+    roof.position.set(0,1.05,-.12); roof.castShadow=true; group.add(roof);
+    for (let i=0;i<3;i++) block(group,0,.14+i*.035,.89-i*.08,1.85,.07,.46-i*.08,trim,key);
   }
+
+  function market(group, key, glass) {
+    // Four shopfronts share a covered pedestrian arcade.
+    block(group,0,.48,-.28,2.8,.72,1.18,limestone,key);
+    block(group,0,.91,-.28,2.95,.14,1.3,trim,key);
+    for (const x of [-1.02,-.34,.34,1.02]) {
+      block(group,x,.48,.33,.57,.53,.06,glass,key);
+      block(group,x,.28,.375,.035,.32,.04,metalFrame,key);
+      const awning=block(group,x,.79,.53,.64,.065,.51,trim,key);
+      awning.rotation.x=.14;
+      block(group,x-.29,.44,.73,.035,.64,.035,metalFrame,key);
+      block(group,x,.76,.79,.64,.11,.035,metalFrame,key);
+    }
+    block(group,0,.16,.78,2.94,.075,.75,limestone,key);
+    for (const x of [-.8,.8]) block(group,x,.24,1.09,.53,.08,.14,metalFrame,key);
+  }
+
+  function skyline(group, key, glass) {
+    const towers = [[-.69,.12,.7,2.2],[.04,-.42,.76,3.2],[.77,.23,.66,1.76]];
+    for (const [x,z,w,h] of towers) {
+      block(group,x,.2+h/2,z,w,h,.68,glass,key);
+      block(group,x,.2+h+.14,z,w*.78,.28,.52,metal,key);
+      block(group,x,.2+h+.32,z,w*.55,.08,.38,trim,key);
+    }
+    block(group,-.31,1.48,-.12,.8,.17,.22,glass,key);
+    block(group,.06,3.94,-.42,.034,.64,.034,metalFrame,key);
+  }
+  const architecture = { products: market, solutions: skyline, academy: campus };
   function core(parent){
     const g=new T.Group();parent.add(g);
     block(g,0,.1,0,1.4,.2,1.4,metal);
-    const body=new T.Mesh(new T.CylinderGeometry(.42,.65,3.25,8),material(0x7eade1,{metalness:.8,roughness:.2}));body.position.y=1.8;g.add(body);
-    for(let i=0;i<8;i++){const angle=i*Math.PI/4;block(g,Math.cos(angle)*.48,1.85,Math.sin(angle)*.48,.045,3.1,.045,neon(palette.blue,1.8));}
-    ring(g,.7,.3,palette.blue);ring(g,.52,3.4,palette.white);
+    const body=new T.Mesh(new T.CylinderGeometry(.42,.65,3.25,8),material(palette.stone,{metalness:.72,roughness:.28}));body.position.y=1.8;g.add(body);
+    for(let i=0;i<8;i++){const angle=i*Math.PI/4;block(g,Math.cos(angle)*.48,1.85,Math.sin(angle)*.48,.045,3.1,.045,neon(palette.stone,1.8));}
+    ring(g,.7,.3,palette.stone);ring(g,.52,3.4,palette.white);
     block(g,0,3.8,0,.035,.8,.035,neon(palette.white,3));
-    const beacon=new T.Mesh(sphere,neon(palette.blue,3.5));beacon.scale.setScalar(.16);beacon.position.y=4.2;g.add(beacon);
+    const beacon=new T.Mesh(sphere,neon(palette.stone,3.5));beacon.scale.setScalar(.16);beacon.position.y=4.2;g.add(beacon);
     animated.push(time=>beacon.scale.setScalar(.15+Math.sin(time*1.5)*.015));
     return g;
   }
@@ -94,39 +156,49 @@ function start(){
     for(let i=0;i<3;i++){
       const group=new T.Group();group.position.fromArray(positions[i]);parent.add(group);
       const base=block(group,0,.05,0,2.55,.15,2.2,dark,keys[i]);
-      const mats=towers(group,keys[i],accents[i],i);
+      const glass = windows(palette.stone);
+      architecture[keys[i]](group, keys[i], glass);
+      group.traverse(object => {
+        if (object.isMesh) {
+          object.userData.key = keys[i];
+          if (!interactive.includes(object)) interactive.push(object);
+        }
+      });
+      const halo = ring(group,1.64,.15,accents[i],.022);
+      halo.material.transparent = true;
+      const mats = {glass, halo};
       flow(parent,positions[i],accents[i]);nodes.push({group,base,...mats});
       const shaft=new T.Mesh(new T.ConeGeometry(.65,4,20,1,true),new T.MeshBasicMaterial({color:accents[i],transparent:true,opacity:.025,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}));shaft.position.y=2.25;group.add(shaft);
     }
     models[mode]={group:parent,nodes};
   }
   const city=new T.Group();scene.add(city);core(city);createDistricts(city,'city');
-  const ground=new T.Mesh(new T.CylinderGeometry(6.2,6.3,.22,80),dark);ground.position.y=-.1;city.add(ground);
-  ring(city,6.05,.02,palette.blue,.018);
+  const ground=new T.Mesh(new T.CylinderGeometry(6.2,6.3,.22,80),dark);ground.position.y=-.1;ground.receiveShadow=true;city.add(ground);
+  ring(city,6.05,.02,palette.stone,.018);
   const outer=[];
   for(let i=0;i<44;i++){
     const angle=i*Math.PI*2/44,radius=4.6+random()*.7,h=.25+random()*.8;
     outer.push([Math.sin(angle)*radius,h/2+.02,Math.cos(angle)*radius,.25+random()*.32,h,.25+random()*.32]);
   }
-  const outskirts=new T.InstancedMesh(box,windows(palette.blue),outer.length);
+  const outskirts=new T.InstancedMesh(box,windows(palette.stone),outer.length);
   outer.forEach((v,i)=>{scratch.position.set(...v.slice(0,3));scratch.scale.set(...v.slice(3));scratch.updateMatrix();outskirts.setMatrixAt(i,scratch.matrix);});city.add(outskirts);
-  const grid=new T.GridHelper(30,60,0x1e6bd0,0x152452);grid.position.y=-.25;grid.material.transparent=true;grid.material.opacity=.22;city.add(grid);
+  const grid=new T.GridHelper(30,60,palette.stone,palette.charcoal);grid.position.y=-.25;grid.material.transparent=true;grid.material.opacity=.22;city.add(grid);
   const drones=new T.InstancedMesh(box,neon(palette.white,1.5),3);city.add(drones);
   animated.push(time=>{for(let i=0;i<3;i++){const a=time*.08+i*2.1;scratch.position.set(Math.sin(a)*4.7,2.6+Math.sin(time*.4+i)*.3,Math.cos(a)*4.7);scratch.scale.set(.13,.035,.2);scratch.rotation.set(0,a,0);scratch.updateMatrix();drones.setMatrixAt(i,scratch.matrix);}drones.instanceMatrix.needsUpdate=true;scratch.rotation.set(0,0,0);});
 
   const platform=new T.Group();platform.visible=false;scene.add(platform);core(platform);createDistricts(platform,'platform');
-  const deck=new T.Mesh(new T.CylinderGeometry(5.5,5.1,.4,6),metal);deck.position.y=-.2;platform.add(deck);ring(platform,5.1,.025,palette.blue,.035);
+  const deck=new T.Mesh(new T.CylinderGeometry(5.5,5.1,.4,6),metal);deck.position.y=-.2;platform.add(deck);ring(platform,5.1,.025,palette.stone,.035);
   const underside=new T.Mesh(new T.ConeGeometry(5.1,1.7,6),dark);underside.rotation.z=Math.PI;underside.position.y=-1.2;platform.add(underside);
-  for(let i=0;i<6;i++){const a=i*Math.PI/3;const thruster=new T.Mesh(new T.CylinderGeometry(.2,.3,.35,16),neon(palette.blue,3));thruster.position.set(Math.cos(a)*4.3,-.6,Math.sin(a)*4.3);platform.add(thruster);}
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;const thruster=new T.Mesh(new T.CylinderGeometry(.2,.3,.35,16),neon(palette.stone,3));thruster.position.set(Math.cos(a)*4.3,-.6,Math.sin(a)*4.3);platform.add(thruster);}
   // Soft cloud sprites below the architecture; generated locally, no image requests.
   const cloudCanvas=document.createElement('canvas');cloudCanvas.width=128;cloudCanvas.height=128;const cc=cloudCanvas.getContext('2d');
-  const gradient=cc.createRadialGradient(64,64,0,64,64,64);gradient.addColorStop(0,'rgba(216,222,232,.4)');gradient.addColorStop(1,'rgba(216,222,232,0)');cc.fillStyle=gradient;cc.fillRect(0,0,128,128);
+  const gradient=cc.createRadialGradient(64,64,0,64,64,64);gradient.addColorStop(0,'rgba(212,212,210,.4)');gradient.addColorStop(1,'rgba(212,212,210,0)');cc.fillStyle=gradient;cc.fillRect(0,0,128,128);
   const cloudTexture=new T.CanvasTexture(cloudCanvas);
   for(let i=0;i<18;i++){const cloud=new T.Sprite(new T.SpriteMaterial({map:cloudTexture,transparent:true,opacity:.35,depthWrite:false}));cloud.position.set((random()-.5)*17,-2.8-random(),(random()-.5)*17);cloud.scale.set(5+random()*5,2+random()*3,1);platform.add(cloud);}
 
   const orbit=new T.Group();orbit.visible=false;scene.add(orbit);
-  const star=new T.Mesh(sphere,neon(palette.blue,1.4));star.scale.setScalar(.7);star.position.y=1;orbit.add(star);
-  ring(orbit,1.1,1,palette.blue,.04);ring(orbit,5,.05,palette.blue,.012);
+  const star=new T.Mesh(sphere,neon(palette.stone,1.4));star.scale.setScalar(.7);star.position.y=1;orbit.add(star);
+  ring(orbit,1.1,1,palette.stone,.04);ring(orbit,5,.05,palette.stone,.012);
   const planets=[];
   for(let i=0;i<3;i++){
     const group=new T.Group();group.position.fromArray(positions[i]);group.position.y=.65;orbit.add(group);
@@ -138,7 +210,7 @@ function start(){
   models.orbit={group:orbit,nodes:planets};
   const starsGeometry=new T.BufferGeometry(),stars=new Float32Array(900);
   for(let i=0;i<stars.length;i+=3){stars[i]=(random()-.5)*45;stars[i+1]=2+random()*15;stars[i+2]=(random()-.5)*45;}
-  starsGeometry.setAttribute('position',new T.BufferAttribute(stars,3));const starfield=new T.Points(starsGeometry,new T.PointsMaterial({color:palette.steel,size:.025,transparent:true,opacity:.55}));orbit.add(starfield);
+  starsGeometry.setAttribute('position',new T.BufferAttribute(stars,3));const starfield=new T.Points(starsGeometry,new T.PointsMaterial({color:palette.stone,size:.025,transparent:true,opacity:.55}));orbit.add(starfield);
 
   const overlay=document.createElement('div');overlay.className='capability-explorer__labels';overlay.setAttribute('aria-hidden','true');stage.append(overlay);
   const coreLabel=document.createElement('span');coreLabel.className='capability-explorer__district-label capability-explorer__district-label--core';coreLabel.textContent='SK Core';overlay.append(coreLabel);
@@ -161,6 +233,16 @@ function start(){
   const moving=()=>!paused&&!reduced.matches&&!navigator.connection?.saveData;
   const onScreen=()=>{const r=stage.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;};
   function schedule(){if(!frame&&!lost&&visible&&!skipped&&!document.hidden&&width>0&&onScreen())frame=requestAnimationFrame(draw);}
+  function applyTheme() {
+    scene.background.set(token('bg'));
+    scene.fog.color.copy(scene.background);
+    grid.material.opacity = .14;
+    grid.material.color.set(token('muted'));
+    schedule();
+  }
+  new MutationObserver(applyTheme).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+  applyTheme();
   function selectMode(key,persist=true){
     mode=Object.hasOwn(models,key)?key:'city';for(const [name,m] of Object.entries(models))m.group.visible=name===mode;
     root.dataset.capabilityView=mode;for(const button of modes)button.setAttribute('aria-pressed',String(button.dataset.capabilityView===mode));
@@ -213,8 +295,8 @@ function start(){
       const node=model.nodes[i],on=keys[i]===selected||keys[i]===hover;
       const scale=keys[i]===selected?1.17:1;node.group.scale.y+=(scale-node.group.scale.y)*(moving()?.18:1);
       if(Math.abs(scale-node.group.scale.y)>.001)transitioning=true;
-      node.glass.emissiveIntensity=mode==='orbit'?(on?.35:.12):(on?.9:.65);node.halo.material.opacity=on?.95:.28;
-      node.group.getWorldPosition(projected);projected.y+=mode==='orbit'?1.1:3.15;projected.project(camera);
+      node.glass.emissiveIntensity=on?.22:.055;node.halo.material.opacity=on?.95:.28;
+      node.group.getWorldPosition(projected);projected.y+=mode==='orbit'?1.1:[1.25,3.92,1.78][i];projected.project(camera);
       labels[i].style.transform=`translate(${(projected.x+1)*width/2}px,${(1-projected.y)*height/2}px) translate(-50%,-50%)`;
       labels[i].classList.toggle('is-active',on);
     }
