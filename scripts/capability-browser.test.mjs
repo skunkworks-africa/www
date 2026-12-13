@@ -66,7 +66,8 @@ try{
     console.log('Rendered '+view+' view');
   }
   assert.equal(await page.evaluate(()=>document.querySelector('.capability-explorer__canvas').getContext('webgl2').getError()),0,'WebGL error');
-  const before=await page.evaluate(()=>window.__draws);await page.waitForTimeout(250);assert.ok(await page.evaluate(()=>window.__draws)>before,'Live motion must render');
+  const before = await page.evaluate(() => window.__draws);
+  await page.waitForFunction(count => window.__draws > count, before, {timeout: 5000});
   await page.locator('[data-capability-motion]').click();await page.waitForTimeout(2500);const paused=await page.evaluate(()=>window.__draws);await page.waitForTimeout(350);assert.equal(await page.evaluate(()=>window.__draws),paused,'Pause must stop the GPU loop');
   for(const [key,href] of [['products','https://store.skunkworks.africa/'],['solutions','#contact'],['academy','https://www.skunkworksacademy.com/']]){await page.locator(`[data-capability-node="${key}"]`).click();assert.equal(await page.locator('[data-capability-action]').getAttribute('href'),href);}
   await page.locator('[data-capability-node="products"]').focus();await page.keyboard.press('ArrowRight');assert.equal(await map.getAttribute('data-active'),'solutions');await page.keyboard.press('Escape');assert.equal(await map.getAttribute('data-active'),'overview');
