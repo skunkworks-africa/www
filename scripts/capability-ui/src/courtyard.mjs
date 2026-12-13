@@ -207,6 +207,16 @@ function start() {
   const links=[...hall.querySelectorAll('a')];
   let inside=location.hash==='#hall', passage=inside?1:0, approach=0, direction=0, frame=0, previousTime=0;
   let frozenApproach=0, lastHeight=0;
+  // The Academy portal's reviewed v3 wave sequence, twelve frames at 240 ms each.
+  let companion, waveStarted, greetedHall;
+  new T.TextureLoader().load('/academy-campus/skunkie-wave.webp', texture => {
+    texture.colorSpace=T.SRGBColorSpace;
+    texture.generateMipmaps=false;
+    texture.minFilter=T.LinearFilter;
+    texture.repeat.set(1/12,1);
+    companion=new T.Sprite(new T.SpriteMaterial({map:texture,transparent:true,depthWrite:false,toneMapped:false}));
+    companion.scale.set(1.2,1.6,1); scene.add(companion); schedule();
+  });
   function schedule() { if (!frame && !document.hidden && !canvas.hidden) frame=requestAnimationFrame(render); }
   function theme() {
     const bg=new T.Color(token('bg')); scene.background=bg; scene.fog=new T.FogExp2(bg,.017);
@@ -259,10 +269,21 @@ function start() {
     camera.updateMatrixWorld();
     const open=smooth(clamp(passage/.44))*Math.PI*.49;
     doors[0].rotation.y=open; doors[1].rotation.y=-open;
+    let waving=false;
+    if(companion){
+      const inHall=passage>.65;
+      if(inHall!==greetedHall){greetedHall=inHall;waveStarted=now;}
+      const elapsed=now-waveStarted;
+      const pose=reduced.matches?0:Math.min(11,Math.floor(elapsed/240));
+      companion.material.map.offset.x=pose/12;
+      if(inHall) companion.position.set(-2.25,1.36,-11.3);
+      else companion.position.set(-1.8,1.18,2.55);
+      waving=!reduced.matches&&pose<11;
+    }
     project(0,1.99,.33,entrance);
     links.forEach((link,i)=>project((i-1)*4.6,2.44,-15.3,link));
     renderer.render(scene,camera);
-    if(direction)schedule();
+    if(direction||waving)schedule();
   }
   function transition(toHall, updateHistory=true){
     if(toHall===inside)return;
