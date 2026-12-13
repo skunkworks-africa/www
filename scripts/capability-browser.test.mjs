@@ -32,6 +32,19 @@ try{
   await page.waitForFunction(()=>document.querySelector('[data-capability-explorer]').dataset.renderer==='three',{timeout:45000});
   const map=page.locator('[data-capability-explorer]');await page.waitForTimeout(1400);
   assert.equal(await map.getAttribute('data-active'),'solutions');await contained(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const frame = page.locator('.map-frame');
+  const header = await page.locator('.sk-global-header').boundingBox();
+  const first = await frame.boundingBox();
+  assert.equal(first.y, header.height);
+  assert.equal(first.width, 1440);
+  assert.equal(first.y + first.height, 1000);
+  await page.evaluate(() => window.scrollTo(0, 180));
+  assert.equal((await frame.boundingBox()).y, first.y, 'Scene stays in view during camera travel');
+  await page.locator('button.capability-explorer__district-label').first().click({force:true});
+  assert.equal(await map.getAttribute('data-active'), 'products');
+  await page.locator('[data-capability-node="solutions"]').click();
+  await page.evaluate(() => window.scrollTo(0, 0));
   for(const view of ['city','orbit','platform']){
     await page.locator(`button[data-capability-view="${view}"]`).click();await page.waitForTimeout(1000);
     assert.equal(await map.getAttribute('data-capability-view'),view);

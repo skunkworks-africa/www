@@ -142,7 +142,16 @@ function start(){
 
   const overlay=document.createElement('div');overlay.className='capability-explorer__labels';overlay.setAttribute('aria-hidden','true');stage.append(overlay);
   const coreLabel=document.createElement('span');coreLabel.className='capability-explorer__district-label capability-explorer__district-label--core';coreLabel.textContent='SK Core';overlay.append(coreLabel);
-  for(let i=0;i<3;i++){const label=document.createElement('span');label.className='capability-explorer__district-label';label.textContent=names[i];overlay.append(label);labels.push(label);}
+  for (const [index, name] of names.entries()) {
+    const label = document.createElement('button');
+    label.type = 'button';
+    label.tabIndex = -1; // The persistent district buttons provide the keyboard targets.
+    label.className = 'capability-explorer__district-label';
+    label.textContent = name;
+    label.addEventListener('click', () => controls.find(button => button.dataset.capabilityNode === keys[index])?.click());
+    overlay.append(label);
+    labels.push(label);
+  }
   const modes=[...root.querySelectorAll('[data-capability-view]')],motionButton=root.querySelector('[data-capability-motion]');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let mode='city',selected=root.dataset.active,hover=null,paused=false,lost=false,visible=true,skipped=false;
@@ -165,7 +174,7 @@ function start(){
   root.addEventListener('capabilitychange',()=>{selected=root.dataset.active;schedule();});
   root.addEventListener('capabilityreset',()=>{yaw=0;pitch=0;schedule();});
   function resize(){
-    const rect=stage.getBoundingClientRect();width=rect.width;height=Math.max(1,rect.height-(matchMedia('(max-width:480px)').matches?168:88));
+    const rect=stage.getBoundingClientRect();width=rect.width;height=Math.max(1,rect.height);
     const ratio=Math.min(devicePixelRatio||1,width<600?1.25:1.75,Math.sqrt(1400000/(width*height)));
     renderer.setPixelRatio(ratio);renderer.setSize(width,height,false);camera.aspect=width/height;camera.fov=width<480?48:42;camera.updateProjectionMatrix();
     if(!composer&&width>=600&&renderer.extensions.has('EXT_color_buffer_float')){
@@ -174,6 +183,16 @@ function start(){
     if(composer){composer.setPixelRatio(Math.min(ratio,1.25));composer.setSize(width,height);}
     root.dataset.sceneQuality=width<600?'balanced':'cinematic';schedule();
   }
+  let travel = 0;
+  function updateTravel() {
+    const track = root.getBoundingClientRect();
+    const stageHeight = stage.getBoundingClientRect().height;
+    const stickyTop = parseFloat(getComputedStyle(root.querySelector('.map-frame')).top) || 0;
+    travel = Math.max(0, Math.min(1, (stickyTop - track.top) / Math.max(1, track.height - stageHeight)));
+    if (moving()) schedule();
+  }
+  window.addEventListener('scroll', updateTravel, { passive: true });
+  new ResizeObserver(updateTravel).observe(root);
   function draw(now){
     frame=0;if(lost||!visible||skipped||document.hidden||!onScreen())return;
     const elapsed=last?now-last:34;
@@ -181,16 +200,18 @@ function start(){
     const dt=Math.min(elapsed,64)/1000;last=now;if(moving())time+=dt;
     const active=keys.indexOf(selected),model=models[mode];
     desiredLook.set(0,.8,0);
-    if(active>=0){model.nodes[active].group.getWorldPosition(desiredLook);desiredLook.multiplyScalar(.35);desiredLook.y=1.05;}
+    if(active>=0){model.nodes[active].group.getWorldPosition(desiredLook);desiredLook.multiplyScalar(.72);desiredLook.y=1.05;}
     const base=Math.max(mode==='orbit'?13.5:14.5,15/Math.max(.7,camera.aspect));
-    const radius=base*(active>=0?.82:1),angle=.76+yaw+(moving()?Math.sin(time*.10)*.075:0);
+    const progress = moving() ? travel : 0;
+    const radius = base * (active >= 0 ? .7 : 1) * (1 - progress * .26);
+    const angle = .76 + yaw + progress * .62 + (moving() ? Math.sin(time * .10) * .075 : 0);
     desiredEye.set(Math.sin(angle)*radius+desiredLook.x,desiredLook.y+radius*(.64+pitch),Math.cos(angle)*radius+desiredLook.z);
-    const ease=reduced.matches?1:1-Math.exp(-dt*5.5);
+    const ease=!moving()?1:1-Math.exp(-dt*5.5);
     camera.position.lerp(desiredEye,ease);look.lerp(desiredLook,ease);camera.lookAt(look);
     let transitioning=camera.position.distanceToSquared(desiredEye)>.0001||look.distanceToSquared(desiredLook)>.0001;
     for(let i=0;i<3;i++){
       const node=model.nodes[i],on=keys[i]===selected||keys[i]===hover;
-      const scale=keys[i]===selected?1.17:1;node.group.scale.y+=(scale-node.group.scale.y)*(reduced.matches?1:.18);
+      const scale=keys[i]===selected?1.17:1;node.group.scale.y+=(scale-node.group.scale.y)*(moving()?.18:1);
       if(Math.abs(scale-node.group.scale.y)>.001)transitioning=true;
       node.glass.emissiveIntensity=mode==='orbit'?(on?.35:.12):(on?.9:.65);node.halo.material.opacity=on?.95:.28;
       node.group.getWorldPosition(projected);projected.y+=mode==='orbit'?1.1:3.15;projected.project(camera);
