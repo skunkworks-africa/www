@@ -166,6 +166,49 @@ try{
   await v3.waitForFunction(()=>document.querySelector('main').dataset.room==='labs');
   await v3.keyboard.press('Escape');
   assert.equal(await campusRoot.getAttribute('data-room'),'');
+  // Exercise real touch input on the complete V3 WebGL scene, not just viewport resizing.
+  const touchPage=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2,reducedMotion:'reduce'});
+  touchPage.on('pageerror',error=>errors.push(error.message));
+  await touchPage.goto(base+'academy-campus/#hall');
+  await touchPage.waitForFunction(()=>document.querySelector('main').dataset.renderer==='webgl',{timeout:45000});
+  const cdp=await touchPage.context().newCDPSession(touchPage);
+  const scene=touchPage.locator('#scene');
+  const read=()=>touchPage.evaluate(()=>({roomYaw:state.roomYaw,roomPitch:state.roomPitch,yaw:state.walk.yaw,pitch:state.walk.pitch,elevation:state.orbitElevation,distance:state.orbitDist,keys:[...state.keys],drag:!!state.drag,scroll:scrollY,target:camera().t}));
+  const send=(type,points=[])=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});
+  async function freePoint(dx,dy){
+    await scene.scrollIntoViewIfNeeded();
+    return touchPage.evaluate(({dx,dy})=>{
+      const c=document.querySelector('#scene'),r=c.getBoundingClientRect();
+      for(let y=Math.ceil(Math.max(r.top+24,24));y<Math.min(r.bottom-24,innerHeight-24);y+=12)for(let x=Math.ceil(Math.max(r.left+24,24));x<Math.min(r.right-24,innerWidth-24);x+=12){
+        if(x+dx>r.left+8&&x+dx<r.right-8&&y+dy>r.top+8&&y+dy<r.bottom-8&&x+dx>0&&x+dx<innerWidth&&y+dy>0&&y+dy<innerHeight&&document.elementFromPoint(x,y)===c)return {x,y,id:1};
+      }
+      throw Error('No unobstructed canvas touch origin');
+    },{dx,dy});
+  }
+  async function swipe(dx,dy){
+    const p=await freePoint(dx,dy),before=await read();
+    await send('touchStart',[p]);await send('touchMove',[{...p,x:p.x+dx,y:p.y+dy}]);await send('touchEnd');
+    const after=await read();assert.equal(after.scroll,before.scroll,'Canvas drag must not scroll document');assert.equal(after.drag,false);return after;
+  }
+  const initial=await read();
+  const right=await swipe(110,0);assert.ok(right.roomYaw>initial.roomYaw+.5);
+  const left=await swipe(-110,0);assert.ok(Math.abs(left.roomYaw-initial.roomYaw)<.1);
+  const up=await swipe(0,-100);assert.ok(up.roomPitch>initial.roomPitch+.5);assert.ok(up.target[1]>initial.target[1]);
+  const down=await swipe(0,100);assert.ok(Math.abs(down.roomPitch-initial.roomPitch)<.1);
+  for(let i=0;i<4;i++)await swipe(110,0);
+  assert.ok((await read()).roomYaw<0,'Room rotation wraps beyond 180 degrees');
+  await touchPage.locator('#scene-exit').tap();
+  const tilted=await swipe(0,-65);assert.ok(tilted.elevation>initial.elevation);assert.equal(tilted.distance,initial.distance);
+  await touchPage.locator('#walk').tap();
+  const p=await freePoint(110,0),button=await touchPage.locator('[data-move=w]').boundingBox(),movePoint={x:button.x+button.width/2,y:button.y+button.height/2,id:2};
+  await send('touchStart',[movePoint]);assert.ok((await read()).keys.includes('w'));
+  await send('touchStart',[movePoint,p]);await send('touchMove',[movePoint,{...p,x:p.x+110}]);const walking=await read();
+  assert.ok(walking.yaw>.5&&walking.keys.includes('w'),'Walk and camera look must coexist');
+  await send('touchCancel');const cancelled=await read();assert.equal(cancelled.drag,false);assert.equal(cancelled.keys.length,0);
+  await touchPage.locator('.destination[data-zone="labs"]').tap();assert.equal(await touchPage.locator('main').getAttribute('data-selected'),'labs');
+  assert.equal(await touchPage.evaluate(()=>document.querySelector('#scene').getContext('webgl').getError()),0);
+  await touchPage.close();
+  console.log('Passed: V3 real touch gestures, room rotation wrap, vertical look, overview tilt, simultaneous walk/look and cancellation.');
   await fallback.goto(base+'academy-campus/#hall');
   await fallback.waitForFunction(()=>['software','directory'].includes(document.querySelector('main').dataset.renderer));
   assert.equal(await fallback.locator('#resource').getAttribute('href'),'https://www.skunkworksacademy.com/courses');
