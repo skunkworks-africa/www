@@ -173,21 +173,28 @@ try{
   await touchPage.waitForFunction(()=>document.querySelector('main').dataset.renderer==='webgl',{timeout:45000});
   const cdp=await touchPage.context().newCDPSession(touchPage);
   const scene=touchPage.locator('#scene');
-  const read=()=>touchPage.evaluate(()=>({roomYaw:state.roomYaw,roomPitch:state.roomPitch,yaw:state.walk.yaw,pitch:state.walk.pitch,elevation:state.orbitElevation,distance:state.orbitDist,keys:[...state.keys],drag:!!state.drag,scroll:scrollY,target:camera().t}));
+  const read=()=>touchPage.evaluate(()=>({mode:state.mode,room:state.room,roomYaw:state.roomYaw,roomPitch:state.roomPitch,yaw:state.walk.yaw,pitch:state.walk.pitch,elevation:state.orbitElevation,distance:state.orbitDist,keys:[...state.keys],drag:!!state.drag,scroll:scrollY,target:camera().t}));
   const send=(type,points=[])=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});
   async function freePoint(dx,dy){
     await scene.scrollIntoViewIfNeeded();
+    // Destination labels are repositioned on the next rendered frame after a
+    // mode transition. Do not choose a hit-test point using stale positions.
+    await touchPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await touchPage.waitForFunction(()=>!dirty);
     return touchPage.evaluate(({dx,dy})=>{
       const c=document.querySelector('#scene'),r=c.getBoundingClientRect();
       for(let y=Math.ceil(Math.max(r.top+24,24));y<Math.min(r.bottom-24,innerHeight-24);y+=12)for(let x=Math.ceil(Math.max(r.left+24,24));x<Math.min(r.right-24,innerWidth-24);x+=12){
-        if(x+dx>r.left+8&&x+dx<r.right-8&&y+dy>r.top+8&&y+dy<r.bottom-8&&x+dx>0&&x+dx<innerWidth&&y+dy>0&&y+dy<innerHeight&&document.elementFromPoint(x,y)===c)return {x,y,id:1};
+        if(x+dx>r.left+8&&x+dx<r.right-8&&y+dy>r.top+8&&y+dy<r.bottom-8&&x+dx>0&&x+dx<innerWidth&&y+dy>0&&y+dy<innerHeight&&[-10,0,10].every(ox=>[-10,0,10].every(oy=>document.elementFromPoint(x+ox,y+oy)===c)))return {x,y,id:1};
       }
       throw Error('No unobstructed canvas touch origin');
     },{dx,dy});
   }
   async function swipe(dx,dy){
     const p=await freePoint(dx,dy),before=await read();
-    await send('touchStart',[p]);await send('touchMove',[{...p,x:p.x+dx,y:p.y+dy}]);await send('touchEnd');
+    await send('touchStart',[p]);
+    assert.equal((await read()).drag,true,'Touch must start on the camera canvas: '+JSON.stringify({point:p,before}));
+    for(let step=1;step<=4;step++)await send('touchMove',[{...p,x:p.x+dx*step/4,y:p.y+dy*step/4}]);
+    await send('touchEnd');
     const after=await read();assert.equal(after.scroll,before.scroll,'Canvas drag must not scroll document');assert.equal(after.drag,false);return after;
   }
   const initial=await read();
@@ -198,8 +205,12 @@ try{
   for(let i=0;i<4;i++)await swipe(110,0);
   assert.ok((await read()).roomYaw<0,'Room rotation wraps beyond 180 degrees');
   await touchPage.locator('#scene-exit').tap();
-  const tilted=await swipe(0,-65);assert.ok(tilted.elevation>initial.elevation);assert.equal(tilted.distance,initial.distance);
+  await touchPage.waitForFunction(()=>state.mode==='overview'&&!state.room&&!dirty);
+  const overview=await read();
+  const tilted=await swipe(0,-65);assert.ok(tilted.elevation>overview.elevation+.2,'Overview tilt must change elevation: '+JSON.stringify({overview,tilted}));assert.equal(tilted.distance,overview.distance);
+  const restored=await swipe(0,65);assert.ok(Math.abs(restored.elevation-overview.elevation)<.1,'Overview tilt must reverse');
   await touchPage.locator('#walk').tap();
+  await touchPage.waitForFunction(()=>state.mode==='walk'&&!state.room&&!dirty);
   const p=await freePoint(110,0),button=await touchPage.locator('[data-move=w]').boundingBox(),movePoint={x:button.x+button.width/2,y:button.y+button.height/2,id:2};
   await send('touchStart',[movePoint]);assert.ok((await read()).keys.includes('w'));
   await send('touchStart',[movePoint,p]);await send('touchMove',[movePoint,{...p,x:p.x+110}]);const walking=await read();
