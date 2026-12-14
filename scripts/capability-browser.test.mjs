@@ -104,7 +104,7 @@ try{
   const nojs=await browser.newPage({javaScriptEnabled:false});await nojs.goto(base);assert.equal(await nojs.locator('[data-capability-explorer] noscript a').count(),3);
   const campus = await browser.newPage({viewport:{width:390,height:844}, hasTouch:true, reducedMotion:'reduce'});
   campus.on('pageerror', error => errors.push(error.message));
-  await campus.goto(base+'academy-campus/');
+  await campus.goto(base+'academy-campus/courtyard.html');
   await campus.locator('#entrance').tap();
   await campus.locator('#leave').waitFor();
   assert.equal(await campus.locator('.hall-links a').count(), 3);
@@ -122,11 +122,56 @@ try{
   assert.equal(await campus.evaluate(() => document.activeElement.textContent), 'Courses');
   await campus.goBack();
   await campus.locator('#entrance').waitFor();
-  await fallback.goto(base+'academy-campus/');
+  await fallback.goto(base+'academy-campus/courtyard.html');
   await fallback.locator('.hall-links a').first().waitFor();
   assert.equal(await fallback.locator('#entrance').isVisible(), false);
-  await nojs.goto(base+'academy-campus/');
+  await nojs.goto(base+'academy-campus/courtyard.html');
   assert.equal(await nojs.locator('.hall-links a:visible').count(),3);
+  // V3 is the default campus; keep all classic Three.js assertions above.
+  const v3 = await browser.newPage({viewport:{width:1440,height:1000}, reducedMotion:'reduce'});
+  v3.on('pageerror', error => errors.push(error.message));
+  await v3.goto(base+'academy-campus/#hall');
+  const campusRoot=v3.locator('main[data-campus-version="3"]');
+  await v3.waitForFunction(()=>document.querySelector('main').dataset.renderer==='webgl',{timeout:45000});
+  assert.equal(await campusRoot.getAttribute('data-room'),'courses');
+  assert.equal(await v3.locator('.sk-global-header').count(),1);
+  assert.equal(await v3.locator('#resource').getAttribute('href'),'https://www.skunkworksacademy.com/courses');
+  await v3.locator('#scene-exit').click();
+  assert.equal(new URL(v3.url()).hash,'');
+  for(const zone of ['reception','courses','labs','certification','library','services']){
+    await v3.locator('.destination[data-zone="'+zone+'"]').click();
+    assert.equal(await campusRoot.getAttribute('data-selected'),zone);
+    await v3.locator('#scene-enter').click();
+    assert.equal(await campusRoot.getAttribute('data-room'),zone);
+    assert.match(await v3.locator('#resource').getAttribute('href'),/^https:\/\//);
+    await v3.locator('#scene-exit').click();
+  }
+  await v3.locator('[data-guide="labs"]').click();
+  await v3.locator('#guide-go').click();
+  assert.equal(await campusRoot.getAttribute('data-selected'),'labs');
+  await v3.locator('#home').click();
+  assert.equal(await v3.evaluate(()=>document.querySelector('#scene').getContext('webgl').getError()),0);
+  await v3.screenshot({path:output.replace('.png','-virtual-campus.png')});
+  for(const width of [390,320]){
+    await v3.setViewportSize({width,height:844});
+    await v3.waitForTimeout(250);
+    const overflow=await v3.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(n=>{const r=n.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&!n.closest('.stage');}).map(n=>({tag:n.tagName,id:n.id,className:String(n.className),right:n.getBoundingClientRect().right})).slice(0,12)}));
+    await v3.screenshot({path:output.replace('.png','-virtual-campus-'+width+'.png'),fullPage:true});
+    assert.ok(overflow.scroll<=width,'V3 mobile overflow: '+JSON.stringify(overflow));
+  }
+  await v3.locator('.destination[data-zone="labs"]').click();
+  await v3.locator('#enter').click();
+  assert.equal(await campusRoot.getAttribute('data-room'),'labs');
+  await v3.reload();
+  await v3.waitForFunction(()=>document.querySelector('main').dataset.room==='labs');
+  await v3.keyboard.press('Escape');
+  assert.equal(await campusRoot.getAttribute('data-room'),'');
+  await fallback.goto(base+'academy-campus/#hall');
+  await fallback.waitForFunction(()=>['software','directory'].includes(document.querySelector('main').dataset.renderer));
+  assert.equal(await fallback.locator('#resource').getAttribute('href'),'https://www.skunkworksacademy.com/courses');
+  await nojs.goto(base+'academy-campus/');
+  assert.equal(await nojs.locator('noscript a').count(),3);
+  console.log('Passed: V3 WebGL, six destinations, deep links, concierge, mobile, and fallback; classic campus retained.');
   assert.equal(errors.length,0,errors.join('\n'));
   console.log('Passed: three visual directions, selection routes, native targets, keyboard, camera drag, pause, offscreen stop, context recovery, 320px mobile, reduced motion and non-WebGL/JavaScript fallbacks.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}
