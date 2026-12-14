@@ -180,6 +180,10 @@ try{
   async function tapControl(selector){
     const control=touchPage.locator(selector);
     await control.scrollIntoViewIfNeeded();
+    // CDP swipes arrive back-to-back faster than human gestures. Chromium can
+    // suppress the next native click during its post-swipe tap suppression window.
+    // Separate discrete gestures; retain the real touch tap and transition assertion.
+    await touchPage.waitForTimeout(500);
     const point=await control.evaluate(el=>{
       const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
       const hit=document.elementFromPoint(x,y);
