@@ -171,10 +171,36 @@ try{
   touchPage.on('pageerror',error=>errors.push(error.message));
   await touchPage.goto(base+'academy-campus/#hall');
   await touchPage.waitForFunction(()=>document.querySelector('main').dataset.renderer==='webgl',{timeout:45000});
+  await touchPage.bringToFront();
   const cdp=await touchPage.context().newCDPSession(touchPage);
   const scene=touchPage.locator('#scene');
-  const read=()=>touchPage.evaluate(()=>({mode:state.mode,room:state.room,roomYaw:state.roomYaw,roomPitch:state.roomPitch,yaw:state.walk.yaw,pitch:state.walk.pitch,elevation:state.orbitElevation,distance:state.orbitDist,keys:[...state.keys],drag:!!state.drag,scroll:scrollY,target:camera().t}));
+  const read=()=>touchPage.evaluate(()=>({mode:state.mode,room:state.room,roomYaw:state.roomYaw,roomPitch:state.roomPitch,yaw:state.walk.yaw,pitch:state.walk.pitch,elevation:state.orbitElevation,distance:state.orbitDist,keys:[...state.keys],drag:!!state.drag,scroll:scrollY,target:camera().t,dirty,renderer:document.querySelector('main').dataset.renderer,hash:location.hash}));
   const send=(type,points=[])=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});
+  // Keep button taps and swipes on the same CDP touch input session.
+  async function tapControl(selector){
+    const control=touchPage.locator(selector);
+    await control.scrollIntoViewIfNeeded();
+    const point=await control.evaluate(el=>{
+      const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+      const hit=document.elementFromPoint(x,y);
+      return {x,y,id:1,hit:!!hit&&(el===hit||el.contains(hit)),target:hit?.id||hit?.tagName};
+    });
+    assert.ok(point.hit,'Touch control must be unobstructed: '+JSON.stringify({selector,point}));
+    const {x,y,id}=point;
+    await send('touchStart',[{x,y,id}]);await send('touchEnd');
+  }
+  async function transition(selector,mode){
+    const before=await read();
+    await tapControl(selector);
+    try{
+      await touchPage.waitForFunction(mode=>state.mode===mode&&!state.room,mode);
+      assert.equal((await read()).hash,'','Leaving a room must clear its deep link');
+      await touchPage.waitForFunction(()=>!dirty&&document.querySelector('main').dataset.renderer==='webgl');
+    }catch(error){
+      await touchPage.screenshot({path:output.replace('.png','-touch-transition-'+mode+'.png')}).catch(()=>{});
+      throw Error('Touch transition failed: '+JSON.stringify({selector,mode,before,after:await read()})+'; '+error.message);
+    }
+  }
   async function freePoint(dx,dy){
     await scene.scrollIntoViewIfNeeded();
     // Destination labels are repositioned on the next rendered frame after a
@@ -204,19 +230,17 @@ try{
   const down=await swipe(0,100);assert.ok(Math.abs(down.roomPitch-initial.roomPitch)<.1);
   for(let i=0;i<4;i++)await swipe(110,0);
   assert.ok((await read()).roomYaw<0,'Room rotation wraps beyond 180 degrees');
-  await touchPage.locator('#scene-exit').tap();
-  await touchPage.waitForFunction(()=>state.mode==='overview'&&!state.room&&!dirty);
+  await transition('#scene-exit','overview');
   const overview=await read();
   const tilted=await swipe(0,-65);assert.ok(tilted.elevation>overview.elevation+.2,'Overview tilt must change elevation: '+JSON.stringify({overview,tilted}));assert.equal(tilted.distance,overview.distance);
   const restored=await swipe(0,65);assert.ok(Math.abs(restored.elevation-overview.elevation)<.1,'Overview tilt must reverse');
-  await touchPage.locator('#walk').tap();
-  await touchPage.waitForFunction(()=>state.mode==='walk'&&!state.room&&!dirty);
+  await transition('#walk','walk');
   const p=await freePoint(110,0),button=await touchPage.locator('[data-move=w]').boundingBox(),movePoint={x:button.x+button.width/2,y:button.y+button.height/2,id:2};
   await send('touchStart',[movePoint]);assert.ok((await read()).keys.includes('w'));
   await send('touchStart',[movePoint,p]);await send('touchMove',[movePoint,{...p,x:p.x+110}]);const walking=await read();
   assert.ok(walking.yaw>.5&&walking.keys.includes('w'),'Walk and camera look must coexist');
   await send('touchCancel');const cancelled=await read();assert.equal(cancelled.drag,false);assert.equal(cancelled.keys.length,0);
-  await touchPage.locator('.destination[data-zone="labs"]').tap();assert.equal(await touchPage.locator('main').getAttribute('data-selected'),'labs');
+  await tapControl('.destination[data-zone="labs"]');assert.equal(await touchPage.locator('main').getAttribute('data-selected'),'labs');
   assert.equal(await touchPage.evaluate(()=>document.querySelector('#scene').getContext('webgl').getError()),0);
   await touchPage.close();
   console.log('Passed: V3 real touch gestures, room rotation wrap, vertical look, overview tilt, simultaneous walk/look and cancellation.');
