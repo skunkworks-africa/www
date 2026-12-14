@@ -18,3 +18,8 @@
  #main .destination>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
  #main .intro h1,#main .side h2,#main .side p{overflow-wrap:anywhere}
 }
+/* Keep look and walking gestures independent of the surrounding page scroll. */
+#main .walk-controls button{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#main .bottom-hud>div:first-child{pointer-events:none}
+#main .bottom-hud>div:first-child button{pointer-events:auto}
+#main #scene{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
