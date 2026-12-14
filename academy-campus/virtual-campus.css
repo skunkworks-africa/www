@@ -3,3 +3,18 @@
 
 /* Campus-specific integration. The canonical global header is not overridden. */
 #main{width:100%;min-width:0;line-height:1.45}#main .layout{align-items:stretch}#main .side{color:var(--sk-text);min-width:0}#main .ask input{background:var(--sk-bg);color:var(--sk-text);border-color:var(--sk-control-border)}#main .poi,#main .walk-controls button{color:var(--sk-group-carbon)}#main .poi{min-height:44px}#main .chips button{min-height:44px}#main .avatar{width:38px;height:51px;border-radius:0;background:transparent url('./skunkie-wave.webp') 0% center / 1200% 100% no-repeat;animation:campus-skunkie-wave 2.88s steps(11,end) 1 forwards}#main .footer{padding-top:10px}#main .footer a{color:var(--sk-link);text-underline-offset:3px}#main .quick-links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}#main .quick-links a{display:inline-flex;align-items:center;min-height:44px;padding:6px 10px;border:1px solid var(--sk-control-border);border-radius:var(--sk-radius);color:var(--sk-text);font-size:12px;text-decoration:none}#main .quick-links a:hover{background:var(--sk-hover)}#main noscript p{margin:16px}#main .stage{height:calc(100svh - 230px)}#main .side{height:calc(100svh - 230px)}@keyframes campus-skunkie-wave{from{background-position:0% center}to{background-position:100% center}}@media(max-width:760px){#main .layout{align-items:stretch}#main .stage{width:100%;height:56svh}#main .side{width:100%;height:auto;min-height:0}#main .mode button{flex:1 1 90px}#main .footer{padding-bottom:16px}}@media(prefers-reduced-motion:reduce){#main .avatar{animation:none}}
+
+/* Bound the entire interactive canvas layout at narrow viewport widths. Keep text and controls wrappable rather than clipping them. */
+#main[data-campus-version="3"]{max-width:100%;overflow-x:clip;position:relative}
+#main .sr{position:absolute;top:0;left:0;margin:-1px;clip-path:inset(50%)}
+@media(max-width:760px){
+ #main .intro,#main .layout,#main .stage,#main .side,#main .footer{width:100%;max-width:100%;min-width:0}
+ #main .intro>div,#main .side section,#main .side .map,#main .destinations,#main .destination,#main .concierge-title>div:last-child{min-width:0;max-width:100%}
+ #main .mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #main .mode button,#main .quick-links a,#main .chips button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ #main .ask input{width:0;min-width:0}
+ #main .ask button{flex:0 0 auto}
+ #main .footer>*{max-width:100%;min-width:0;overflow-wrap:anywhere}
+ #main .destination>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+ #main .intro h1,#main .side h2,#main .side p{overflow-wrap:anywhere}
+}

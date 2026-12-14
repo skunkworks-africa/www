@@ -154,7 +154,10 @@ try{
   await v3.screenshot({path:output.replace('.png','-virtual-campus.png')});
   for(const width of [390,320]){
     await v3.setViewportSize({width,height:844});
-    assert.ok(await v3.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'V3 mobile overflow');
+    await v3.waitForTimeout(250);
+    const overflow=await v3.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(n=>{const r=n.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&!n.closest('.stage');}).map(n=>({tag:n.tagName,id:n.id,className:String(n.className),right:n.getBoundingClientRect().right})).slice(0,12)}));
+    await v3.screenshot({path:output.replace('.png','-virtual-campus-'+width+'.png'),fullPage:true});
+    assert.ok(overflow.scroll<=width,'V3 mobile overflow: '+JSON.stringify(overflow));
   }
   await v3.locator('.destination[data-zone="labs"]').click();
   await v3.locator('#enter').click();
