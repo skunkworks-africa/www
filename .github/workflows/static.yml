@@ -21,7 +21,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  portal-brand:
+    uses: ./.github/workflows/portal-brand-gates.yml
   build:
+    needs: portal-brand
     outputs:
       artifact_name: ${{ steps.artifact-name.outputs.name }}
     permissions:
@@ -38,8 +41,10 @@ jobs:
         run: |
           npm ci --prefix scripts/capability-ui --ignore-scripts --no-audit --no-fund
           npm run build --prefix scripts/capability-ui
+          npm run build:campus --prefix scripts/capability-ui
+          test -s assets/academy-courtyard.bundle.js
           test -s assets/capability-city.bundle.js
-          git diff --exit-code -- assets/capability-city.bundle.js assets/capability-city.bundle.js.LEGAL.txt
+          git diff --exit-code -- assets/capability-city.bundle.js assets/capability-city.bundle.js.LEGAL.txt assets/academy-courtyard.bundle.js assets/academy-courtyard.bundle.js.LEGAL.txt
           rm -rf scripts/capability-ui/node_modules
       - name: Build Microsoft Entra reseller portal
         run: |
@@ -47,6 +52,8 @@ jobs:
           npm run build --prefix scripts/reseller-ui
           test -s resellers/applicant-portal.js
           rm -rf scripts/reseller-ui/node_modules
+      - name: Verify corporate sitemap
+        run: node scripts/build-sitemap.mjs --check
       - name: Setup Pages
         uses: actions/configure-pages@v6.0.0
       - name: Select artifact name

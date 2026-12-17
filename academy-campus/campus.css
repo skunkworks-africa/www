@@ -1,0 +1,38 @@
+.campus-frame {
+  position: sticky; top: var(--header); isolation: isolate; overflow: hidden;
+  height: calc(100svh - var(--header)); min-height: 19rem;
+  background: var(--sk-surface) center / cover no-repeat;
+  font-family: var(--sk-font); color: var(--sk-text);
+  --inset: clamp(12px, 3vw, 48px);
+}
+#main[data-campus="courtyard"]::after { content: ""; display: block; height: 70svh; }
+#main:not([data-campus]) .campus-frame { background-image: url("./courtyard.jpg"); }
+.campus-view { display: block; width: 100%; height: 100%; touch-action: pan-y pinch-zoom; }
+.campus-heading {
+  position: absolute; inset: var(--inset) auto auto var(--inset);
+  max-width: calc(100% - 2 * var(--inset)); padding: 12px 16px;
+  background: var(--sk-bg); border-inline-start: 3px solid var(--sk-action);
+  pointer-events: none;
+}
+.campus-heading h1 { margin: 0; color: inherit; font-size: clamp(1.4rem, 2.4vw, 2.3rem); line-height: 1.1; }
+.campus-heading p { margin: .4rem 0 0; font-size: .9rem; color: var(--sk-muted); }
+.campus-frame :is(button, a) {
+  display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: .5rem;
+  background: var(--sk-bg); border: 1px solid var(--sk-control-border); border-radius: var(--sk-radius);
+  padding: .55rem .9rem; color: var(--sk-text); font: 650 .9rem/1.25 var(--sk-font);
+  text-decoration: none; cursor: pointer;
+}
+.campus-frame :is(button, a):hover { background: var(--sk-hover); }
+.campus-frame :focus-visible { outline: 3px solid var(--sk-focus); outline-offset: 3px; }
+.campus-frame [hidden] { display: none; }
+#entrance { position: absolute; transform: translate(-50%,-50%); background: var(--sk-action); color: var(--sk-on-action); white-space: nowrap; }
+.campus-nav { position: absolute; inset: auto auto var(--inset) var(--inset); display: flex; gap: 8px; flex-wrap: wrap; }
+.hall-links { position: absolute; inset: auto var(--inset) calc(var(--inset) + 60px); display: flex; gap: 8px; flex-wrap: wrap; }
+.campus-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (min-width: 760px) {
+  #main[data-campus="hall"] .hall-links { inset: 0; pointer-events: none; }
+  #main[data-campus="hall"] .hall-links a { position: absolute; transform: translate(-50%,-50%); pointer-events: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #main[data-campus="courtyard"]::after { display: none; }
+}

@@ -69,10 +69,11 @@ test('market discovery preserves the closed preview and a disabled native submit
   assert.equal(portalConfigured(portalConfig),false);
   const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
   assert.match(html,/<meta name="robots" content="noindex,nofollow">/);
+  assert.match(html, /id="reseller-sales-enquiry"[^>]+href="mailto:sales@skunkworks\.africa"[\s\S]+?<form[^>]+id="application"/);
   const button=html.match(/<button\b[^>]*\bid="application-review"[^>]*>/)?.[0];
   assert.ok(button);
   assert.match(button,/\btype="submit"/);
   assert.match(button,/\bdisabled(?:\s|>)/);
-  assert.ok(html.includes('Application preview. Online submissions are not open yet.'));
+  assert.ok(html.includes('Online submissions are not open yet.'));
   assert.ok(html.includes('I understand this is a preview and no application will be submitted.'));
 });

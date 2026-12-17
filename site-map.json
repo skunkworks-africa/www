@@ -5,6 +5,7 @@
     "namibia": "https://www.skunkworksna.com",
     "store": "https://store.skunkworks.africa",
     "academy": "https://www.skunkworksacademy.com",
+    "skunky": "https://skunky.net",
     "brand": "https://brand.skunkworks.africa"
   },
   "rules": [
@@ -72,6 +73,12 @@
     }
   ],
   "assistedSalesRoutes": [
+    {
+      "label": "Skunky lead discovery",
+      "url": "/skunky/",
+      "surface": "corporate",
+      "purpose": "Discover Skunky and visit its product site"
+    },
     {
       "label": "Microsoft 365 & Google Workspace Assessment",
       "url": "/cloud-assessment/",
