@@ -197,8 +197,19 @@ try{
       assert.equal(new URL(links.url()).searchParams.get('market'),code);
       assert.equal(new URL(links.url()).searchParams.get('view'),mode);
       const countrySite = links.locator('#gp-market-site');
-      assert.equal(await countrySite.isVisible(), code === 'NAM');
-      assert.equal(await countrySite.getAttribute('href'), code === 'NAM' ? 'https://www.skunkworksna.com/' : null);
+      const marketSites = {
+        AUS: 'https://skunkworksau.com/',
+        NAM: 'https://www.skunkworksna.com/',
+        PRT: 'https://skunkworks.pt/',
+        QAT: 'https://skunkworksqatar.com/',
+        SWZ: 'https://skunkworkssz.com/',
+        MWI: 'https://skunkworks.mw/',
+        USA: 'https://skunkworksus.com/',
+        ZAF: 'https://www.skunkworks.africa/'
+      };
+      const expectedSite = marketSites[code] || null;
+      assert.equal(await countrySite.isVisible(), Boolean(expectedSite));
+      assert.equal(await countrySite.getAttribute('href'), expectedSite);
       const enquiry=links.locator('#gp-market-enquiry');
       const destination=new URL(await enquiry.getAttribute('href'));
       assert.equal(destination.pathname,'sales@skunkworks.africa');
