@@ -36,7 +36,6 @@
   <link rel="stylesheet" href="/assets/brand-navigation.css">
   <link rel="stylesheet" href="/forms/contact.css">
   <link rel="stylesheet" href="/hero-chat.css">
-  <link rel="stylesheet" href="/capability-explorer.css">
   <link rel="stylesheet" href="/team.css">
   <link rel="stylesheet" href="/assets/skunkworks-global-footer.css">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Skunkworks Africa","description":"Skunkworks Africa helps organisations build the capability to move with confidence through cloud, AI, cybersecurity, technology commerce and practical learning.","url":"https://www.skunkworks.africa/","logo":"https://www.skunkworks.africa/assets/favicon-black.png","sameAs":["https://www.skunkworksacademy.com/","https://store.skunkworks.africa/"]}</script>
@@ -54,76 +53,6 @@
 
   <main id="main">
     <iframe src="/explore-hero/hero.html" title="Explore the Skunkworks network" class="network-hero-frame" loading="eager"></iframe>
-      <section class="capability-explorer" id="capability-map" data-capability-explorer data-active="overview" aria-labelledby="map-title">
-        <div class="map-frame">
-        <div class="capability-explorer__header">
-          <h1 id="map-title">Explore Skunkworks</h1>
-          <p class="capability-explorer__hint">Choose a district to explore.</p>
-        </div>
-        <div class="capability-explorer__view-controls" data-capability-view-controls aria-label="Capability map view" hidden>
-          <button type="button" data-capability-view="city" aria-pressed="true">Innovation City</button>
-          <button type="button" data-capability-view="orbit" aria-pressed="false">Orbital Network</button>
-          <button type="button" data-capability-view="platform" aria-pressed="false">Command Platform</button>
-          <button type="button" data-capability-motion aria-pressed="false">Pause motion</button>
-        </div>
-        <div class="capability-explorer__viewport">
-          <div class="capability-explorer__scene" data-capability-scene tabindex="0" role="group" aria-label="Interactive Skunkworks capability map" aria-describedby="capability-explorer-instructions">
-            <div class="capability-explorer__world" aria-hidden="false">
-              <span class="capability-explorer__orbit"></span><span class="capability-explorer__orbit capability-explorer__orbit--outer"></span>
-              <div class="capability-explorer__core" aria-hidden="true"><span>SK CORE</span></div>
-
-              <button class="capability-node capability-node--products" type="button" data-capability-node="products" aria-pressed="false">
-                <span class="capability-node__surface">
-                  <span class="capability-node__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Z"/><path d="m4 11.5 8 4.5 8-4.5M4 16.5l8 4.5 8-4.5"/></svg></span>
-                  <span class="capability-node__label">Products, store<br> &amp; licensing</span>
-                </span>
-              </button>
-
-              <button class="capability-node capability-node--solutions" type="button" data-capability-node="solutions" aria-pressed="false">
-                <span class="capability-node__surface">
-                  <span class="capability-node__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6m-7.6 6 7.6 3.6"/></svg></span>
-                  <span class="capability-node__label">Solutions<br> &amp; delivery</span>
-                </span>
-              </button>
-
-              <button class="capability-node capability-node--academy" type="button" data-capability-node="academy" aria-pressed="false">
-                <span class="capability-node__surface">
-                  <span class="capability-node__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 9 9-5 9 5-9 5-9-5Z"/><path d="M7 11.2V16c2.8 2 7.2 2 10 0v-4.8M21 10v6"/></svg></span>
-                  <span class="capability-node__label">Academy<br> &amp; certification</span>
-                </span>
-              </button>
-            </div>
-          </div>
-          <p class="sr-only" id="capability-explorer-instructions">Use Tab to focus a capability and Enter or Space to select it. Use arrow keys to move between capabilities and Escape for the overview. Drag the scene background with a mouse or pen to look around. Touch scrolling remains available.</p>
-        </div>
-
-        <div class="capability-explorer__detail" aria-live="polite">
-          <div class="capability-explorer__detail-copy">
-            <p class="capability-explorer__detail-kicker" data-capability-kicker>One connected system</p>
-            <h2 id="capability-explorer-title" data-capability-title>Choose the capability that moves you forward.</h2>
-            <p data-capability-copy>Explore products and licensing, solution delivery, or practical learning. Each layer connects to a clear next step.</p>
-          </div>
-          <a class="button button-primary capability-explorer__action" data-capability-action href="#solutions">Explore solutions</a>
-          <a class="button button-secondary academy-courtyard-link" href="/academy-campus/">Enter the Academy courtyard</a>
-        </div>
-
-        <div class="capability-explorer__controls" aria-label="Capability map controls">
-          <button type="button" data-capability-previous aria-label="Show previous capability">←</button>
-          <button type="button" data-capability-reset>Overview</button>
-          <button type="button" data-capability-next aria-label="Show next capability">→</button>
-        </div>
-        <p class="capability-explorer__status" data-capability-status role="status" aria-live="polite"></p>
-
-        </div>
-        <noscript>
-          <div class="capability-explorer__fallback">
-            <a href="https://store.skunkworks.africa/">Products, store &amp; licensing</a>
-            <a href="#contact">Solutions &amp; delivery</a>
-            <a href="https://www.skunkworksacademy.com/">Academy &amp; certification</a>
-          </div>
-        </noscript>
-      </section>
-
     <section class="hero hero--capability shell" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow">The Skunkworks promise</p>
@@ -162,7 +91,7 @@
         <article class="card"><span>03</span><h3>Cybersecurity</h3><p>Protect the trust, resilience and freedom your organisation needs to grow.</p><div><a href="https://store.skunkworks.africa/collections/cybersecurity-solutions">Browse security</a><a href="#contact">Request an assessment</a></div></article>
         <article class="card"><span>04</span><h3>Hardware & Software</h3><p>Equip your team with tools that remove friction and support better work.</p><div><a href="https://store.skunkworks.africa/collections/software">Browse software</a><a href="https://store.skunkworks.africa/collections/dell">Browse Dell</a></div></article>
         <article class="card"><span>05</span><h3>Business Solutions</h3><p>Turn a business ambition into an operational foundation that is ready to grow.</p><div><a href="/business-in-a-box/">Business in a Box</a><a href="/interactive/">Skunkworks Interactive</a><a href="/skunky/">Skunky lead discovery</a><a href="https://store.skunkworks.africa/collections/business-solutions">View business solutions</a><a href="#contact">Request a proposal</a></div></article>
-        <article class="card"><span>06</span><h3>Training & Certification</h3><p>Help people become more confident, capable and recognised through practical learning.</p><div><a href="https://www.skunkworksacademy.com/">Open Academy</a><a href="https://store.skunkworks.africa/collections/comptia-certification-training">Shop CompTIA</a></div></article>
+        <article class="card"><span>06</span><h3>Training & Certification</h3><p>Help people become more confident, capable and recognised through practical learning.</p><div><a href="https://www.skunkworksacademy.com/">Open Academy</a><a href="/academy-campus/">Explore the Academy courtyard</a><a href="https://store.skunkworks.africa/collections/comptia-certification-training">Shop CompTIA</a></div></article>
       </div>
     </section>
 
@@ -217,8 +146,6 @@
 
   <div data-skunkworks-footer-mount></div>
   <script src="/site.js" defer></script>
-  <script src="/capability-explorer.js" defer></script>
-  <script src="/capability-scene.js" defer></script>
   <script src="/assets/brand-navigation.js" defer></script>
   <script type="module" src="/team.js?v=20261212-profiles"></script>
   <script src="/assets/skunkworks-global-footer.js" defer></script>
