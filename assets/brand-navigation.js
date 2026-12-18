@@ -1,5 +1,22 @@
 (() => {
  const header=document.querySelector('.sk-global-header'); if(!header)return;
+ const mobileNav=document.querySelector('#sk-navigation nav');
+ if(mobileNav){
+  const groups=[['Explore',[]],['Tools and resources',[]],['Accounts',[]]];
+  [...mobileNav.querySelectorAll('a')].forEach(link=>{
+   const href=link.getAttribute('href')||'';
+   const group=href.startsWith('/account/')?groups[2]:
+     (href.startsWith('/#')||href==='https://www.skunkworksacademy.com/'||href==='https://store.skunkworks.africa/')?groups[0]:groups[1];
+   group[1].push(link);
+  });
+  mobileNav.replaceChildren(...groups.filter(([,links])=>links.length).map(([label,links])=>{
+   const details=document.createElement('details');
+   const summary=document.createElement('summary');
+   summary.textContent=label;
+   details.append(summary,...links);
+   return details;
+  }));
+ }
  const dropdowns=[...header.querySelectorAll('details')];
  const closeDropdowns=(except)=>dropdowns.forEach(d=>{if(d!==except)d.open=false;});
  dropdowns.forEach(d=>d.addEventListener('toggle',()=>{if(d.open)closeDropdowns(d);}));
