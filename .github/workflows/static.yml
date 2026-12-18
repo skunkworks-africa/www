@@ -52,6 +52,8 @@ jobs:
           npm run build --prefix scripts/reseller-ui
           test -s resellers/applicant-portal.js
           rm -rf scripts/reseller-ui/node_modules
+      - name: Verify corporate sitemap
+        run: node scripts/build-sitemap.mjs --check
       - name: Setup Pages
         uses: actions/configure-pages@v6.0.0
       - name: Select artifact name

@@ -1,31 +1,33 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { readFile, mkdir } from 'node:fs/promises';
-import { resolve, extname, sep, dirname } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
 import { createRequire } from 'node:module';
 const require=createRequire(import.meta.url);
 const { chromium }=require(process.env.PLAYWRIGHT_MODULE?resolve(process.env.PLAYWRIGHT_MODULE):'playwright');
-const directory=resolve('.');
+const root=resolve('.');
 const server=createServer(async(req,res)=>{
   try{
-    const path=resolve(directory,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
-    if(path!==directory&&!path.startsWith(directory+sep)){res.writeHead(403).end();return;}
-    const file=path===directory||req.url.split('?')[0].endsWith('/')?resolve(path,'index.html'):path;
-    res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png'})[extname(file)]||'application/octet-stream');res.end(await readFile(file));
+    const path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
+    if(path!==root&&!path.startsWith(root+sep)){res.writeHead(403).end();return;}
+    const file=path===root||req.url.split('?')[0].endsWith('/')?resolve(path,'index.html'):path;
+    const data=await readFile(file);
+    res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png'})[extname(file)]||'application/octet-stream');res.end(data);
   }catch{res.writeHead(404).end();}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
-const base=`http://127.0.0.1:${server.address().port}/`;
-const output=process.env.CAPABILITY_SCREENSHOT||'test-results/capability-city.png';await mkdir(dirname(output),{recursive:true});
+const url=`http://127.0.0.1:${server.address().port}/`;
 const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 const errors=[];
+async function ready(page){await page.goto(url);await page.locator('[data-capability-explorer]').scrollIntoViewIfNeeded();await page.waitForFunction(()=>document.querySelector('[data-capability-explorer]').dataset.renderer==='webgl');await page.waitForTimeout(500);}
 async function contained(page){
-  const boxes=await page.evaluate(()=>{const s=document.querySelector('[data-capability-scene]').getBoundingClientRect();return [...document.querySelectorAll('[data-capability-node]')].map(n=>{const b=n.getBoundingClientRect();return {key:n.dataset.capabilityNode,x:b.x-s.x,y:b.y-s.y,w:b.width,h:b.height,sw:s.width,sh:s.height};});});
-  for(const b of boxes)assert.ok(b.w>=44&&b.h>=44&&b.x>=0&&b.y>=0&&b.x+b.w<=b.sw+1&&b.y+b.h<=b.sh+1,JSON.stringify(b));
-  for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];assert.ok(a.x+a.w<=b.x+.5||b.x+b.w<=a.x+.5||a.y+a.h<=b.y+.5||b.y+b.h<=a.y+.5,'Capability targets overlap');}
+  const boxes=await page.evaluate(()=>{const s=document.querySelector('[data-capability-scene]').getBoundingClientRect();return [...document.querySelectorAll('[data-capability-node]')].map(n=>{const r=n.getBoundingClientRect();return {name:n.dataset.capabilityNode,x:r.x-s.x,y:r.y-s.y,w:r.width,h:r.height,sw:s.width,sh:s.height};});});
+  for(const b of boxes){assert.ok(b.w>=44&&b.h>=44,JSON.stringify(b));assert.ok(b.x>=0&&b.y>=0&&b.x+b.w<=b.sw&&b.y+b.h<=b.sh,JSON.stringify(b));}
+  for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];assert.ok(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,'Card hit targets overlap: '+JSON.stringify([a,b]));}
+  return boxes;
 }
 try{
-  const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1.5});
+  const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:2});
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{window.__draws=0;for(const name of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced']){const original=WebGL2RenderingContext.prototype[name];WebGL2RenderingContext.prototype[name]=function(...args){window.__draws++;return original.apply(this,args);};}});
   await page.goto(base+'?capability=solutions&keep=1#capability-map');await page.addStyleTag({content:'html { scroll-behavior: auto !important; }'});await page.locator('[data-capability-explorer]').scrollIntoViewIfNeeded();
@@ -253,5 +255,9 @@ try{
   assert.equal(await nojs.locator('noscript a').count(),3);
   console.log('Passed: V3 WebGL, six destinations, deep links, concierge, mobile, and fallback; classic campus retained.');
   assert.equal(errors.length,0,errors.join('\n'));
-  console.log('Passed: three visual directions, selection routes, native targets, keyboard, camera drag, pause, offscreen stop, context recovery, 320px mobile, reduced motion and non-WebGL/JavaScript fallbacks.');
+  const fallback=await browser.newPage({viewport:{width:390,height:844}});
+  await fallback.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return String(type).startsWith('webgl')?null:get.call(this,type,...args);};});
+  await fallback.goto(url);await fallback.locator('[data-capability-node="academy"]').click();assert.equal(await fallback.locator('[data-capability-action]').getAttribute('href'),'https://www.skunkworksacademy.com/');
+  const nojs=await browser.newPage({javaScriptEnabled:false});await nojs.goto(url);assert.equal(await nojs.locator('[data-capability-explorer] noscript a').count(),3);
+  console.log('Passed: WebGL, card hit targets, routes, keyboard, dragging, idle stop, themes, context loss/restoration, mobile, reduced motion, no-WebGL and no-JavaScript fallbacks.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}
