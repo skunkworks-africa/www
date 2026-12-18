@@ -21,6 +21,27 @@
  const closeDropdowns=(except)=>dropdowns.forEach(d=>{if(d!==except)d.open=false;});
  dropdowns.forEach(d=>d.addEventListener('toggle',()=>{if(d.open)closeDropdowns(d);}));
  document.addEventListener('click',e=>{dropdowns.forEach(d=>{if(!d.contains(e.target))d.open=false;});});
+ const drawer=document.getElementById('sk-navigation');
+ if(drawer){
+  drawer.addEventListener('click',event=>{
+   if(event.target!==drawer)return;
+   const box=drawer.getBoundingClientRect();
+   if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)drawer.close();
+  });
+  let start=null;
+  drawer.addEventListener('touchstart',event=>{
+   if(event.touches.length!==1){start=null;return;}
+   const touch=event.touches[0],box=drawer.getBoundingClientRect();
+   start=touch.clientX>=box.left&&touch.clientX<=box.right?{x:touch.clientX,y:touch.clientY}:null;
+  },{passive:true});
+  drawer.addEventListener('touchend',event=>{
+   if(!start||event.changedTouches.length!==1){start=null;return;}
+   const touch=event.changedTouches[0],dx=touch.clientX-start.x,dy=touch.clientY-start.y;
+   start=null;
+   if(dx<=-75&&Math.abs(dx)>Math.abs(dy)*1.5)drawer.close();
+  },{passive:true});
+  drawer.addEventListener('touchcancel',()=>{start=null},{passive:true});
+ }
  const openDialog=(id,trigger)=>{const d=document.getElementById(id);if(!d||d.open)return;closeDropdowns();d.showModal();d.addEventListener('close',()=>trigger?.focus(),{once:true});(d.querySelector('input') || d.querySelector('button'))?.focus();};
  header.querySelectorAll('[data-sk-open]').forEach(b=>b.addEventListener('click',()=>openDialog(b.dataset.skOpen,b)));
  document.querySelectorAll('.sk-nav-dialog').forEach(d=>{d.querySelector('[data-sk-close]').addEventListener('click',()=>d.close());d.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>d.close()));});
