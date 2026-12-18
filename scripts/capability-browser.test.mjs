@@ -51,6 +51,15 @@ try {
     const sceneBox=await mobileHero.locator('.stage').boundingBox();
     assert.ok(titleBox.y>=0 && titleBox.y+titleBox.height<=height,'Hero headline must fit on the first mobile screen');
     assert.ok(sceneBox.y>=0 && sceneBox.y+sceneBox.height<=height,'Sphere must fit on the first mobile screen');
+    const play=mobileHero.getByRole('button',{name:'Play animation'});
+    assert.equal(await play.isVisible(),true);
+    await play.click();
+    const mobileSignal=mobileHero.locator('.marker').first();
+    const still=await mobileSignal.boundingBox();
+    await mobile.waitForTimeout(1200);
+    const moving=await mobileSignal.boundingBox();
+    assert.ok(Math.abs(still.x-moving.x)+Math.abs(still.y-moving.y)>5,'Play animation must start the sphere');
+    assert.equal(await play.isVisible(),false);
     await mobile.getByRole('button',{name:'Open navigation'}).click();
     for(const label of ['Explore','Tools and resources','Accounts']){
       const group=mobile.locator('#sk-navigation summary').filter({hasText:label});

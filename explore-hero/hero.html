@@ -8,7 +8,7 @@ button{min-height:44px}a{color:#f7f7f5;text-decoration-color:#f24208}
 .marker[aria-pressed=true]{border:2px solid #f24208;font-weight:700}@media (hover:hover){button:hover{background:#f24208;color:#111111}}
 @media(max-width:700px){main{gap:20px;background:#111111}.copy{width:100%;background:transparent;padding:0}.stage{position:relative;inset:auto;width:100%;height:290px}header img{width:140px}footer{gap:8px}nav{gap:5px}nav button{padding:8px 10px}}
 @media(max-width:700px){main{padding:14px 18px;gap:8px;justify-content:space-between}.copy h1{font-size:clamp(2.4rem,10vw,3.6rem);margin:0 0 .15em}.copy p{font-size:14px;line-height:1.35;margin:0}.copy h2{font-size:1.1rem;margin:.4em 0}.stage{height:clamp(150px,36svh,260px);flex-shrink:0}footer{padding-top:8px;gap:4px}#count{font-size:12px}}
-</style><main><section class="copy"><h1>Explore the<br>network.</h1><p>Choose a signal to explore cloud readiness, technology planning or hands-on learning.</p><div aria-live="polite"><h2 id="title"></h2><p id="detail"></p><a id="link" hidden></a></div></section><div class="stage"><canvas aria-hidden="true"></canvas></div><footer><nav aria-label="Explore a signal"></nav><span id="count" aria-live="polite">0 / 3 signals explored</span></footer></main><script src="three.min.js"></script><script>
+</style><main><section class="copy"><h1>Explore the<br>network.</h1><p>Choose a signal to explore cloud readiness, technology planning or hands-on learning.</p><div aria-live="polite"><h2 id="title"></h2><p id="detail"></p><a id="link" hidden></a></div></section><div class="stage"><canvas aria-hidden="true"></canvas></div><footer><button id="play-motion" type="button" hidden>Play animation</button><nav aria-label="Explore a signal"></nav><span id="count" aria-live="polite">0 / 3 signals explored</span></footer></main><script src="three.min.js"></script><script>
 if(window.parent!==window && /^https?:$/.test(location.protocol)){
  const main=document.querySelector('main');
  new ResizeObserver(()=>window.parent.postMessage({type:'sk-network-hero-height',height:Math.ceil(main.getBoundingClientRect().height)},location.origin)).observe(main);
@@ -17,7 +17,12 @@ const signals=[
 ['Cloud','Cloud readiness','Assess your environment and plan your next move to the cloud.','Open cloud assessment','https://skunkworks.africa/cloud-assessment/'],
 ['Technology','Technology planning','Review your technology environment and identify priorities.','Open technology assessment','https://skunkworks.africa/technology-assessment/'],
 ['Academy','Hands-on learning','Explore training and build skills with Skunkworks Academy.','Visit the Academy','https://www.skunkworksacademy.com/']];
-const seen=new Set();let selected=-1,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+const playMotion=document.querySelector('#play-motion');
+const seen=new Set();let selected=-1,paused=motionPreference.matches;
+playMotion.hidden=!paused;
+playMotion.addEventListener('click',()=>{paused=false;playMotion.hidden=true});
+motionPreference.addEventListener('change',event=>{paused=event.matches;playMotion.hidden=!paused});
 signals.forEach(([label],i)=>{const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed','false');b.onclick=()=>{selected=i;seen.add(i);document.querySelectorAll('nav button').forEach((n,j)=>n.setAttribute('aria-pressed',j===i));document.querySelectorAll(".marker").forEach((n,j)=>n.setAttribute("aria-pressed",j===i));const [,title,detail,cta,url]=signals[i];document.querySelector('#title').textContent=title;document.querySelector('#detail').textContent=detail;link.hidden=false;link.textContent=cta+' ↗';link.href=url;link.target="_top";count.textContent=seen.size+' / 3 signals explored'};document.querySelector('nav').append(b)});
 try{const renderer=new THREE.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.1,100),world=new THREE.Group();scene.add(world);camera.position.z=8;
 const geometry=new THREE.IcosahedronGeometry(1.53,3);world.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry,0),new THREE.LineBasicMaterial({color:0x858581,transparent:true,opacity:.72})));const shell=new THREE.Mesh(new THREE.SphereGeometry(1.51,64,40),new THREE.MeshBasicMaterial({color:0x202020}));world.add(shell);
