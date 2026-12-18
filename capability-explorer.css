@@ -197,3 +197,4 @@
 #capability-map[data-renderer='three'] .capability-node:is(:hover,[aria-pressed='true']),
 .capability-explorer__district-label.is-active { color: var(--sk-on-action); }
 #capability-map .capability-node:focus-visible { outline-color: var(--sk-focus); }
+.capability-explorer:not([data-active='academy']) .academy-courtyard-link { display: none; }

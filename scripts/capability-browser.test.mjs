@@ -104,6 +104,156 @@ try{
   assert.equal(await page.locator('[data-capability-motion]').isDisabled(),true);
   const fallback=await browser.newPage();await fallback.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return String(type).startsWith('webgl')?null:get.call(this,type,...args);};});await fallback.goto(base);await fallback.locator('[data-capability-node="academy"]').click();assert.equal(await fallback.locator('[data-capability-action]').getAttribute('href'),'https://www.skunkworksacademy.com/');
   const nojs=await browser.newPage({javaScriptEnabled:false});await nojs.goto(base);assert.equal(await nojs.locator('[data-capability-explorer] noscript a').count(),3);
+  const campus = await browser.newPage({viewport:{width:390,height:844}, hasTouch:true, reducedMotion:'reduce'});
+  campus.on('pageerror', error => errors.push(error.message));
+  await campus.goto(base+'academy-campus/courtyard.html');
+  await campus.locator('#entrance').tap();
+  await campus.locator('#leave').waitFor();
+  assert.equal(await campus.locator('.hall-links a').count(), 3);
+  for (const link of await campus.locator('.hall-links a').all()) {
+    const rect = await link.boundingBox();
+    assert.ok(rect && rect.x >= 0 && rect.x + rect.width <= 391 && rect.height >= 44);
+  }
+  await campus.reload();
+  await campus.locator('#leave').waitFor();
+  await campus.keyboard.press('Escape');
+  await campus.locator('#entrance').waitFor();
+  await campus.locator('#entrance').focus();
+  await campus.keyboard.press('Enter');
+  await campus.locator('#leave').waitFor();
+  assert.equal(await campus.evaluate(() => document.activeElement.textContent), 'Courses');
+  await campus.goBack();
+  await campus.locator('#entrance').waitFor();
+  await fallback.goto(base+'academy-campus/courtyard.html');
+  await fallback.locator('.hall-links a').first().waitFor();
+  assert.equal(await fallback.locator('#entrance').isVisible(), false);
+  await nojs.goto(base+'academy-campus/courtyard.html');
+  assert.equal(await nojs.locator('.hall-links a:visible').count(),3);
+  // V3 is the default campus; keep all classic Three.js assertions above.
+  const v3 = await browser.newPage({viewport:{width:1440,height:1000}, reducedMotion:'reduce'});
+  v3.on('pageerror', error => errors.push(error.message));
+  await v3.goto(base+'academy-campus/#hall');
+  const campusRoot=v3.locator('main[data-campus-version="3"]');
+  await v3.waitForFunction(()=>document.querySelector('main').dataset.renderer==='webgl',{timeout:45000});
+  assert.equal(await campusRoot.getAttribute('data-room'),'courses');
+  assert.equal(await v3.locator('.sk-global-header').count(),1);
+  assert.equal(await v3.locator('#resource').getAttribute('href'),'https://www.skunkworksacademy.com/courses');
+  await v3.locator('#scene-exit').click();
+  assert.equal(new URL(v3.url()).hash,'');
+  for(const zone of ['reception','courses','labs','certification','library','services']){
+    await v3.locator('.destination[data-zone="'+zone+'"]').click();
+    assert.equal(await campusRoot.getAttribute('data-selected'),zone);
+    await v3.locator('#scene-enter').click();
+    assert.equal(await campusRoot.getAttribute('data-room'),zone);
+    assert.match(await v3.locator('#resource').getAttribute('href'),/^https:\/\//);
+    await v3.locator('#scene-exit').click();
+  }
+  await v3.locator('[data-guide="labs"]').click();
+  await v3.locator('#guide-go').click();
+  assert.equal(await campusRoot.getAttribute('data-selected'),'labs');
+  await v3.locator('#home').click();
+  assert.equal(await v3.evaluate(()=>document.querySelector('#scene').getContext('webgl').getError()),0);
+  await v3.screenshot({path:output.replace('.png','-virtual-campus.png')});
+  for(const width of [390,320]){
+    await v3.setViewportSize({width,height:844});
+    await v3.waitForTimeout(250);
+    const overflow=await v3.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(n=>{const r=n.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&!n.closest('.stage');}).map(n=>({tag:n.tagName,id:n.id,className:String(n.className),right:n.getBoundingClientRect().right})).slice(0,12)}));
+    await v3.screenshot({path:output.replace('.png','-virtual-campus-'+width+'.png'),fullPage:true});
+    assert.ok(overflow.scroll<=width,'V3 mobile overflow: '+JSON.stringify(overflow));
+  }
+  await v3.locator('.destination[data-zone="labs"]').click();
+  await v3.locator('#enter').click();
+  assert.equal(await campusRoot.getAttribute('data-room'),'labs');
+  await v3.reload();
+  await v3.waitForFunction(()=>document.querySelector('main').dataset.room==='labs');
+  await v3.keyboard.press('Escape');
+  assert.equal(await campusRoot.getAttribute('data-room'),'');
+  // Exercise real touch input on the complete V3 WebGL scene, not just viewport resizing.
+  const touchPage=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2,reducedMotion:'reduce'});
+  touchPage.on('pageerror',error=>errors.push(error.message));
+  await touchPage.goto(base+'academy-campus/#hall');
+  await touchPage.waitForFunction(()=>document.querySelector('main').dataset.renderer==='webgl',{timeout:45000});
+  await touchPage.bringToFront();
+  const cdp=await touchPage.context().newCDPSession(touchPage);
+  const scene=touchPage.locator('#scene');
+  const read=()=>touchPage.evaluate(()=>({mode:state.mode,room:state.room,roomYaw:state.roomYaw,roomPitch:state.roomPitch,yaw:state.walk.yaw,pitch:state.walk.pitch,elevation:state.orbitElevation,distance:state.orbitDist,keys:[...state.keys],drag:!!state.drag,scroll:scrollY,target:camera().t,dirty,renderer:document.querySelector('main').dataset.renderer,hash:location.hash}));
+  const send=(type,points=[])=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});
+  // Keep button taps and swipes on the same CDP touch input session.
+  async function tapControl(selector){
+    const control=touchPage.locator(selector);
+    await control.scrollIntoViewIfNeeded();
+    // Exercise the next real touch immediately: navigation must work even when
+    // Chromium suppresses a compatibility click after a canvas swipe.
+    const point=await control.evaluate(el=>{
+      const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+      const hit=document.elementFromPoint(x,y);
+      return {x,y,id:1,hit:!!hit&&(el===hit||el.contains(hit)),target:hit?.id||hit?.tagName};
+    });
+    assert.ok(point.hit,'Touch control must be unobstructed: '+JSON.stringify({selector,point}));
+    const {x,y,id}=point;
+    await send('touchStart',[{x,y,id}]);await send('touchEnd');
+  }
+  async function transition(selector,mode){
+    const before=await read();
+    await tapControl(selector);
+    try{
+      await touchPage.waitForFunction(mode=>state.mode===mode&&!state.room,mode);
+      assert.equal((await read()).hash,'','Leaving a room must clear its deep link');
+      await touchPage.waitForFunction(()=>!dirty&&document.querySelector('main').dataset.renderer==='webgl');
+    }catch(error){
+      await touchPage.screenshot({path:output.replace('.png','-touch-transition-'+mode+'.png')}).catch(()=>{});
+      throw Error('Touch transition failed: '+JSON.stringify({selector,mode,before,after:await read()})+'; '+error.message);
+    }
+  }
+  async function freePoint(dx,dy){
+    await scene.scrollIntoViewIfNeeded();
+    // Destination labels are repositioned on the next rendered frame after a
+    // mode transition. Do not choose a hit-test point using stale positions.
+    await touchPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await touchPage.waitForFunction(()=>!dirty);
+    return touchPage.evaluate(({dx,dy})=>{
+      const c=document.querySelector('#scene'),r=c.getBoundingClientRect();
+      for(let y=Math.ceil(Math.max(r.top+24,24));y<Math.min(r.bottom-24,innerHeight-24);y+=12)for(let x=Math.ceil(Math.max(r.left+24,24));x<Math.min(r.right-24,innerWidth-24);x+=12){
+        if(x+dx>r.left+8&&x+dx<r.right-8&&y+dy>r.top+8&&y+dy<r.bottom-8&&x+dx>0&&x+dx<innerWidth&&y+dy>0&&y+dy<innerHeight&&[-10,0,10].every(ox=>[-10,0,10].every(oy=>document.elementFromPoint(x+ox,y+oy)===c)))return {x,y,id:1};
+      }
+      throw Error('No unobstructed canvas touch origin');
+    },{dx,dy});
+  }
+  async function swipe(dx,dy){
+    const p=await freePoint(dx,dy),before=await read();
+    await send('touchStart',[p]);
+    assert.equal((await read()).drag,true,'Touch must start on the camera canvas: '+JSON.stringify({point:p,before}));
+    for(let step=1;step<=4;step++)await send('touchMove',[{...p,x:p.x+dx*step/4,y:p.y+dy*step/4}]);
+    await send('touchEnd');
+    const after=await read();assert.equal(after.scroll,before.scroll,'Canvas drag must not scroll document');assert.equal(after.drag,false);return after;
+  }
+  const initial=await read();
+  const right=await swipe(110,0);assert.ok(right.roomYaw>initial.roomYaw+.5);
+  const left=await swipe(-110,0);assert.ok(Math.abs(left.roomYaw-initial.roomYaw)<.1);
+  const up=await swipe(0,-100);assert.ok(up.roomPitch>initial.roomPitch+.5);assert.ok(up.target[1]>initial.target[1]);
+  const down=await swipe(0,100);assert.ok(Math.abs(down.roomPitch-initial.roomPitch)<.1);
+  for(let i=0;i<4;i++)await swipe(110,0);
+  assert.ok((await read()).roomYaw<0,'Room rotation wraps beyond 180 degrees');
+  await transition('#scene-exit','overview');
+  const overview=await read();
+  const tilted=await swipe(0,-65);assert.ok(tilted.elevation>overview.elevation+.2,'Overview tilt must change elevation: '+JSON.stringify({overview,tilted}));assert.equal(tilted.distance,overview.distance);
+  const restored=await swipe(0,65);assert.ok(Math.abs(restored.elevation-overview.elevation)<.1,'Overview tilt must reverse');
+  await transition('#walk','walk');
+  const p=await freePoint(110,0),button=await touchPage.locator('[data-move=w]').boundingBox(),movePoint={x:button.x+button.width/2,y:button.y+button.height/2,id:2};
+  await send('touchStart',[movePoint]);assert.ok((await read()).keys.includes('w'));
+  await send('touchStart',[movePoint,p]);await send('touchMove',[movePoint,{...p,x:p.x+110}]);const walking=await read();
+  assert.ok(walking.yaw>.5&&walking.keys.includes('w'),'Walk and camera look must coexist');
+  await send('touchCancel');const cancelled=await read();assert.equal(cancelled.drag,false);assert.equal(cancelled.keys.length,0);
+  await tapControl('.destination[data-zone="labs"]');assert.equal(await touchPage.locator('main').getAttribute('data-selected'),'labs');
+  assert.equal(await touchPage.evaluate(()=>document.querySelector('#scene').getContext('webgl').getError()),0);
+  await touchPage.close();
+  console.log('Passed: V3 real touch gestures, room rotation wrap, vertical look, overview tilt, simultaneous walk/look and cancellation.');
+  await fallback.goto(base+'academy-campus/#hall');
+  await fallback.waitForFunction(()=>['software','directory'].includes(document.querySelector('main').dataset.renderer));
+  assert.equal(await fallback.locator('#resource').getAttribute('href'),'https://www.skunkworksacademy.com/courses');
+  await nojs.goto(base+'academy-campus/');
+  assert.equal(await nojs.locator('noscript a').count(),3);
+  console.log('Passed: V3 WebGL, six destinations, deep links, concierge, mobile, and fallback; classic campus retained.');
   assert.equal(errors.length,0,errors.join('\n'));
   const fallback=await browser.newPage({viewport:{width:390,height:844}});
   await fallback.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return String(type).startsWith('webgl')?null:get.call(this,type,...args);};});
