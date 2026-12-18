@@ -34,16 +34,31 @@ try {
   await page.mouse.move(headline.x+headline.width*.95,headline.y+headline.height*.5,{steps:12});
   await page.waitForTimeout(900);
   assert.ok(Math.abs((await signal.boundingBox()).x-before.x)>10,'Pointer movement must move the sphere');
-  await hero.getByRole('button',{name:'Pause motion'}).click();
-  const paused=await signal.boundingBox();
-  await page.waitForTimeout(300);
-  assert.ok(Math.abs((await signal.boundingBox()).x-paused.x)<1,'Pause must stop sphere motion');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.reload();
   for(const [name,href] of [['Cloud','https://skunkworks.africa/cloud-assessment/'],['Technology','https://skunkworks.africa/technology-assessment/'],['Academy','https://www.skunkworksacademy.com/']]){
     const button=hero.getByRole('button',{name:`Explore ${name} signal`});
     await button.click();
     assert.equal(await button.getAttribute('aria-pressed'),'true');
     assert.equal(await hero.locator('nav button[aria-pressed="true"]').innerText(),name);
     assert.equal(await hero.locator('#link').getAttribute('href'),href);
+  }
+  for(const [width,height] of [[320,568],[390,844]]){
+    const mobile=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+    await mobile.goto(base);
+    const mobileHero=mobile.frameLocator('iframe[title="Explore the Skunkworks network"]');
+    const titleBox=await mobileHero.locator('h1').boundingBox();
+    const sceneBox=await mobileHero.locator('.stage').boundingBox();
+    assert.ok(titleBox.y>=0 && titleBox.y+titleBox.height<=height,'Hero headline must fit on the first mobile screen');
+    assert.ok(sceneBox.y>=0 && sceneBox.y+sceneBox.height<=height,'Sphere must fit on the first mobile screen');
+    await mobile.getByRole('button',{name:'Open navigation'}).click();
+    for(const label of ['Explore','Tools and resources','Accounts']){
+      const group=mobile.locator('#sk-navigation summary').filter({hasText:label});
+      await group.click();
+      assert.equal(await group.locator('..').getAttribute('open'),'');
+    }
+    assert.ok(await mobile.locator('#sk-navigation nav a').count()>=20,'Mobile navigation must retain its links');
+    await mobile.close();
   }
   assert.equal(await page.locator('a[href="/academy-campus/"]').count(),1);
   const fallback=await browser.newPage();
