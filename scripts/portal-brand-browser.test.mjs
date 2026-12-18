@@ -22,5 +22,25 @@ try{
   }
   await page.close();
  }
+ const mobile=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+ await mobile.goto(base+'/');
+ const menu=mobile.getByRole('button',{name:'Open navigation'}),drawer=mobile.locator('#sk-navigation');
+ await menu.click();
+ await mobile.touchscreen.tap(385,300);
+ assert.equal(await drawer.isVisible(),false,'Tapping outside closes the drawer');
+ await mobile.waitForFunction(()=>document.activeElement?.getAttribute('data-sk-open')==='sk-navigation');
+ await menu.click();
+ const client=await mobile.context().newCDPSession(mobile);
+ await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:260,y:300}]});
+ await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:130,y:300}]});
+ await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ assert.equal(await drawer.isVisible(),false,'Swiping left closes the drawer');
+ await mobile.waitForFunction(()=>document.activeElement?.getAttribute('data-sk-open')==='sk-navigation');
+ await menu.click();
+ await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:200,y:400}]});
+ await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:195,y:250}]});
+ await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ assert.equal(await drawer.isVisible(),true,'Vertical scrolling keeps the drawer open');
+ await mobile.close();
  assert.deepEqual(errors,[]);console.log('Portal browser gate passed: four shared-shell pages, search, identity destinations, both themes, 320/390/1440px and closed reseller intake.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}
