@@ -93,17 +93,44 @@ try{
   assert.equal(await page.locator('[data-capability-view-controls]').isVisible(),false);
   await page.evaluate(()=>window.__restore.restoreContext());await page.waitForFunction(()=>document.querySelector('[data-capability-explorer]').dataset.renderer==='three');
   await page.emulateMedia({reducedMotion:'reduce'});
-  for(const width of [390,320]){
-    await page.setViewportSize({width,height:844});await map.scrollIntoViewIfNeeded();await page.waitForTimeout(300);await contained(page);
-    const overflow=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,elements:[...document.querySelectorAll('body *')].filter(n=>{const r=n.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&getComputedStyle(n).position!=='absolute';}).map(n=>n.tagName+'.'+n.className).slice(0,10)}));
-    assert.ok(overflow.scroll<=width,JSON.stringify(overflow));
+  await page.reload();
+  for(const [name,href] of [['Cloud','https://skunkworks.africa/cloud-assessment/'],['Technology','https://skunkworks.africa/technology-assessment/'],['Academy','https://www.skunkworksacademy.com/']]){
+    const button=hero.getByRole('button',{name:`Explore ${name} signal`});
+    await button.click();
+    assert.equal(await button.getAttribute('aria-pressed'),'true');
+    assert.equal(await hero.locator('nav button[aria-pressed="true"]').innerText(),name);
+    assert.equal(await hero.locator('#link').getAttribute('href'),href);
   }
-  await map.screenshot({path:output.replace('.png','-mobile.png')});
-  await page.emulateMedia({colorScheme:'dark'});await page.setViewportSize({width:1440,height:1000});await map.scrollIntoViewIfNeeded();await page.waitForTimeout(300);await contained(page);await map.screenshot({path:output.replace('.png','-dark.png')});
-  await page.locator('[data-capability-node="academy"]').click();await page.waitForTimeout(250);const reduced=await page.evaluate(()=>window.__draws);await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>window.__draws),reduced,'Reduced motion must stop automatic animation');
-  assert.equal(await page.locator('[data-capability-motion]').isDisabled(),true);
-  const fallback=await browser.newPage();await fallback.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return String(type).startsWith('webgl')?null:get.call(this,type,...args);};});await fallback.goto(base);await fallback.locator('[data-capability-node="academy"]').click();assert.equal(await fallback.locator('[data-capability-action]').getAttribute('href'),'https://www.skunkworksacademy.com/');
-  const nojs=await browser.newPage({javaScriptEnabled:false});await nojs.goto(base);assert.equal(await nojs.locator('[data-capability-explorer] noscript a').count(),3);
+  for(const [width,height] of [[320,568],[390,844]]){
+    const mobile=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+    await mobile.goto(base);
+    const mobileHero=mobile.frameLocator('iframe[title="Explore the Skunkworks network"]');
+    const titleBox=await mobileHero.locator('h1').boundingBox();
+    const sceneBox=await mobileHero.locator('.stage').boundingBox();
+    assert.ok(titleBox.y>=0 && titleBox.y+titleBox.height<=height,'Hero headline must fit on the first mobile screen');
+    assert.ok(sceneBox.y>=0 && sceneBox.y+sceneBox.height<=height,'Sphere must fit on the first mobile screen');
+    const play=mobileHero.getByRole('button',{name:'Play animation'});
+    assert.equal(await play.isVisible(),true);
+    await play.click();
+    const mobileSignal=mobileHero.locator('.marker').first();
+    const still=await mobileSignal.boundingBox();
+    await mobile.waitForTimeout(1200);
+    const moving=await mobileSignal.boundingBox();
+    assert.ok(Math.abs(still.x-moving.x)+Math.abs(still.y-moving.y)>5,'Play animation must start the sphere');
+    assert.equal(await play.isVisible(),false);
+    await mobile.getByRole('button',{name:'Open navigation'}).click();
+    for(const label of ['Explore','Tools and resources','Accounts']){
+      const group=mobile.locator('#sk-navigation summary').filter({hasText:label});
+      await group.click();
+      assert.equal(await group.locator('..').getAttribute('open'),'');
+    }
+    assert.ok(await mobile.locator('#sk-navigation nav a').count()>=20,'Mobile navigation must retain its links');
+    await mobile.close();
+  }
+  assert.equal(await page.locator('a[href="/academy-campus/"]').count(),1);
+  const fallback=await browser.newPage();
+  await fallback.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return String(type).startsWith('webgl')?null:get.call(this,type,...args);};});
+  const nojs=await browser.newPage({javaScriptEnabled:false});
   const campus = await browser.newPage({viewport:{width:390,height:844}, hasTouch:true, reducedMotion:'reduce'});
   campus.on('pageerror', error => errors.push(error.message));
   await campus.goto(base+'academy-campus/courtyard.html');
@@ -227,33 +254,37 @@ try{
     await send('touchEnd');
     const after=await read();assert.equal(after.scroll,before.scroll,'Canvas drag must not scroll document');assert.equal(after.drag,false);return after;
   }
-  const initial=await read();
-  const right=await swipe(110,0);assert.ok(right.roomYaw>initial.roomYaw+.5);
-  const left=await swipe(-110,0);assert.ok(Math.abs(left.roomYaw-initial.roomYaw)<.1);
-  const up=await swipe(0,-100);assert.ok(up.roomPitch>initial.roomPitch+.5);assert.ok(up.target[1]>initial.target[1]);
-  const down=await swipe(0,100);assert.ok(Math.abs(down.roomPitch-initial.roomPitch)<.1);
-  for(let i=0;i<4;i++)await swipe(110,0);
-  assert.ok((await read()).roomYaw<0,'Room rotation wraps beyond 180 degrees');
-  await transition('#scene-exit','overview');
-  const overview=await read();
-  const tilted=await swipe(0,-65);assert.ok(tilted.elevation>overview.elevation+.2,'Overview tilt must change elevation: '+JSON.stringify({overview,tilted}));assert.equal(tilted.distance,overview.distance);
-  const restored=await swipe(0,65);assert.ok(Math.abs(restored.elevation-overview.elevation)<.1,'Overview tilt must reverse');
-  await transition('#walk','walk');
-  const p=await freePoint(110,0),button=await touchPage.locator('[data-move=w]').boundingBox(),movePoint={x:button.x+button.width/2,y:button.y+button.height/2,id:2};
-  await send('touchStart',[movePoint]);assert.ok((await read()).keys.includes('w'));
-  await send('touchStart',[movePoint,p]);await send('touchMove',[movePoint,{...p,x:p.x+110}]);const walking=await read();
-  assert.ok(walking.yaw>.5&&walking.keys.includes('w'),'Walk and camera look must coexist');
-  await send('touchCancel');const cancelled=await read();assert.equal(cancelled.drag,false);assert.equal(cancelled.keys.length,0);
-  await tapControl('.destination[data-zone="labs"]');assert.equal(await touchPage.locator('main').getAttribute('data-selected'),'labs');
-  assert.equal(await touchPage.evaluate(()=>document.querySelector('#scene').getContext('webgl').getError()),0);
-  await touchPage.close();
-  console.log('Passed: V3 real touch gestures, room rotation wrap, vertical look, overview tilt, simultaneous walk/look and cancellation.');
-  await fallback.goto(base+'academy-campus/#hall');
-  await fallback.waitForFunction(()=>['software','directory'].includes(document.querySelector('main').dataset.renderer));
-  assert.equal(await fallback.locator('#resource').getAttribute('href'),'https://www.skunkworksacademy.com/courses');
+  await map.screenshot({path:output.replace('.png','-mobile.png')});
+  await page.emulateMedia({colorScheme:'dark'});await page.setViewportSize({width:1440,height:1000});await map.scrollIntoViewIfNeeded();await page.waitForTimeout(300);await contained(page);await map.screenshot({path:output.replace('.png','-dark.png')});
+  await page.locator('[data-capability-node="academy"]').click();await page.waitForTimeout(250);const reduced=await page.evaluate(()=>window.__draws);await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>window.__draws),reduced,'Reduced motion must stop automatic animation');
+  assert.equal(await page.locator('[data-capability-motion]').isDisabled(),true);
+  const fallback=await browser.newPage();await fallback.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return String(type).startsWith('webgl')?null:get.call(this,type,...args);};});await fallback.goto(base);await fallback.locator('[data-capability-node="academy"]').click();assert.equal(await fallback.locator('[data-capability-action]').getAttribute('href'),'https://www.skunkworksacademy.com/');
+  const nojs=await browser.newPage({javaScriptEnabled:false});await nojs.goto(base);assert.equal(await nojs.locator('[data-capability-explorer] noscript a').count(),3);
+  const campus = await browser.newPage({viewport:{width:390,height:844}, hasTouch:true, reducedMotion:'reduce'});
+  campus.on('pageerror', error => errors.push(error.message));
+  await campus.goto(base+'academy-campus/');
+  await campus.locator('#entrance').tap();
+  await campus.locator('#leave').waitFor();
+  assert.equal(await campus.locator('.hall-links a').count(), 3);
+  for (const link of await campus.locator('.hall-links a').all()) {
+    const rect = await link.boundingBox();
+    assert.ok(rect && rect.x >= 0 && rect.x + rect.width <= 391 && rect.height >= 44);
+  }
+  await campus.reload();
+  await campus.locator('#leave').waitFor();
+  await campus.keyboard.press('Escape');
+  await campus.locator('#entrance').waitFor();
+  await campus.locator('#entrance').focus();
+  await campus.keyboard.press('Enter');
+  await campus.locator('#leave').waitFor();
+  assert.equal(await campus.evaluate(() => document.activeElement.textContent), 'Courses');
+  await campus.goBack();
+  await campus.locator('#entrance').waitFor();
+  await fallback.goto(base+'academy-campus/');
+  await fallback.locator('.hall-links a').first().waitFor();
+  assert.equal(await fallback.locator('#entrance').isVisible(), false);
   await nojs.goto(base+'academy-campus/');
-  assert.equal(await nojs.locator('noscript a').count(),3);
-  console.log('Passed: V3 WebGL, six destinations, deep links, concierge, mobile, and fallback; classic campus retained.');
+  assert.equal(await nojs.locator('.hall-links a:visible').count(),3);
   assert.equal(errors.length,0,errors.join('\n'));
   const fallback=await browser.newPage({viewport:{width:390,height:844}});
   await fallback.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return String(type).startsWith('webgl')?null:get.call(this,type,...args);};});

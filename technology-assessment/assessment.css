@@ -1,1 +1,33 @@
 .assessment-hero{padding-top:clamp(3rem,7vw,6rem);padding-bottom:2rem;max-width:1050px}.assessment-hero h1{font-size:clamp(2.8rem,6vw,5.5rem)}.assessment-note{padding:1rem 1.2rem;border:1px solid var(--line);border-radius:1rem}.assessment{padding-bottom:6rem}.form-section{display:grid;grid-template-columns:3.5rem minmax(0,1fr);gap:1.5rem;border-top:1px solid var(--line);padding:2.5rem 0}.section-number{font-weight:800;opacity:.6}.form-section h2{font-size:clamp(1.8rem,3vw,3rem);line-height:1.1}.helper{color:var(--muted);max-width:900px}.field-grid,.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.field-grid{margin:1rem 0}.assessment label{display:grid;gap:.4rem;font-weight:650}.assessment input:not([type=checkbox]),.assessment select,.assessment textarea{width:100%;min-width:0;border:1px solid var(--strong);background:var(--bg);color:var(--fg);border-radius:.6rem;padding:.8rem;font:inherit}.assessment textarea{resize:vertical}.assessment input::placeholder{color:var(--muted)}.assessment select option{background:var(--bg);color:var(--fg)}.wide{margin-top:1rem}.category{min-width:0;margin:1.2rem 0;border:1px solid var(--line);padding:1.3rem;border-radius:1rem}.category legend{padding:0 .45rem;font-weight:800}.choice-grid label,.consent{display:flex!important;flex-direction:row;align-items:start;gap:.7rem;border:1px solid var(--line);border-radius:.65rem;padding:.85rem 1rem;font-weight:500!important}.assessment input[type=checkbox]{flex:none;width:1.15rem;height:1.15rem;margin-top:.3rem;accent-color:var(--fg)}.register-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin:1.25rem 0}.payments{display:grid;gap:1rem}.payment{border:1px solid var(--strong);padding:1.15rem;border-radius:1rem}.payment-title{display:flex;justify-content:space-between;gap:1rem;align-items:center}.payment-title button{background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:.55rem;padding:.35rem .7rem;cursor:pointer}.payment-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;margin-top:1rem}.totals{margin-top:1rem;padding:1rem;border:1px solid var(--line);border-radius:.7rem;font-weight:700}.submit-status{min-height:1.5rem;font-weight:700}.submit-status.error{color:#a32d2d}@media(prefers-color-scheme:dark){html:not([data-theme='light']) .submit-status.error{color:#ffa5a5}}html[data-theme='dark'] .submit-status.error{color:#ffa5a5}@media(max-width:860px){.payment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.form-section{grid-template-columns:1fr}.field-grid,.choice-grid,.payment-grid{grid-template-columns:1fr}.shell{width:min(100% - 28px,var(--shell))}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Progressive, keyboard-accessible assessment experience. */
+.wizard-enabled{max-width:900px;padding-bottom:4rem}
+.wizard-enabled [hidden]{display:none!important}
+.wizard-progress{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(1rem,3vw,1.6rem);margin-bottom:1rem;scroll-margin-top:calc(var(--header) + 12px)}
+.wizard-progress-label{font-weight:800;margin:0 0 .6rem}
+.wizard-progress progress{width:100%;height:.6rem;display:block;accent-color:var(--fg)}
+.wizard-track{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.35rem;padding:0;margin:1rem 0 0}
+.wizard-track button{font:inherit;font-size:.76rem;font-weight:700;line-height:1.35;color:var(--muted);background:none;border:1px solid transparent;border-radius:var(--radius-sm);padding:.55rem .25rem;width:100%;min-height:44px;cursor:pointer}
+.wizard-track button[aria-current]{color:var(--bg);background:var(--fg)}
+.wizard-track button.completed{border-color:var(--line);color:var(--fg)}
+.wizard-track button:disabled{cursor:default;opacity:.65}
+.wizard-enabled .form-section{display:block;padding:clamp(1.1rem,4vw,2rem);border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+.wizard-enabled .section-number{display:none}
+.wizard-enabled .form-section h2{font-size:clamp(1.6rem,4vw,2.5rem);margin-bottom:.65rem;letter-spacing:-.035em}
+.wizard-enabled .choice-grid label{min-height:64px;align-items:center;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.wizard-enabled .choice-grid label:hover{background:var(--soft);border-color:var(--strong)}
+.wizard-enabled .choice-grid label:has(input:checked){background:var(--soft);border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.wizard-enabled .choice-grid label:has(input:focus-visible){outline:3px solid var(--fg);outline-offset:3px}
+.wizard-enabled .choice-grid input{margin:0;min-width:1.15rem}
+.wizard-disclosure{border:1px solid var(--line);border-radius:var(--radius-sm);margin:.75rem 0;min-width:0}
+.wizard-disclosure>summary{font-weight:750;cursor:pointer;padding:1rem;overflow-wrap:anywhere}
+.wizard-disclosure[open]>summary{border-bottom:1px solid var(--line);background:var(--soft);border-radius:var(--radius-sm) var(--radius-sm) 0 0}
+.wizard-disclosure>div,.wizard-disclosure>fieldset,.wizard-disclosure>label{margin:1rem}
+.wizard-enabled .wizard-disclosure>.form-section{border:0;padding:1rem}
+.wizard-enabled .wizard-disclosure .category{border:0;padding:0;min-width:0}
+.wizard-visually-hidden{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.wizard-nav{display:flex;justify-content:space-between;gap:1rem;margin-top:1rem}
+.wizard-nav .button:last-child{margin-left:auto}
+.wizard-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:1rem 0}
+.wizard-summary>div{background:var(--soft);padding:.8rem 1rem;border-radius:var(--radius-sm);overflow-wrap:anywhere}
+.wizard-summary p{margin:.25rem 0 0;color:var(--muted);font-size:.9rem}
+@media(max-width:650px){.wizard-track{display:none}.wizard-summary{grid-template-columns:1fr}.wizard-nav .button{flex:1}.wizard-enabled .form-section{padding:1rem}.wizard-disclosure>summary{padding:.8rem}.wizard-disclosure>div,.wizard-disclosure>fieldset{margin:.65rem}}
