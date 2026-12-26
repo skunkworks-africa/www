@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Skunkworks Africa | Explore the network</title><style>
+*{box-sizing:border-box}body{margin:0;color:#f7f7f5;background:#111111;font:16px system-ui}main{min-height:100svh;position:relative;isolation:isolate;overflow:hidden;padding:4vw 6vw;display:flex;flex-direction:column;justify-content:space-between;gap:35px}canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2}header,footer,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;letter-spacing:.13em;font-size:14px;font-weight:750}.copy{max-width:36rem}h1{font-size:clamp(3.4rem,7vw,7rem);letter-spacing:-.08em;line-height:.93;margin:.3em 0}p{line-height:1.55;max-width:33ch;color:#d4d4d2}button,a{font:inherit;color:inherit}button{border:2px solid #f24208;border-radius:30px;padding:10px 17px;background:#111111;cursor:pointer}button[aria-pressed=true]{background:#f24208;color:#111111}footer{border-top:1px solid #595959;padding-top:18px}#count{margin-left:auto;font:13px monospace;color:#d4d4d2}a{color:#f24208;text-underline-offset:5px}button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px}@media(max-width:700px){main{background:linear-gradient(90deg,#111111ee,transparent)}.copy{background:#111111c9;padding:12px;border-radius:12px}#count{margin-left:0}}
+
+.stage{position:absolute;right:2%;top:17%;width:49%;height:66%;isolation:isolate}
+canvas{z-index:0}header,.copy,footer{position:relative}.copy{width:46%}
+button{min-height:44px}a{color:#f7f7f5;text-decoration-color:#f24208}
+.marker{position:absolute;pointer-events:auto;background:#111111;color:#f7f7f5;padding:5px 10px;font-size:14px;min-height:44px;border:2px solid #f24208}
+.marker[aria-pressed=true]{border:2px solid #f24208;font-weight:700}@media (hover:hover){button:hover{background:#f24208;color:#111111}}
+@media(max-width:700px){main{gap:20px;background:#111111}.copy{width:100%;background:transparent;padding:0}.stage{position:relative;inset:auto;width:100%;height:290px}header img{width:140px}footer{gap:8px}nav{gap:5px}nav button{padding:8px 10px}}
+@media(max-width:700px){main{padding:14px 18px;gap:8px;justify-content:space-between}.copy h1{font-size:clamp(2.4rem,10vw,3.6rem);margin:0 0 .15em}.copy p{font-size:14px;line-height:1.35;margin:0}.copy h2{font-size:1.1rem;margin:.4em 0}.stage{height:clamp(150px,36svh,260px);flex-shrink:0}footer{padding-top:8px;gap:4px}#count{font-size:12px}}
+</style><main><section class="copy"><h1>Explore the<br>network.</h1><p>Choose a signal to explore cloud readiness, technology planning or hands-on learning.</p><div aria-live="polite"><h2 id="title"></h2><p id="detail"></p><a id="link" hidden></a></div></section><div class="stage"><canvas aria-hidden="true"></canvas></div><footer><button id="play-motion" type="button" hidden>Play animation</button><nav aria-label="Explore a signal"></nav><span id="count" aria-live="polite">0 / 3 signals explored</span></footer></main><script src="three.min.js"></script><script>
+if(window.parent!==window && /^https?:$/.test(location.protocol)){
+ const main=document.querySelector('main');
+ new ResizeObserver(()=>window.parent.postMessage({type:'sk-network-hero-height',height:Math.ceil(main.getBoundingClientRect().height)},location.origin)).observe(main);
+}
+const signals=[
+['Cloud','Cloud readiness','Assess your environment and plan your next move to the cloud.','Open cloud assessment','https://skunkworks.africa/cloud-assessment/'],
+['Technology','Technology planning','Review your technology environment and identify priorities.','Open technology assessment','https://skunkworks.africa/technology-assessment/'],
+['Academy','Hands-on learning','Explore training and build skills with Skunkworks Academy.','Visit the Academy','https://www.skunkworksacademy.com/']];
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+const playMotion=document.querySelector('#play-motion');
+const seen=new Set();let selected=-1,paused=motionPreference.matches;
+playMotion.hidden=!paused;
+playMotion.addEventListener('click',()=>{paused=false;playMotion.hidden=true});
+motionPreference.addEventListener('change',event=>{paused=event.matches;playMotion.hidden=!paused});
+signals.forEach(([label],i)=>{const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed','false');b.onclick=()=>{selected=i;seen.add(i);document.querySelectorAll('nav button').forEach((n,j)=>n.setAttribute('aria-pressed',j===i));document.querySelectorAll(".marker").forEach((n,j)=>n.setAttribute("aria-pressed",j===i));const [,title,detail,cta,url]=signals[i];document.querySelector('#title').textContent=title;document.querySelector('#detail').textContent=detail;link.hidden=false;link.textContent=cta+' ↗';link.href=url;link.target="_top";count.textContent=seen.size+' / 3 signals explored'};document.querySelector('nav').append(b)});
+try{const renderer=new THREE.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.1,100),world=new THREE.Group();scene.add(world);camera.position.z=8;
+const geometry=new THREE.IcosahedronGeometry(1.53,3);world.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry,0),new THREE.LineBasicMaterial({color:0x858581,transparent:true,opacity:.72})));const shell=new THREE.Mesh(new THREE.SphereGeometry(1.51,64,40),new THREE.MeshBasicMaterial({color:0x202020}));world.add(shell);
+const rings=signals.map((_,i)=>{const group=new THREE.Group();const radius=1.9+i*.16;group.rotation.set(.6+i*.45,.25+i*.8,i*.85);const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,.006,6,160),new THREE.MeshBasicMaterial({color:0x858581}));group.add(ring);const node=new THREE.Mesh(new THREE.SphereGeometry(.067,16,12),new THREE.MeshBasicMaterial({color:0xf24208}));group.add(node);world.add(group);return {radius,node,ring}});
+const canvas=renderer.domElement;
+canvas.style.pointerEvents='auto';
+document.querySelector('main').style.pointerEvents='none';
+document.querySelectorAll('button,a').forEach(el=>el.style.pointerEvents='auto');
+const overlay=document.createElement('div');
+Object.assign(overlay.style,{position:'absolute',inset:'0',pointerEvents:'none',zIndex:'-1'});
+const stage=document.querySelector('.stage');stage.append(overlay);overlay.style.zIndex='1';
+const markers=signals.map(([label],i)=>{
+ const button=document.createElement('button');
+ button.textContent=label;
+ button.setAttribute('aria-label','Explore '+label+' signal');
+ button.className='marker';button.setAttribute('aria-pressed','false');button.onclick=()=>document.querySelectorAll('nav button')[i].click();
+ overlay.append(button);
+ return button;
+});
+const projected=new THREE.Vector3();
+let pointerX=0, pointerY=0, tiltX=0, tiltY=0;
+window.addEventListener('pointermove', event=>{
+ if(event.pointerType==='touch') return;
+ pointerX=2*event.clientX/innerWidth-1;
+ pointerY=2*event.clientY/innerHeight-1;
+});
+function resetPointer(){pointerX=0;pointerY=0}
+document.documentElement.addEventListener('pointerleave',resetPointer);
+window.addEventListener('blur',resetPointer);
+let t=0,last=0;function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;
+if(!paused){
+ t+=dt;
+ const blend=1-Math.exp(-7*dt);
+ tiltX+=(pointerY*.50-tiltX)*blend;
+ tiltY+=(pointerX*.76-tiltY)*blend;
+}
+const w=stage.clientWidth,h=stage.clientHeight;if(renderer.domElement.clientWidth!==w||camera.aspect!==w/h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}world.position.set(1.46*tiltY, -.72*tiltX, 0);world.rotation.set(tiltX,t*.09+tiltY,0);rings.forEach(({radius,node,ring},i)=>{const a=t*.38+i*2;node.position.set(radius*Math.cos(a),radius*Math.sin(a),0);ring.material.color.setHex(i===selected?0xf24208:0x858581);node.scale.setScalar(i===selected?1.8:1)});renderer.render(scene,camera);const occupied=[];
+rings.forEach(({node},i)=>{
+ node.getWorldPosition(projected).project(camera);
+ const marker=markers[i], width=marker.offsetWidth,height=marker.offsetHeight;
+ const x=Math.max(4,Math.min(w-width-4,(projected.x+1)*w/2-width/2));
+ let y=Math.max(4,Math.min(h-height-4,(1-projected.y)*h/2-height/2));
+ const free=top=>occupied.every(r=>x+width+4<r.x||x>r.right+4||top+height+4<r.y||top>r.bottom+4);
+ if(!free(y)){const options=occupied.flatMap(r=>[r.y-height-6,r.bottom+6]).filter(top=>top>=4&&top<=h-height-4&&free(top));if(options.length)y=options.sort((a,b)=>Math.abs(a-y)-Math.abs(b-y))[0]}
+ occupied.push({x,right:x+width,y,bottom:y+height});marker.style.left=x+'px';marker.style.top=y+'px';
+});requestAnimationFrame(frame)}requestAnimationFrame(frame)}catch(e){}
+</script></html>
+

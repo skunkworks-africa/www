@@ -40,6 +40,7 @@ jobs:
           node --check tools/windows-server-licensing-calculator/analytics.mjs
       - name: Validate structure, design and canonical rules
         run: |
+          node scripts/build-sitemap.mjs --check
           node scripts/validate-site.mjs
           node scripts/validate-interactive.mjs
           node scripts/validate-theme.mjs
