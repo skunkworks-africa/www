@@ -11,6 +11,7 @@ export const markets = [
   {
     "region": "Asia-Pacific",
     "country": "Australia",
+    "website": "https://skunkworksau.com/",
     "lat": -25,
     "lon": 134,
     "status": "Commercial engagement",
@@ -51,6 +52,7 @@ export const markets = [
   {
     "region": "Southern Africa",
     "country": "Eswatini",
+    "website": "https://skunkworkssz.com/",
     "lat": -26,
     "lon": 31,
     "status": "Development",
@@ -107,6 +109,7 @@ export const markets = [
   {
     "region": "Southern Africa",
     "country": "Malawi",
+    "website": "https://skunkworks.mw/",
     "lat": -13,
     "lon": 34,
     "status": "Commercial engagement",
@@ -156,6 +159,7 @@ export const markets = [
   {
     "region": "Europe",
     "country": "Portugal",
+    "website": "https://skunkworks.pt/",
     "lat": 39,
     "lon": -8,
     "status": "Development",
@@ -164,6 +168,7 @@ export const markets = [
   {
     "region": "Middle East",
     "country": "Qatar",
+    "website": "https://skunkworksqatar.com/",
     "lat": 25,
     "lon": 51,
     "status": "Commercial engagement",
@@ -196,6 +201,7 @@ export const markets = [
   {
     "region": "Southern Africa",
     "country": "South Africa",
+    "website": "https://www.skunkworks.africa/",
     "lat": -26,
     "lon": 28,
     "status": "Head office",
@@ -228,6 +234,7 @@ export const markets = [
   {
     "region": "North America",
     "country": "United States",
+    "website": "https://skunkworksus.com/",
     "lat": 39,
     "lon": -98,
     "status": "Development",
