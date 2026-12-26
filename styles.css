@@ -5,4 +5,4 @@
 .card > div { grid-template-columns: minmax(0, 1fr); }
 .card a { max-width: 100%; overflow-wrap: anywhere; }
 
-.network-hero-frame{display:block;width:100%;height:100svh;min-height:720px;border:0}@media(max-width:700px){.network-hero-frame{height:calc(100svh - var(--header));min-height:0}}
+.network-hero-frame{display:block;width:100%;height:100svh;min-height:720px;border:0}@media(max-width:700px){.network-hero-frame{height:1050px}}

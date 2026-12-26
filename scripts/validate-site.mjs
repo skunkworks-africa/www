@@ -15,6 +15,9 @@ const files = [
   'automation/automation.css',
   'automation/config.js',
   'automation/app.js',
+  'capability-explorer.css',
+  'capability-explorer.js',
+  'capability-scene.js',
   'account/index.html',
   'account/access.css',
   'account/access.js'
@@ -25,6 +28,9 @@ for (const file of files) if (!fs.existsSync(file)) failures.push(`Missing requi
 const html = fs.existsSync('index.html') ? fs.readFileSync('index.html','utf8') : '';
 const css = fs.existsSync('styles.css') ? fs.readFileSync('styles.css','utf8') : '';
 const js = fs.existsSync('site.js') ? fs.readFileSync('site.js','utf8') : '';
+const capabilityCss = fs.existsSync('capability-explorer.css') ? fs.readFileSync('capability-explorer.css','utf8') : '';
+const capabilityJs = fs.existsSync('capability-explorer.js') ? fs.readFileSync('capability-explorer.js','utf8') : '';
+const capabilityScene = fs.existsSync('capability-scene.js') ? fs.readFileSync('capability-scene.js','utf8') : '';
 const accountHtml = fs.existsSync('account/index.html') ? fs.readFileSync('account/index.html','utf8') : '';
 const accountCss = fs.existsSync('account/access.css') ? fs.readFileSync('account/access.css','utf8') : '';
 const accountJs = fs.existsSync('account/access.js') ? fs.readFileSync('account/access.js','utf8') : '';
@@ -42,8 +48,21 @@ requireText(html,'data-sk-open="sk-search"','Missing global search.');
 requireText(html,'data-sk-theme','Missing theme control.');
 requireText(html,'https://store.skunkworks.africa/','Missing canonical Shopify store link.');
 requireText(html,'https://www.skunkworksacademy.com/','Missing Academy ecosystem link.');
-requireText(html,'src="/explore-hero/hero.html"','Missing interactive network hero.');
-requireText(html,'/academy-campus/','Missing Academy courtyard route.');
+requireText(html,'/capability-explorer.css','Missing interactive capability map stylesheet.');
+requireText(html,'/capability-explorer.js','Missing interactive capability map script.');
+requireText(html,'data-capability-explorer','Missing interactive capability map.');
+requireText(html,'data-capability-node="products"','Missing products capability node.');
+requireText(html,'data-capability-node="solutions"','Missing solutions capability node.');
+requireText(html,'data-capability-node="academy"','Missing Academy capability node.');
+requireText(html,'<noscript>','Interactive capability map needs a no-JavaScript fallback.');
+requireText(html,'/capability-scene.js','Capability map must load its WebGL scene.');
+requireText(capabilityScene,"getContext('webgl'",'Capability map must render real WebGL geometry.');
+requireText(capabilityCss,'touch-action:pan-y','Capability map must preserve touch scrolling.');
+requireText(capabilityCss,'@media(prefers-reduced-motion:reduce)','Capability map needs a reduced-motion fallback.');
+requireText(capabilityScene,'pointerdown','Capability map must support pointer interaction.');
+requireText(capabilityJs,'aria-pressed','Capability map must expose selected state.');
+try { new Script(capabilityJs); } catch (error) { failures.push('Capability map JavaScript syntax failed: ' + error.message); }
+try { new Script(capabilityScene); } catch (error) { failures.push('Capability scene JavaScript syntax failed: ' + error.message); }
 requireText(accountHtml,'data-account-access','Missing My Skunkworks account landing.');
 requireText(accountHtml,'data-account-choice="employee"','Missing employee account route.');
 requireText(accountHtml,'data-account-choice="customer"','Missing customer account route.');
