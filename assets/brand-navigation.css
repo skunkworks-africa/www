@@ -23,3 +23,5 @@ body:has(.sk-global-header){--header:72px}
 @media(max-width:420px){.sk-global-header{padding:0 6px;gap:2px}.sk-global-brand{gap:4px}.sk-global-brand strong{font-size:13px}.sk-global-brand small{font-size:10px}.sk-header-actions{gap:0}.sk-global-header .sk-icon,.sk-global-header .sk-dropdown summary{width:44px;min-width:44px;min-height:44px;flex-shrink:0;padding:7px}}
 
 @media(max-width:420px){.sk-global-brand span{display:none}}
+
+.sk-drawer nav details{border-bottom:1px solid var(--sk-border)}.sk-drawer nav summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:12px;font-weight:700;list-style:none}.sk-drawer nav summary::-webkit-details-marker{display:none}.sk-drawer nav summary::after{content:"+";font-size:1.25rem}.sk-drawer nav details[open]>summary::after{content:"−"}.sk-drawer nav details a{padding-left:24px}

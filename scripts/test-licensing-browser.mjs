@@ -85,6 +85,7 @@ try {
             const menu = page.getByRole('button', { name: 'Open navigation', exact: true });
             await menu.click();
             await page.locator('#sk-navigation').waitFor({ state: 'visible' });
+            await page.locator('#sk-navigation summary').filter({hasText:'Tools and resources'}).click();
             assert.ok(await page.locator('#sk-navigation a[href="/licensing/"]').isVisible(), label + ' drawer licensing link');
             await page.keyboard.press('Escape');
             await page.locator('#sk-navigation').waitFor({ state: 'hidden' });
