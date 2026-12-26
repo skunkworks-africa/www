@@ -114,7 +114,10 @@ Open [`http://localhost:8080`](http://localhost:8080).
 ```bash
 node --check site.js
 node scripts/validate-site.mjs
+node scripts/build-sitemap.mjs --check
 ```
+
+The corporate XML sitemap is generated from tracked HTML pages with self-referencing canonical URLs on `www.skunkworks.africa`. Pages marked `noindex`, redirects, fragments, duplicate canonicals, private routes marked `noindex`, and external properties are excluded. Run `node scripts/build-sitemap.mjs` after adding, removing or changing an indexable page and commit the regenerated `sitemap.xml`. CI and the Pages build reject stale sitemap content. Shopify and Academy maintain their own sitemaps.
 
 GitHub Actions runs these quality checks on pull requests and pushes to `main`. Changes affecting the licensing journey also run the [licensing browser checks](./.github/workflows/licensing-browser.yml) for responsive layout, themes and keyboard interactions.
 
