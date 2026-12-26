@@ -83,3 +83,16 @@
 
   if (year) year.textContent = String(new Date().getFullYear());
 })();
+
+window.addEventListener('message', (event) => {
+  const frame = document.querySelector('.network-hero-frame');
+  if (!frame || event.origin !== window.location.origin || event.source !== frame.contentWindow || event.data?.type !== 'sk-network-hero-height' || !Number.isFinite(event.data.height)) return;
+  if (!matchMedia('(max-width: 700px)').matches) return;
+  const headerHeight = document.querySelector('.sk-global-header')?.getBoundingClientRect().height || 0;
+  const height = Math.max(window.innerHeight - headerHeight, Math.min(event.data.height, 2000));
+  if (Math.abs(frame.getBoundingClientRect().height - height) > 1) frame.style.height = `${height}px`;
+});
+window.addEventListener('resize', () => {
+  const frame = document.querySelector('.network-hero-frame');
+  if (frame) frame.style.height = '';
+});
