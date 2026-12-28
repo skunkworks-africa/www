@@ -10,7 +10,7 @@ const robotsText = await robots.text();
 if (!robotsText.includes('Sitemap: ' + origin + '/sitemap.xml')) fail('robots.txt does not nominate the canonical sitemap.');
 const sitemapResponse = await request(origin + '/sitemap.xml');
 if (sitemapResponse.status !== 200) fail('sitemap.xml returned ' + sitemapResponse.status);
-const urls = [...(await sitemapResponse.text()).matchAll(/<loc>([^<]+)<\\/loc>/g)].map(([, value]) => value);
+const urls = [...(await sitemapResponse.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, value]) => value);
 if (!urls.length) fail('Live sitemap is empty.');
 for (const value of urls) {
   const url = new URL(value);
@@ -18,10 +18,10 @@ for (const value of urls) {
   const response = await request(value);
   if (response.status !== 200) fail('Sitemap URL must return 200 without redirect: ' + value + ' (' + response.status + ')');
   const html = await response.text();
-  const canonical = html.match(/<link\\b[^>]*\\brel=["']canonical["'][^>]*\\bhref=["']([^"']+)["'][^>]*>/i)?.[1]
-    ?? html.match(/<link\\b[^>]*\\bhref=["']([^"']+)["'][^>]*\\brel=["']canonical["'][^>]*>/i)?.[1];
+  const canonical = html.match(/<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["'][^>]*>/i)?.[1]
+    ?? html.match(/<link\b[^>]*\bhref=["']([^"']+)["'][^>]*\brel=["']canonical["'][^>]*>/i)?.[1];
   if (canonical !== value) fail('Live canonical mismatch: ' + value + ' -> ' + (canonical ?? 'missing'));
-  if (/<meta\\b[^>]*(?:name=["'](?:robots|googlebot)["'][^>]*content=["'][^"']*\\b(?:noindex|none)\\b|content=["'][^"']*\\b(?:noindex|none)\\b[^>]*name=["'](?:robots|googlebot)["'])/i.test(html)) {
+  if (/<meta\b[^>]*(?:name=["'](?:robots|googlebot)["'][^>]*content=["'][^"']*\b(?:noindex|none)\b|content=["'][^"']*\b(?:noindex|none)\b[^>]*name=["'](?:robots|googlebot)["'])/i.test(html)) {
     fail('Live sitemap page is noindex: ' + value);
   }
 }
