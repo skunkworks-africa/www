@@ -10,6 +10,7 @@
   background: var(--bg);
   box-shadow: var(--shadow);
 }
+.capability-explorer > .map-frame { display: grid; grid-template-columns: inherit; grid-column: 1 / -1; gap: inherit; min-width: 0; }
 .capability-explorer__header { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 16px; }
 .capability-explorer__header .eyebrow, .capability-explorer__hint { margin: 0; }
 .capability-explorer__hint { color: var(--muted); font-size: .78rem; text-align: right; }

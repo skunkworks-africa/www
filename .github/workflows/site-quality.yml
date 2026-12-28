@@ -41,6 +41,7 @@ jobs:
       - name: Validate structure, design and canonical rules
         run: |
           node scripts/build-sitemap.mjs --check
+          node scripts/verify-seo-source.mjs
           node scripts/validate-site.mjs
           node scripts/validate-interactive.mjs
           node scripts/validate-theme.mjs

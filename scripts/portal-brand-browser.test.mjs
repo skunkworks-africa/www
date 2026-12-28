@@ -20,7 +20,28 @@ try{
    if(path==='/resellers/'){assert.equal(await page.locator('#application-review').isDisabled(),false);assert.equal(await page.locator('#portal-signin').isVisible(),false);}
    if(width===390&&path.startsWith('/account/'))await page.screenshot({path:`test-results/account-${colorScheme}.png`,fullPage:true});
   }
+  // The homepage retains an accessible native fallback and progressively enhances with WebGL.
+  const assetResponses=new Map();
+  page.on('response',response=>{const path=new URL(response.url()).pathname;if(['/capability-explorer.css','/capability-explorer.js','/capability-scene.js'].includes(path))assetResponses.set(path,response.status());});
+  await page.goto(base+'/?capability=products');
+  const map=page.locator('[data-capability-explorer]');
+  await page.waitForFunction(()=>['webgl','fallback'].includes(document.querySelector('[data-capability-explorer]')?.dataset.renderer));
+  for(const asset of ['/capability-explorer.css','/capability-explorer.js','/capability-scene.js'])assert.equal(assetResponses.get(asset),200,asset);
+  assert.equal(await map.getAttribute('data-active'),'products');
+  assert.equal(await page.locator('[data-capability-node="products"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('[data-capability-action]').getAttribute('href'),'https://store.skunkworks.africa/');
+  assert.equal(await page.locator('.map-frame').evaluate(n=>getComputedStyle(n).display),'grid');
+  assert.equal(await page.locator('#map-title').count(),1);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`Homepage capability map: ${width}px overflow`);
+  if(await map.getAttribute('data-renderer')==='webgl')assert.equal(await page.locator('.capability-explorer__canvas').isVisible(),true);
+  await page.locator('[data-capability-node="products"]').focus();
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await map.getAttribute('data-active'),'solutions');
+  assert.equal(new URL(page.url()).searchParams.get('capability'),'solutions');
+  await page.keyboard.press('Escape');
+  assert.equal(await map.getAttribute('data-active'),'overview');
+  assert.equal(new URL(page.url()).searchParams.get('capability'),null);
   await page.close();
  }
- assert.deepEqual(errors,[]);console.log('Portal browser gate passed: four shared-shell pages, search, identity destinations, both themes, 320/390/1440px and closed reseller intake.');
+ assert.deepEqual(errors,[]);console.log('Portal browser gate passed: four shared-shell pages, search, identity destinations, both themes, 320/390/1440px, closed reseller intake, and homepage capability-map assets and keyboard navigation.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}
