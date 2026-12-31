@@ -39,7 +39,7 @@
     const token = window.turnstile.getResponse(widget);
     if (!token) { status.textContent = 'Complete the verification before sending.'; return; }
     const data = new FormData(form);
-    const content = (summary.dataset.intakeSummary || summary.textContent).split('\n').filter(line => !line.startsWith('Generated: ')).join('\n');
+    const content = (summary.dataset?.intakeSummary || summary.textContent).split('\n').filter(line => !line.startsWith('Generated: ')).join('\n');
     if (content.length > 6000) { status.textContent = 'The assessment is too long to send online. Use the email option or shorten your notes.'; return; }
     const payload = {
       form_type: 'Microsoft 365 & Google Workspace',
