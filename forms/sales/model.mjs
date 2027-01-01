@@ -667,7 +667,7 @@ export const sections = [
           "I will attach my CV to the application email"
         ],
         "required": true,
-        "help": "Send your CV to info@skunkworks.africa with the subject Sales Agent Application - [Your Full Name]. Do not upload sensitive identity or banking documents."
+        "help": "Send your CV to hr@skunkworks.africa with the subject Sales Agent Application - [Your Full Name]. Do not upload sensitive identity or banking documents."
       }
     ]
   },
@@ -799,7 +799,7 @@ export const sections = [
     ]
   }
 ];
-export const recipient = 'info@skunkworks.africa';
+export const recipient = 'hr@skunkworks.africa';
 export const mailto = 'mailto:' + recipient + '?subject=Sales%20Agent%20Application';
 export const exclusive = 'None / not yet';
 export const active = (q, answers) => !q.when || answers[q.when[0]] === q.when[1];
