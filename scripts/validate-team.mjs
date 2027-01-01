@@ -50,10 +50,12 @@ const contact = html.match(/<section\b[^>]*\bid="contact"[\s\S]*?<\/section>/)?.
 assert.match(contact, /id="contact-professionals-title"/, 'Professional introductions must be inside the contact section');
 for (const name of ['Johannes Van Heerden', 'Johanna Bennetto', 'Colani Siguca Gembe']) {
   assert.equal(contact.split('<h4>' + name + '</h4>').length, 2, 'Exactly one contact card for ' + name);
-  assert.ok(contact.includes('mailto:hr@skunkworks.africa?subject=' + encodeURIComponent('Professional enquiry: ' + name)), 'HR route missing for ' + name);
+  assert.ok(contact.includes('mailto:sales@skunkworks.africa?subject=' + encodeURIComponent('Professional enquiry: ' + name)), 'Sales route missing for ' + name);
 }
-assert.match(contact, /href="tel:\+27686493591"/, 'Shared HR telephone must be clickable');
+assert.match(contact, /href="tel:\+27686493591"/, 'Shared Sales telephone must be clickable');
 assert.match(contact, /href="mailto:sales@skunkworks.africa"/, 'Sales email must remain');
+assert.match(contact, /href="https:\/\/wa\.me\/27686493591">Chat with Sales on WhatsApp<\/a>/, 'Sales WhatsApp button must use the shared number');
+assert.doesNotMatch(contact, /hr@skunkworks\.africa|Enquire via HR/i);
 for (const path of ['/forms/dynamics-training-licensing/', '/forms/', '/technology-assessment/', '/cloud-assessment/']) {
   assert.ok(contact.includes('href="' + path + '"'), 'Existing contact route missing: ' + path);
 }
@@ -61,7 +63,7 @@ const contactCss = readFileSync(new URL('../forms/contact.css', import.meta.url)
 assert.ok(contactCss.includes('@media(max-width:620px){.contact-professional-grid{grid-template-columns:minmax(0,1fr)}}'), 'Contacts must stack on narrow screens');
 console.log('Professional contact section checks passed.');
 
-// Professional network listings use the same directory and profile router, but HR contact routing.
+// Professional network listings use the same directory and profile router, with central Sales contact routing.
 for (const [slug, name] of [['johannes-van-heerden', 'Johannes Van Heerden'], ['johanna-bennetto', 'Johanna Bennetto']]) {
   const entry = members.find(member => member.slug === slug);
   assert.ok(entry, 'Missing Our People directory entry: ' + slug);
@@ -72,7 +74,7 @@ for (const [slug, name] of [['johannes-van-heerden', 'Johannes Van Heerden'], ['
 for (const member of members) {
   const page = readFileSync(new URL('../profiles/' + member.slug + '/index.html', import.meta.url), 'utf8');
   assert.ok(page.includes('<h1 id="profile-name">' + member.name + '</h1>'));
-  assert.ok(page.includes('href="mailto:' + (member.kind === 'professional-contact' ? 'hr' : 'sales') + '@skunkworks.africa?subject='));
+  assert.ok(page.includes('href="mailto:sales@skunkworks.africa?subject='));
   assert.equal(page.includes('id="skills"'), member.skills.length > 0);
   assert.equal(page.includes('id="work"'), member.responsibilities.length > 0);
 }
@@ -95,6 +97,6 @@ assert.match(colaniPage, /href="\/assets\/favicon-black\.png"/);
 assert.match(colaniPage, /data-skunkworks-footer-mount/);
 assert.match(colaniPage, /content="noindex,nofollow"/);
 assert.doesNotMatch(colaniPage, /@gmail\.com|\+268\s*\d|\.pdf["']/i);
-assert.match(colaniPage, /href="mailto:hr@skunkworks.africa\?subject=/);
+assert.match(colaniPage, /href="mailto:sales@skunkworks.africa\?subject=/);
 assert.equal(colaniPage.match(/<header class="sk-global-header"[\s\S]*?<\/header>/)?.[0], html.match(/<header class="sk-global-header"[\s\S]*?<\/header>/)?.[0]);
 console.log('Colani profile and directory routing checks passed.');
