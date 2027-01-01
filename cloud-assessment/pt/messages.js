@@ -45,5 +45,14 @@ window.CLOUD_ASSESSMENT_MESSAGES = {
     "Os perfis abrangem os {count} utilizadores.",
     "Falta atribuir {count} utilizador(es) a um perfil.",
     "A distribuição excede o total de utilizadores em {count}."
-  ]
+  ],
+  "onlineIntake": {
+    "verificationUnavailable": "A verificação online está indisponível. Pode continuar a enviar a avaliação por e-mail.",
+    "verificationRequired": "Conclua a verificação antes de enviar.",
+    "tooLong": "A avaliação é demasiado longa para envio online. Utilize o envio por e-mail ou encurte as suas notas.",
+    "alreadyReceived": "Esta avaliação já foi recebida. Altere as suas respostas para enviar uma nova avaliação.",
+    "sending": "A enviar a sua avaliação…",
+    "received": "Avaliação recebida. Referência: {reference}. Guarde esta referência.",
+    "unconfirmed": "Não foi possível confirmar a receção. Tente novamente com os mesmos dados ou utilize o envio por e-mail."
+  }
 };
