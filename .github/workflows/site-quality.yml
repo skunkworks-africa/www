@@ -71,6 +71,8 @@ jobs:
           node --test edge/business-box-intake/test/*.test.mjs
       - name: Validate storefront redirects
         run: node edge/storefront-redirect/worker.test.mjs
+      - name: Validate multilingual cloud assessment intake
+        run: node --test cloud-assessment/online-intake.test.mjs
       - name: Validate sales agent onboarding assessment
         run: |
           node --check forms/sales/form.mjs

@@ -19,7 +19,7 @@
     warning.textContent=assigned===total?'Licence personas account for all '+total+' users.':assigned<total?(total-assigned)+' user(s) are not yet assigned to a licence persona.':'Licence persona counts exceed total users by '+(assigned-total)+'.';
   }
   ['totalUsers','fullAppsUsers','emailOnlyUsers','frontlineUsers'].forEach(n=>form.elements[n]?.addEventListener('input',checkPersonas));
-  function summary(local=false){
+  function summary({ local=false, online=false }={}){
     const label=(value)=>local ? localLabel(value) : value;
     const field=(name)=>local && form.elements[name] instanceof HTMLSelectElement
       ? (form.elements[name].selectedOptions[0]?.value ? form.elements[name].selectedOptions[0].textContent : '')
@@ -32,7 +32,8 @@
     const personaTotal=full+email+frontline;
     return [
       label('SKUNKWORKS AFRICA — CLOUD PRODUCTIVITY ASSESSMENT'),
-      label('Generated: ')+new Date().toLocaleString(local ? document.documentElement.lang : undefined),
+      online ? 'Assessment language: '+document.documentElement.lang
+        : label('Generated: ')+new Date().toLocaleString(local ? document.documentElement.lang : undefined),
       '',
       label('ORGANISATION'),
       label('Company: ')+field('company'),
@@ -85,12 +86,12 @@
   }
   function showSummary(){
     if(!form.reportValidity()) return false;
-    summaryEl.textContent=summary(true); summaryEl.dataset.intakeSummary=summary(); output.hidden=false; output.scrollIntoView({behavior:'smooth',block:'start'}); return true;
+    summaryEl.textContent=summary({ local: true }); summaryEl.dataset.intakeSummary=summary({ online: true }); output.hidden=false; output.scrollIntoView({behavior:'smooth',block:'start'}); return true;
   }
   document.getElementById('preview-assessment')?.addEventListener('click',showSummary);
-  document.getElementById('copy-summary')?.addEventListener('click',async()=>{await navigator.clipboard.writeText(summary(true));});
+  document.getElementById('copy-summary')?.addEventListener('click',async()=>{await navigator.clipboard.writeText(summary({ local: true }));});
   document.getElementById('download-summary')?.addEventListener('click',()=>{
-    const blob=new Blob([summary(true)],{type:'text/plain;charset=utf-8'}), a=document.createElement('a');
+    const blob=new Blob([summary({ local: true })],{type:'text/plain;charset=utf-8'}), a=document.createElement('a');
     a.href=URL.createObjectURL(blob); a.download='skunkworks-cloud-assessment.txt'; a.click(); URL.revokeObjectURL(a.href);
   });
   form.addEventListener('submit',(event)=>{
