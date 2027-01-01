@@ -140,7 +140,7 @@ function checkEmailDraft(state, locale) {
   assert.match(body, /\nGenerated: time-\d+\n/);
   assert.match(body, /\nCountry: South Africa\n/);
   assert.ok(body.includes(state.fields.notes));
-  if (locale !== 'en') assert.ok(body.endsWith(`\n\nAssessment language: ${locales[locale].language}`));
+  assert.ok(body.endsWith(`\n\nAssessment language: ${locales[locale].language}`));
 }
 
 for (const [locale, expected] of Object.entries(locales)) {
