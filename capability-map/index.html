@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en-ZA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101114" />
+    <link rel="canonical" href="https://www.skunkworks.africa/capability-map/" />
+    <link rel="icon" href="/assets/favicon-black.ico" />
+    <meta
+      name="description"
+      content="Explore cloud infrastructure, AI and automation, cybersecurity, managed IT services and training in a first-person tour of Skunkworks Africa."
+    />
+    <meta property="og:image" content="https://www.skunkworks.africa/capability-map/welcome.jpg" />
+    <title>Skunkworks Africa | First-person capability tour</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        font:
+          500 15px Arial,
+          sans-serif;
+        color: #fafafa;
+        background: #101114;
+        --edge: clamp(16px, 3vw, 52px);
+        --border: 1px solid #ffffff40;
+      }
+      body,
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      body {
+        height: 100dvh;
+        overflow: hidden;
+      }
+      button,
+      a,
+      input {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      button,
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        background: transparent;
+        border: none;
+        min-height: 44px;
+        gap: 9px;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible,
+      canvas:focus-visible {
+        outline: 3px solid #ffcc90;
+        outline-offset: -3px;
+      }
+      button:hover,
+      a:hover {
+        color: #ffcb91;
+      }
+      #hall {
+        position: absolute;
+        inset: 0;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: grab;
+        z-index: -2;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      #hall:before {
+        content: '';
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          rgba(4, 6, 10, 0.82),
+          transparent 16%,
+          transparent 68%,
+          rgba(5, 6, 8, 0.25) 76%,
+          rgba(4, 6, 10, 0.93)
+        );
+        z-index: -1;
+      }
+      #poster {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: -3;
+      }
+      #hall header,
+      #hall footer {
+        padding: 12px var(--edge);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      #hall footer {
+        display: block;
+        padding-bottom: max(18px, env(safe-area-inset-bottom));
+      }
+      .brand {
+        font-weight: 700;
+        letter-spacing: -0.06em;
+        font-size: 21px;
+        gap: 9px;
+      }
+      .brand img {
+        height: 32px;
+        width: 32px;
+        mix-blend-mode: screen;
+      }
+      h1 {
+        margin-right: auto;
+        padding-left: 17px;
+        border-left: var(--border);
+        margin-left: 9px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .topbtn {
+        border: var(--border);
+        border-radius: 50px;
+        padding: 0 16px;
+        background: #10111590;
+        font-size: 13px;
+      }
+      #help {
+        width: 44px;
+        font-size: 18px;
+      }
+      #focus {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        height: 7px;
+        width: 7px;
+        transform: translate(-50%, -50%);
+        border-radius: 100%;
+        box-shadow:
+          0 0 0 1px #0009,
+          0 0 12px #0008;
+        background: #fff;
+        pointer-events: none;
+        opacity: 0.8;
+      }
+      #transport {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      #toggle,
+      #info,
+      .primary {
+        border-radius: 5px;
+        background: #fff;
+        color: #111;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 0 18px;
+      }
+      #toggle {
+        min-width: 130px;
+      }
+      #info {
+        background: #14161ae6;
+        color: white;
+        border: var(--border);
+      }
+      #info:hover,
+      #toggle:hover,
+      .primary:hover {
+        background: #ffe1b4;
+        color: #111;
+      }
+      #timeline {
+        flex: 1;
+        min-width: 36px;
+        accent-color: white;
+        height: 36px;
+      }
+      #readout {
+        font:
+          12px Consolas,
+          monospace;
+        white-space: nowrap;
+      }
+      #hint {
+        margin-left: auto;
+        letter-spacing: 0.01em;
+        font-size: 12px;
+        text-shadow: 0 1px 5px #000;
+        white-space: nowrap;
+      }
+      nav {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        margin-top: 13px;
+        background: #0f1112db;
+        border-radius: 6px;
+        border: var(--border);
+        overflow: hidden;
+      }
+      nav button {
+        padding: 9px 12px;
+        font-size: 13px;
+        min-height: 49px;
+        border-right: var(--border);
+        text-align: left;
+      }
+      nav button:last-child {
+        border: none;
+      }
+      nav small {
+        color: #ffcb91;
+        font:
+          12px/1.4 Consolas,
+          monospace;
+      }
+      nav button[aria-current='true'] {
+        background: #f4f4f4;
+        color: #101114;
+      }
+      nav button[aria-current='true'] small {
+        color: #555;
+      }
+      dialog {
+        color: #111;
+        background: #fafaf9;
+        border: none;
+        text-align: left;
+        width: min(445px, 92vw);
+        max-height: 89dvh;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 20px 70px #0006;
+      }
+      dialog::backdrop {
+        background: #04061094;
+        backdrop-filter: blur(6px);
+      }
+      dialog button {
+        color: #111;
+      }
+      dialog button:hover {
+        color: #624218;
+      }
+      dialog .primary {
+        background: #111;
+        color: #fff;
+        margin-top: 17px;
+        font-size: 14px;
+      }
+      #close {
+        float: right;
+        font-size: 26px;
+        margin: -15px -15px 0 10px;
+        width: 44px;
+      }
+      dialog h2 {
+        font-size: 29px;
+        letter-spacing: -0.06em;
+        line-height: 1.1;
+        margin: 14px 0;
+      }
+      dialog p,
+      dialog li {
+        font-size: 15px;
+        line-height: 1.6;
+        color: #434549;
+      }
+      dialog ul {
+        padding: 0 0 0 18px;
+      }
+      dialog small {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+      }
+      #status {
+        position: absolute;
+        top: 16%;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 14px;
+        width: max-content;
+        max-width: 86%;
+        padding: 12px 20px;
+        background: #101114e8;
+        border-radius: 5px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #stick {
+        display: none;
+        position: absolute;
+        left: 24px;
+        bottom: 180px;
+        background: #10111455;
+        border: 2px solid #ffffff94;
+        border-radius: 50%;
+        width: 100px;
+        height: 100px;
+        touch-action: none;
+        align-items: center;
+        justify-content: center;
+      }
+      #knob {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: #fffffff2;
+        box-shadow: 0 2px 8px #1114;
+      }
+      @media (pointer: coarse) {
+        #stick {
+          display: flex;
+        }
+        #mouse,
+        #hint {
+          display: none;
+        }
+      }
+      @media (max-width: 1020px) {
+        #hint {
+          display: none;
+        }
+        nav button {
+          padding: 8px 6px;
+          gap: 6px;
+        }
+        nav small {
+          display: none;
+        }
+      }
+      @media (max-width: 740px) {
+        #hall header {
+          gap: 6px;
+        }
+        h1,
+        #full,
+        #mouse,
+        #readout {
+          display: none;
+        }
+        .brand {
+          margin-right: auto;
+          font-size: 18px;
+        }
+        .brand img {
+          width: 26px;
+          height: 26px;
+        }
+        .topbtn {
+          padding: 0 12px;
+        }
+        nav {
+          grid-template-columns: repeat(3, 1fr);
+          margin-top: 10px;
+        }
+        nav button {
+          font-size: 12px;
+          min-height: 44px;
+          border-bottom: var(--border);
+          border-right: var(--border);
+        }
+        nav button:nth-child(3) {
+          border-right: none;
+        }
+        #toggle,
+        #info {
+          font-size: 12px;
+          min-width: 0;
+          padding: 0 11px;
+        }
+        #transport {
+          gap: 6px;
+        }
+        #hall footer {
+          padding-bottom: max(13px, env(safe-area-inset-bottom));
+        }
+      }
+      @media (max-height: 540px) and (orientation: landscape) {
+        #hall header,
+        #hall footer {
+          padding: 4px 12px;
+        }
+        #hall #stick {
+          width: 78px;
+          height: 78px;
+          bottom: 75px;
+        }
+        nav {
+          display: grid;
+          grid-template-columns: repeat(6, 1fr);
+          margin-top: 4px;
+        }
+        nav button {
+          font-size: 11px;
+          padding: 3px;
+          min-height: 38px;
+        }
+        #hall #stick {
+          bottom: 100px;
+        }
+        #transport {
+          gap: 10px;
+        }
+        #hall:before {
+          background: linear-gradient(#0009, transparent 20%, transparent 78%, #000a);
+        }
+        #mouse,
+        #full {
+          display: none;
+        }
+      }
+      @media (max-width: 500px) {
+        #watch:not([hidden]) ~ #reset {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="hall">
+      <img id="poster" alt="Skunkworks digital receptionist at her desk" src="./welcome.jpg" />
+      <canvas
+        id="world"
+        tabindex="0"
+        aria-label="Walk through the five Skunkworks exhibits. Drag to look around. Move with W A S D or use the chapter buttons. Press E for details."
+      ></canvas>
+      <header>
+        <a class="brand" href="https://www.skunkworks.africa/"><img alt="" src="./mark.png" />Skunkworks</a>
+        <h1>Capability map</h1>
+        <a id="watch" class="topbtn" href="./tour.mp4" hidden>Watch video</a>
+        <button class="topbtn" id="mouse">Mouse look</button>
+        <button class="topbtn" id="reset">Reception</button>
+        <button class="topbtn" id="full">Full screen</button>
+        <button class="topbtn" id="help" aria-label="Movement and tour controls">?</button>
+      </header>
+      <noscript>
+        <style>
+          #status,
+          header button,
+          footer,
+          #stick {
+            display: none !important;
+          }
+          noscript {
+            margin: auto;
+            padding: 1.5rem;
+            background: #101114ef;
+          }
+          noscript a {
+            display: flex;
+          }
+        </style>
+        <a href="./tour.mp4">Watch the 34-second tour</a>
+        <a href="https://www.skunkworks.africa/cloud-assessment/">Cloud, Network &amp; Modern Workplace</a>
+        <a href="https://store.skunkworks.africa/collections/ai-and-automation-solutions"
+          >AI &amp; Automation</a
+        >
+        <a href="https://store.skunkworks.africa/collections/cybersecurity-solutions">Cybersecurity</a>
+        <a href="https://www.skunkworks.africa/#contact">Managed IT Services</a>
+        <a href="https://www.skunkworksacademy.com/">Training &amp; Certification</a>
+      </noscript>
+      <span id="status" role="status">Opening the gallery…</span>
+      <span id="focus" hidden></span>
+      <div id="stick" aria-hidden="true"><span id="knob"></span></div>
+      <footer>
+        <div id="transport">
+          <button id="toggle">▶ Play tour</button>
+          <input
+            id="timeline"
+            type="range"
+            min="0"
+            max="34"
+            value="0"
+            step="0.05"
+            aria-label="Tour position in seconds"
+          />
+          <span id="readout">0:00 / 0:34</span>
+          <span id="hint">W A S D to walk &nbsp; · &nbsp; Drag to look</span>
+          <button id="info">Explore ↗</button>
+        </div>
+        <nav id="chapters" aria-label="Visit an exhibit"></nav>
+      </footer>
+    </main>
+    <dialog id="details" aria-labelledby="heading">
+      <button aria-label="Close" id="close">×</button><small id="label"></small>
+      <h2 id="heading"></h2>
+      <p id="summary"></p>
+      <ul id="topics"></ul>
+      <a class="primary" id="action"></a>
+    </dialog>
+    <script src="./walkthrough.js" defer></script>
+  </body>
+</html>
