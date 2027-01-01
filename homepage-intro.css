@@ -1,11 +1,15 @@
 .homepage-intro {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 64px);
   padding-block: clamp(24px, 4vw, 48px);
 }
 
 .homepage-intro h1 {
   max-width: 21ch;
   margin: 0 0 20px;
-  font-size: clamp(2.25rem, 5.2vw, 4.75rem);
+  font-size: clamp(2.25rem, 4.2vw, 4rem);
   line-height: 1.05;
 }
 
@@ -18,4 +22,69 @@
 .homepage-intro__links .button {
   min-height: 44px;
   padding: 8px 13px;
+}
+
+.tour-preview {
+  position: relative;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #101114;
+}
+
+.tour-preview a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.tour-preview a:focus-visible {
+  outline: 3px solid #ffc680;
+  outline-offset: -4px;
+}
+
+.tour-preview__entrance {
+  display: block;
+  padding-bottom: 56px;
+}
+
+.tour-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tour-preview__entrance > span,
+.tour-preview__video {
+  position: absolute;
+  bottom: 0;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  font-size: .92rem;
+  font-weight: 650;
+}
+
+.tour-preview__video {
+  right: 0;
+  border-left: 1px solid #ffffff50;
+  font-size: .82rem;
+  font-weight: 500;
+}
+
+.tour-preview__entrance:hover > span,
+.tour-preview__video:hover { text-decoration: underline; }
+
+@media (max-width: 940px) {
+  .homepage-intro { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 520px) {
+  .tour-preview__entrance { padding-bottom: 0; }
+  .tour-preview__entrance > span, .tour-preview__video {
+    position: static;
+    min-height: 46px;
+    border-left: 0;
+  }
+  .tour-preview__video { border-top: 1px solid #ffffff50; }
 }
