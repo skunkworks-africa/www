@@ -26,18 +26,40 @@
 .forms-hub-hero { max-width: 850px; }
 .forms-hub-hero h1 { max-width: 800px; }
 .forms-directory { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding: 10px 0 56px; }
-.form-card { display: flex; flex-direction: column; min-width: 0; padding: 28px; border: 1px solid var(--sk-border); border-radius: 16px; background: var(--sk-layer); }
-.form-card-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-bottom: 36px; color: var(--sk-muted); font-size: .72rem; font-weight: 750; letter-spacing: .075em; text-transform: uppercase; }
-.form-card h2 { margin: 0 0 18px; font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.15; letter-spacing: -.04em; }
-.form-card p { margin: 0 0 36px; color: var(--sk-muted); font-size: .96rem; }
-.form-card-link { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; min-height: 44px; padding-top: 16px; border-top: 1px solid var(--sk-border); font-weight: 750; text-decoration: none; line-height: 1.5; }
+/* Keep one card highlighted. Keyboard focus takes precedence over hover. */
+.form-card {
+  --form-card-highlight: 0%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 28px;
+  border: 1px solid color-mix(in srgb, var(--sk-action) var(--form-card-highlight), var(--sk-border));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--sk-action) var(--form-card-highlight), var(--sk-layer));
+  color: color-mix(in srgb, var(--sk-on-action) var(--form-card-highlight), var(--sk-text));
+}
+.forms-directory:not(:has(> .form-card :focus-visible)) > .form-card-featured,
+.forms-directory > .form-card:has(:focus-visible) {
+  --form-card-highlight: 100%;
+}
+@media (hover: hover) {
+  .forms-directory:has(> .form-card:hover):not(:has(> .form-card :focus-visible)) > .form-card-featured {
+    --form-card-highlight: 0%;
+  }
+  .forms-directory:has(> .form-card:hover):not(:has(> .form-card :focus-visible)) > .form-card:hover {
+    --form-card-highlight: 100%;
+  }
+}
+.form-card-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-bottom: 36px; font-size: .72rem; font-weight: 750; letter-spacing: .075em; text-transform: uppercase; }
+.form-card h2 { margin: 0 0 18px; color: inherit; font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.15; letter-spacing: -.04em; }
+.form-card p { margin: 0 0 36px; font-size: .96rem; }
+.form-card :is(.form-card-meta, p) {
+  color: color-mix(in srgb, color-mix(in srgb, var(--sk-on-action) 80%, var(--sk-action)) var(--form-card-highlight), var(--sk-muted));
+}
+.form-card-link { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; min-height: 44px; padding-top: 16px; border-top: 1px solid color-mix(in srgb, color-mix(in srgb, var(--sk-on-action) 35%, var(--sk-action)) var(--form-card-highlight), var(--sk-border)); color: inherit; font-weight: 750; text-decoration: none; line-height: 1.5; }
 .form-card-link span { font-size: 1.5rem; }
 .form-card-link:hover { text-decoration: underline; text-underline-offset: .2em; }
-.form-card-featured { background: var(--sk-action); color: var(--sk-on-action); border-color: var(--sk-action); }
-.form-card-featured h2 { color: inherit; }
-.form-card-featured :is(.form-card-meta, p) { color: color-mix(in srgb, var(--sk-on-action) 80%, transparent); }
-.form-card-featured .form-card-link { border-color: color-mix(in srgb, var(--sk-on-action) 35%, transparent); }
-.form-card-featured :focus-visible { outline-color: var(--sk-on-action); }
+.form-card :focus-visible { outline-color: var(--sk-on-action); }
 .forms-contact-note { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 32px 0; border-top: 1px solid var(--sk-border); }
 .forms-contact-note h2 { margin: 0 0 10px; font-size: 1.65rem; line-height: 1.2; letter-spacing: -.035em; }
 .forms-contact-note p { margin: 0; color: var(--sk-muted); }
