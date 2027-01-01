@@ -84,6 +84,7 @@ try {
     const online = page.locator('#submit-online');
     const email = page.locator('#cloud-assessment-form button[type=submit]');
     const verification = page.locator('#online-verification');
+    const notice = page.locator('#online-notice');
     const consent = page.locator('[name=consent]');
     const status = page.locator('#online-status');
     const challenge = page.getByRole('button', { name: 'Complete mocked challenge' });
@@ -91,8 +92,9 @@ try {
 
     await page.goto(website + '/cloud-assessment/' + scenario.path);
     assert.equal(await page.locator('html').getAttribute('lang'), scenario.lang);
-    assert.equal(await online.isHidden(), true);
+    assert.equal(await online.isHidden(), true, 'online action stays hidden with the checked-in config');
     assert.equal(await verification.isHidden(), true);
+    assert.equal(await notice.isHidden(), true);
     assert.equal(await email.isVisible(), true);
     assert.equal(challengeRequests, 0);
     assert.equal(requests.length, 0);
@@ -100,6 +102,7 @@ try {
     enabled = true;
     await page.reload();
     await online.waitFor();
+    assert.equal(await notice.isVisible(), true);
     assert.equal(await verification.getAttribute('data-language'), scenario.challenge);
     assert.equal(await verification.getAttribute('data-action'), 'forms_intake');
     for (const [name, value] of Object.entries({
