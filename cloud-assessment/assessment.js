@@ -99,7 +99,7 @@
     if(!showSummary()) return;
     const subject='Cloud productivity assessment — '+(form.elements.company.value||'New enquiry');
     const language=document.documentElement.lang;
-    const body=summary()+(messages ? '\n\nAssessment language: '+language : '');
+    const body=summary()+'\n\nAssessment language: '+language;
     window.location.href='mailto:sales@skunkworks.africa?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
   });
   checkPersonas();
