@@ -12,9 +12,8 @@ const check = process.argv.includes('--check');
 for (const member of members) {
   const { slug, name, title, group, summary, biography, skills, responsibilities } = member;
   const professional = member.kind === 'professional-contact';
-  const mailbox = professional ? 'hr@skunkworks.africa' : 'sales@skunkworks.africa';
-  const contact = professional ? 'Enquire via HR' : 'Contact Skunkworks';
-  const email = 'mailto:' + mailbox + '?subject=' + encodeURIComponent((professional ? 'Professional enquiry: ' : 'Skunkworks enquiry: ') + name);
+  const contact = professional ? 'Enquire via Sales' : 'Contact Skunkworks';
+  const email = 'mailto:sales@skunkworks.africa?subject=' + encodeURIComponent((professional ? 'Professional enquiry: ' : 'Skunkworks enquiry: ') + name);
   const links = [link('#about', 'Background')];
   if (responsibilities.length) links.push(link('#work', 'Areas of work'));
   if (skills.length) links.push(link('#skills', 'Specialist skills'));
@@ -48,7 +47,7 @@ ${header}
 <h1 id="profile-name">${escape(name)}</h1>
 <p class="member-role">${escape(title)}</p><p class="member-lead">${escape(summary)}</p>
 <a class="member-action" href="${escape(email)}">${contact}</a></div>
-<aside><p class="member-label">Enquiries</p><p>${professional ? 'Skunkworks HR handles professional introductions.' : 'For a business enquiry or an introduction, contact the Skunkworks sales team.'}</p></aside>
+<aside><p class="member-label">Enquiries</p><p>${professional ? 'Skunkworks Sales handles professional introductions.' : 'For a business enquiry or an introduction, contact the Skunkworks sales team.'}</p></aside>
 </div></div></section>
 <div class="member-wrap cp">
 <nav class="member-links" aria-label="Profile links">${links.join('\n')}</nav>
@@ -59,7 +58,7 @@ ${slug === 'colani-gembe' ? read('profiles/colani-gembe/background.inc.html') : 
 <section class="cp-contact" id="contact"><h2>${professional ? 'Professional introductions' : 'Business enquiries'}</h2>
 <p>${professional ? 'This listing does not establish employment by Skunkworks.' : 'Contact the central sales team to discuss an engagement.'}</p>
 ${slug === 'colani-gembe' ? '<p>Qualifications and experience are based on the supplied résumé and have not been independently verified.</p>' : ''}
-<div class="cp-actions">${link(email, contact)}${professional ? link('tel:+27686493591', 'Call HR on +27 68 649 3591') : ''}</div></section>
+<div class="cp-actions">${link(email, contact)}${professional ? link('tel:+27686493591', 'Call Sales on +27 68 649 3591') : ''}</div></section>
 </div></main>
 <div data-skunkworks-footer-mount></div>
 <script src="/assets/brand-navigation.js" defer></script>
